@@ -15,7 +15,8 @@
       onder "Deel of kopieer" staat een knop die haar aanklikt.
    De tool zelf verandert niet: geen knop verdwijnt, geen actie wijzigt. Staat dit bestand er niet, dan werkt alles zoals vroeger. */
 (function () {
-  if (window.ocMenu) return; window.ocMenu = 1;
+  // niet window.ocMenu: vijf tools hebben een element met id="ocMenu", en dat is in de browser ook window.ocMenu
+  if (window.__ocMenuGeladen === true) return; window.__ocMenuGeladen = true;
   var S = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-oc-ic>' + d + '</svg>'; };
   var BLAD = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>';
   var IC = {
@@ -43,7 +44,7 @@
     [/^kopieer/i, 'kopie', /^kopieer als tekst$/i, 'Kopieer']
   ];
   var MENU = 'header[data-oc-kop] .oc-kop-acties .menu button, header[data-oc-kop] .oc-kop-acties .ocm button, header[data-oc-kop] .oc-kop-acties [role="menu"] button';
-  var LOS = 'main .exp-btn, main [data-exp], main .export-row button, main .exp-btns button, main .exp-row button';
+  var LOS = 'main .exp-btn, main [data-exp], main .export-row button, main .exp-btns button, main .exp-row button, main .board-tools button';
   // de naam van een knop: haar tekst zonder de kleine uitleg eronder
   function naam(b) { var t = ''; (function loop(n) { for (var c = n.firstChild; c; c = c.nextSibling) { if (c.nodeType === 3) t += c.nodeValue; else if (c.nodeType === 1 && !/^(SMALL|SVG)$/i.test(c.tagName) && !c.classList.contains('oc-kort')) loop(c); } })(b); return t.replace(/\s+/g, ' ').trim(); }
   function regel(t) { for (var i = 0; i < REGELS.length; i++) if (REGELS[i][0].test(t)) return REGELS[i]; return null; }

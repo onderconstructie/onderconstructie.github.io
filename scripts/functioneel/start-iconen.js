@@ -11,9 +11,10 @@ async function open(b, opt = {}) { const c = await b.newContext({ viewport:{ wid
   let p = await open(b);
   const beeld = await p.evaluate(() => { const d = sel => [...document.querySelectorAll(sel)].map(e => e.getAttribute('d')).join('|'), vorm = s => s.replace(/[0-9.\s-]+/g, '#');
     return { tegelVl:d('.stile[data-start="verandering"] .icon svg path'), tabVl:d('.tab[data-tab="verandering"] svg path'), tegelHuis:vorm(d('.stile[data-start="project"] .icon svg path')), tabHuis:vorm(d('.tab[data-tab="projecten"] svg path')),
-      tegelTafel:document.querySelectorAll('.stile[data-start="vergadering"] .icon svg circle').length, tabTafel:document.querySelectorAll('.tab[data-tab="vergaderen"] svg circle').length, plank:!!document.querySelector('.tab[data-tab="projecten"] svg rect') }; });
+      tegelTafel:document.querySelectorAll('.stile[data-start="vergadering"] .icon svg circle').length, tabTafel:document.querySelectorAll('.tab[data-tab="vergaderen"] svg circle').length, paginaHuis:d('#proj-top .th-ico svg path'), tegelHuisD:d('.stile[data-start="project"] .icon svg path'), plank:!!document.querySelector('.tab[data-tab="projecten"] svg rect') }; });
   ok(beeld.tegelVl && beeld.tegelVl === beeld.tabVl, 'Begeleid een verandering toont de vlinder van het tabblad Verandering');
   ok(beeld.tegelHuis && beeld.tegelHuis === beeld.tabHuis && beeld.plank, 'het tabblad Projecten toont het kaartenhuis van Start een project');
+  ok(beeld.paginaHuis && beeld.paginaHuis === beeld.tegelHuisD, 'de kop van de pagina Projecten toont hetzelfde kaartenhuis (v17.48)');
   ok(beeld.tegelTafel === 5 && beeld.tabTafel === 5, 'Leid een vergadering en het tabblad Vergaderen tonen dezelfde tafel');
   // 2. elk van de zes kan bewegen, en de beweging stopt vanzelf
   for (const k of K) { const r = await p.evaluate(async k => { const s = document.querySelector(`.stile[data-start="${k}"]`); if (!s) return null; s.scrollIntoView({ block:'center' }); const wat = window.ocSpeelIcoon(k); await new Promise(r => setTimeout(r, 120));

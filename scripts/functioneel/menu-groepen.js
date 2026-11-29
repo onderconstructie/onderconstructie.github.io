@@ -1,3 +1,5 @@
+// v17.48: vijf tools (Takenbord, Risicomatrix, Betrokkenenradar, Project Radar, Project Realisme Monitor) hebben een element met id="ocMenu";
+// het gedeelde bestand sloeg zichzelf daar over. Ze staan nu in de lijst, en het Takenbord mag op een gsm niet breder zijn dan het scherm.
 // Het menu achter de drie puntjes (v17.46, /app/oc-menu.js): Download als tegels, Deel of kopieer eronder, en elke knop doet nog wat ze deed.
 // BASE=http://127.0.0.1:8975 node scripts/functioneel/menu-groepen.js
 const { chromium } = require('playwright'); const B = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970);
@@ -39,8 +41,8 @@ const beeld = p => p.evaluate(M => { const m = document.querySelector(M), z = e 
   ok(st && st[0] === st[1] && st[2] === st[3], 'leeg begin: de knop Open in Kladblok is even bruikbaar als die van de tool (' + JSON.stringify(st) + ')');
   PE.push(...p.PE); await p.context().close();
   // 5. andere tools: lange namen als regel, menu's met één download blijven zoals ze waren
-  for (const [u, moet] of [['/mindmap/', '[SVG]'], ['/communicatie/', 'Momenten als CSV'], ['/stroom/', 'Bewaar als BPMN'], ['/retro/', 'Tekstbestand (.md)'], ['/zakmes/woordwolk/', 'Download de telling (CSV)'], ['/beslissingen/', 'Bewaar in Kennisbank']]) {
-    p = await open(b, u); await menuOpen(p); s = await beeld(p); const r = s.rij.join(' | '), iD = s.rij.indexOf('#Download'), iS = s.rij.indexOf('#Deel of kopieer'), iM = s.rij.findIndex(x => x.startsWith(moet));
+  for (const [u, moet] of [['/mindmap/', '[SVG]'], ['/communicatie/', 'Momenten als CSV'], ['/stroom/', 'Bewaar als BPMN'], ['/retro/', 'Tekstbestand (.md)'], ['/zakmes/woordwolk/', 'Download de telling (CSV)'], ['/beslissingen/', 'Bewaar in Kennisbank'], ['/kanban/', '[CSV]'], ['/risico/', 'Bewaar in Kennisbank'], ['/stakeholders/', '[Tekst]'], ['/project-radar/', '[CSV]'], ['/project-realisme/', '[Afbeelding]']]) {
+    p = await open(b, u); const geladen = await p.evaluate(() => window.__ocMenuGeladen === true); await menuOpen(p); s = await beeld(p); if (!geladen) s.groep = false; const r = s.rij.join(' | '), iD = s.rij.indexOf('#Download'), iS = s.rij.indexOf('#Deel of kopieer'), iM = s.rij.findIndex(x => x.startsWith(moet));
     ok(s.groep && iD > 0 && iS > iD && iM > iD && !s.knel && s.klad <= 1 && s.breed <= 390 && (s.rij.indexOf('Open bestand') < iD), `${u}: bestand, dan Download, dan Deel of kopieer; "${moet}" staat erbij; niets afgeknipt` + (iM < 0 ? ' (' + r + ')' : ''));
     PE.push(...p.PE); await p.context().close(); }
   for (const u of ['/kaartjes/', '/zakmes/kladblok/', '/bingo/']) { p = await open(b, u); const k = p.locator('header[data-oc-kop] .oc-kop-acties [aria-haspopup]').first(); if (await k.count() && await k.isVisible()) { await menuOpen(p); s = await beeld(p); ok(!s.groep && !s.rij.some(x => x[0] === '#'), u + ': een menu met minder dan twee downloads krijgt geen kopjes'); } PE.push(...p.PE); await p.context().close(); }
