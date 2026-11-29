@@ -799,7 +799,6 @@ button.pb-where:hover { background:var(--slate-50); }
 .start { margin-bottom:1.5rem; }
 .rtk { display:none; }
 /* Het privacykader is één zin: zo breed als die zin, niet als het scherm */
-#home[data-tab="start"] #privkader { width:fit-content; max-width:100%; }
 @media (min-width:760px) {
   /* Start met een lopend plan: zelfde twee zones als de lege Start. Links de doelen in één kolom, rechts je stappenplan.
      Zo staat er nergens een kaart over de volle breedte (geen uitgerokken kaders). */
@@ -1080,7 +1079,7 @@ body:not(.ready) .main, body:not(.ready) .footer { visibility:hidden; }
 .mywork { background:none; border:0; border-radius:0; padding:0; margin-bottom:1.75rem; }
 .mywork:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
 .mywork > * { grid-column:1 / -1; }
-.mywork > .mw-h { grid-column:1; grid-row:1; padding:0 0.25rem; margin:0; }
+.mw-stil { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; padding:0; }
 .mywork > .mw-btns { grid-column:2; grid-row:1; margin:0; }
 /* De kop en de knoppen Reservekopie en Wissen op dezelfde lijn: de tekst staat op één basislijn */
 .mywork > .mw-h, .mywork > .mw-btns { align-self:baseline; }
@@ -1647,9 +1646,9 @@ html.binnenrol.in-tool .home, html.binnenrol.sheet-open .home { overflow:hidden;
 /* Wat staat in welk onderdeel */
 #home[data-tab="start"] #alltools, #home[data-tab="start"] #tabgroup { display:none; }
 #home:not([data-tab="start"]) #mywork, #home:not([data-tab="start"]) #start, #home:not([data-tab="start"]) #paths-wrap,
-#home:not([data-tab="start"]) #myproj, #home:not([data-tab="start"]) #install, #home:not([data-tab="start"]) #privkader, #home:not([data-tab="start"]) #favs, #home:not([data-tab="start"]) #fav-hint { display:none !important; }
+#home:not([data-tab="start"]) #myproj, #home:not([data-tab="start"]) #install, #home:not([data-tab="start"]) #favs, #home:not([data-tab="start"]) #fav-hint { display:none !important; }
 body.searching #favs, body.searching #fav-hint { display:none !important; }
-body.searching #privkader, body.searching #install { display:none !important; }
+body.searching #install { display:none !important; }
 #home[data-tab="projecten"] #tabgroup, #home[data-tab="projecten"] #cy-always,
 #home[data-tab="projecten"] .group[data-group="verandering"], #home[data-tab="projecten"] .group[data-group="vergaderen"], #home[data-tab="projecten"] .group[data-group="zakmes"] { display:none !important; }
 #home[data-tab="verandering"] #alltools, #home[data-tab="vergaderen"] #alltools, #home[data-tab="zakmes"] #alltools { display:none; }
@@ -3092,10 +3091,6 @@ window.ocProjectkiezer = function (plek, o) {
       <button type="button" class="btn" id="update-btn">Vernieuwen</button>
     </div>
     <!-- Bovenaan Start staat hooguit één kadertje, altijd even hoog: eerst je privacy (tot je het sluit), daarna eventueel installeren -->
-    <section class="kader" id="privkader" hidden aria-label="Je privacy">
-      <svg class="kd-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.2 7 10 4-1.8 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg><p>Je werk blijft op dit toestel.<span class="kd-lang"> Geen account.</span> <a href="/privacy/" target="_blank" rel="noopener">Over je privacy</a></p>
-      <button type="button" class="kd-x" id="privkader-x" aria-label="Sluit, voorgoed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    </section>
     <div class="install kader" id="install" role="region" aria-label="Installeren">
       <svg class="kd-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3M10 18.5h4"/></svg><p id="install-text"></p>
       <button type="button" class="btn" id="install-btn" hidden>Installeer</button>
@@ -3111,14 +3106,14 @@ window.ocProjectkiezer = function (plek, o) {
 
     <!-- 1. Verder waar je was: één grote knop naar je laatste tool of volgende stap, daaronder wat je onlangs gebruikte (verschijnt zodra er iets is) -->
     <section class="mywork" id="mywork" hidden aria-labelledby="mywork-h">
-      <h2 class="section-label mw-h"><button type="button" class="luik" id="mywork-luik" data-luik="mywork" aria-expanded="true"><span id="mywork-h">Verder waar je was</span><small class="luik-som" id="mywork-som"></small></button></h2>
+      <!-- v17.44: geen zichtbare kop meer (de kaart zegt het zelf); schermlezers horen hem nog -->
+      <h2 class="mw-h mw-stil" id="mywork-h">Verder waar je was</h2>
       <div class="resume-wrap" id="resume"></div>
       <p class="rs-open" id="rs-open" hidden></p>
       <p class="rs-open" id="rs-lijst" hidden></p>
       <div class="recent-row" id="recent-row" hidden><h3 class="cont-h" id="cont-h"><button type="button" class="luik" id="onlangs-luik" data-luik="onlangs" aria-expanded="true"><span>Onlangs<span class="cont-h-lang"> gebruikt</span></span><small class="luik-som" id="onlangs-som"></small></button></h3><button type="button" class="luik-k" data-luik="onlangs" tabindex="-1" aria-hidden="true"><svg class="luik-pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="cont" id="cont" aria-labelledby="cont-h"></div></div>
       <p class="cont-terug" id="cont-terug" hidden>Lijst leeggemaakt. Je werk blijft staan. <button type="button" id="cont-terug-k">Zet terug</button></p>
       <!-- in de broncode na het werk (eerst je werk met Tab), op het scherm rechts naast de kop -->
-      <span class="mw-btns"><button type="button" class="manage" id="manage" aria-haspopup="dialog" title="Reservekopie maken of terugzetten">Reservekopie</button><button type="button" class="luik-k" data-luik="mywork" tabindex="-1" aria-hidden="true"><svg class="luik-pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></span>
     </section>
 
     <!-- Je favorieten: vastgezet met het sterretje bovenaan een tool -->
@@ -3127,7 +3122,6 @@ window.ocProjectkiezer = function (plek, o) {
       <div class="fav-grid" id="fav-grid"></div>
     </section>
     <p class="cont-terug favs-terug" id="favs-terug" hidden>Favorieten weggehaald. <button type="button" id="favs-terug-k">Zet terug</button></p>
-    <p class="fav-hint" id="fav-hint" hidden><span>Zet je favoriete tools hier vast: open een tool en tik bovenaan op het sterretje.</span><button type="button" class="fav-hint-x" id="fav-hint-x" aria-label="Verberg deze tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
 
     <!-- 2. Waar begin je? Altijd zichtbaar: de vier ingangen -->
     <section class="start" id="start" hidden aria-labelledby="start-h">
@@ -3197,7 +3191,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" href="/privacy/#voorwaarden" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>Disclaimer</a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.43</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.44</button></p>
     </div>
   </footer>
   <dialog class="film" id="film" aria-labelledby="film-h">
@@ -4285,7 +4279,7 @@ function syncFavBtn() {
 }
 /* Luikjes op Start: "Verder waar je was", "Onlangs" en "Je favorieten". Een tik op de titel klapt ze dicht of open; je keuze wordt onthouden.
    Zolang je niets koos staat alles open, behalve Onlangs op een gsm: zo blijft het startscherm daar kort. */
-const LUIK = { mywork:'mywork', onlangs:'recent-row', favs:'favs' }, luikSmal = matchMedia('(max-width:699.98px)');
+const LUIK = { onlangs:'recent-row', favs:'favs' }, luikSmal = matchMedia('(max-width:699.98px)');
 const luikDicht = id => { const k = store.get('luik', {})[id]; return k ? k === 'dicht' : id === 'onlangs' && luikSmal.matches; };
 function syncLuik() {
   for (const id of Object.keys(LUIK)) { const d = luikDicht(id); $(LUIK[id]).classList.toggle('dicht', d); $(id + '-luik').setAttribute('aria-expanded', String(!d)); }
@@ -4301,7 +4295,6 @@ document.addEventListener('click', e => {
 function renderFavs() {
   const a = favs(), returning = document.body.classList.contains('returning');
   $('favs').hidden = !a.length; if (a.length) favsVorig = null; $('favs-terug').hidden = !(favsVorig && !a.length);
-  $('fav-hint').hidden = !!a.length || !returning || store.get('fav-hint-weg', false);
   if (!a.length) { favsEdit = false; $('fav-grid').innerHTML = ''; return; }
   $('favs-edit').textContent = favsEdit ? 'Klaar' : 'Bewerk'; $('favs-edit').setAttribute('aria-pressed', String(favsEdit));
   $('favs-alle').hidden = !favsEdit; syncLuik();
@@ -4315,7 +4308,6 @@ function renderFavs() {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#fav-tool')) { if (current) toggleFav(favKey()); return; }
-  if (e.target.closest('#fav-hint-x')) { store.set('fav-hint-weg', true); renderFavs(); return; }
   if (e.target.closest('#favs-edit')) { favsEdit = !favsEdit; renderFavs(); $('favs-edit').focus(); return; }
   const x = e.target.closest('[data-fav-x]'); if (x) { toggleFav(x.dataset.favX); if (favsEdit && $('favs-edit')) $('favs-edit').focus(); return; }
   const m = e.target.closest('[data-fav-mv]'); if (m) { const a = favs(), i = +m.dataset.favMv, j = i - 1; [a[j], a[i]] = [a[i], a[j]]; setFavs(a); return; }
@@ -4350,7 +4342,7 @@ function renderRecent() {
   // "Verder waar je was" (de grote knop en Onlangs) verschijnt eronder zodra er een recente tool is.
   mwItems = items.length; syncMywork();
   $('cont-terug').hidden = !(onlangsVorig !== null && !items.length);
-  $('mywork-som').textContent = items.length ? items[0].t.title + (items.length > 1 ? ' en ' + (items.length - 1) + ' meer' : '') : ''; syncLuik();
+  syncLuik();
   $('myproj').hidden = !items.length;
   document.body.classList.toggle('returning', items.length > 0);
   // Eén grote knop: de volgende stap van je stappenplan (als je daar laatst mee bezig was), anders je laatste tool.
@@ -4376,7 +4368,7 @@ function renderRecent() {
     + ``;
   // Onlangs: alleen het icoon van de laatste vijf tools (de naam bij hover en voor schermlezers)
   const rest = items.filter(x => !hero || x.t.id !== hero.t.id).slice(0, 5);
-  $('recent-row').hidden = !items.length; $('cont-h').hidden = !rest.length; $('onlangs-som').textContent = rest.length === 1 ? '1 tool' : rest.length + ' tools';   // "Maak leeg" staat er zodra er iets op Start staat, ook als er alleen de grote knop is
+  $('recent-row').hidden = rest.length < 2; $('cont-h').hidden = rest.length < 2;   /* v17.44: Onlangs alleen met minstens twee andere tools dan die op de kaart */ $('onlangs-som').textContent = rest.length === 1 ? '1 tool' : rest.length + ' tools';   // "Maak leeg" staat er zodra er iets op Start staat, ook als er alleen de grote knop is
   $('cont').innerHTML = rest.map(({ t, at }) => `<button class="rc-ic" data-id="${esc(t.id)}" data-tip="${esc(t.title)}${at ? ' · ' + ago(at) : ''}" aria-label="${esc(t.title)}${at ? ', ' + ago(at) : ''}"><span class="icon">${iconHTML(t.icon)}</span><span class="rc-nm" aria-hidden="true">${naam(t)}</span><span class="live-dot" aria-hidden="true"></span></button>`).join('');
   renderFavs();
   if (!projEdit) renderProject();
@@ -4956,15 +4948,14 @@ window.addEventListener('popstate', e => {
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let deferred = null;
 let installKind = null;   // 'prompt' (Android, Chrome, Edge) of 'ios'
-/* Bovenaan Start staat hooguit één kadertje, altijd in dezelfde vorm en hoogte.
-   Eerst "Je werk blijft op dit toestel" tot je het sluit (oc-app.privacy-weg), daarna eventueel Installeren (tot je dat sluit).
+/* Bovenaan Start staat hooguit één kadertje: Installeren (tot je dat sluit).
+   v17.44: het kadertje "Je werk blijft op dit toestel" is weg: dat staat in het welkom en onderaan (Privacy).
    Een nieuwe versie of de vraag om een reservekopie gaat voor; tijdens de wizard: geen kadertje. */
 function syncKader() {
   const wiz = !!($('wiz') && $('wiz').open), ander = !$('update').hidden || !$('backup-nudge').hidden;
-  let priv = false, inst = false;
-  try { priv = !store.get('privacy-weg', false); inst = !!installKind && !standalone && !store.get('install-dismissed', false); } catch {}
-  $('privkader').hidden = wiz || ander || !priv;
-  $('install').classList.toggle('show', !wiz && !ander && !priv && inst);
+  let inst = false;
+  try { inst = !!installKind && !standalone && !store.get('install-dismissed', false); } catch {}
+  $('install').classList.toggle('show', !wiz && !ander && inst);
 }
 function showInstall(html, withButton) {
   installKind = withButton ? 'prompt' : 'ios';
@@ -4982,10 +4973,9 @@ $('install-btn').addEventListener('click', async () => {
   syncKader(); kaderFocus();
 });
 $('install-x').addEventListener('click', () => { store.set('install-dismissed', true); syncKader(); kaderFocus(); });
-$('privkader-x').addEventListener('click', () => { store.set('privacy-weg', true); syncKader(); kaderFocus(); });
 // Na het sluiten: de focus naar het volgende kadertje, anders naar het eerste dat je op Start kunt doen
 function kaderFocus() {
-  const t = [$('install-btn'), $('install-x'), $('manage'), document.querySelector('#resume .resume'), document.querySelector('#stiles .stile')].find(e => e && e.getClientRects().length);
+  const t = [$('install-btn'), $('install-x'), document.querySelector('#resume .resume'), document.querySelector('#stiles .stile')].find(e => e && e.getClientRects().length);
   if (t) t.focus({ preventScroll:true });
 }
 window.addEventListener('appinstalled', () => { installKind = null; syncKader(); $('ft-app').hidden = true; });
@@ -5429,7 +5419,6 @@ $('fb-sheet').addEventListener('keydown', e => {
 });
 
 $('shared-exit').addEventListener('click', openExit);
-$('manage').addEventListener('click', openData);
 $('data-close').addEventListener('click', closeData);
 $('data-sheet').addEventListener('click', e => { if (e.target === $('data-sheet')) closeData(); });
 document.addEventListener('keydown', e => {
