@@ -2709,7 +2709,8 @@ function publish() {
     // v17.41: een deel dat uit de Projectopdracht kwam (van: 'opdracht'), is ook werk voor de volgende stappen (RACI, Takenbord, Tijdlijn);
     // de opdracht zelf herkent haar eigen regels en neemt ze niet terug.
     const pb = m.sjabloon === 'productboom' || (isBoom(m) && m.name === 'Productboom'), mee = n => !n.van || (pb && n.van === 'opdracht');
-    m.nodes.forEach((n, i) => { kop[n.level] = n.text.trim(); if (n.level === 1) main = n.text.trim(); if (n.level >= 1 && n.text.trim() && !n.hint && mee(n) && !eigenKids(i)) items.push({ type: n.level > 1 ? soortVan(kop[n.level - 1]) : 'taak', text:n.text.trim(), note: n.level > 1 ? main || undefined : undefined }); });
+    m.nodes.forEach((n, i) => { kop[n.level] = n.text.trim(); if (n.level === 1) main = n.text.trim(); if (pb && n.level >= 1 && n.text.trim() && !n.hint && !n.van && !eigenKids(i)) items.push({ type:'onderdeel', text:n.text.trim() });   /* v17.43: een deel als kostenpost voor het Projectbudget */
+      if (n.level >= 1 && n.text.trim() && !n.hint && mee(n) && !eigenKids(i)) items.push({ type: n.level > 1 ? soortVan(kop[n.level - 1]) : 'taak', text:n.text.trim(), note: n.level > 1 ? main || undefined : undefined }); });
     // Mijlpalen voor de Tijdlijn (zonder datum): de delen van een productboom ("Product af: …") en wat onder een tak "Mijlpalen" staat.
     // Alleen eigen tekst, geen vragen uit het sjabloon. De taken hierboven blijven zoals ze waren.
     const pboom = m.sjabloon === 'productboom' || (isBoom(m) && m.name === 'Productboom');
@@ -2896,8 +2897,12 @@ function boomAanvullen() {
     if (i < 0) return; const was = state.current === state.maps[i].id; state.maps.splice(i, 1); const nu = state.current; fromTemplate('productboom'); if (!was) { state.current = nu; save(); render(); }
   } catch {}
 }
-window.addEventListener('storage', e => { if (e.key === 'oc.share.opdracht') setTimeout(boomAanvullen, 60); });
-window.addEventListener('load', () => setTimeout(boomAanvullen, 1500));
+// Alleen in de eerste seconden en zolang je de kaart niet aanraakte: een boom mag nooit onder je vingers veranderen.
+let boomRust = true; const boomTot = Date.now() + 4000;
+['pointerdown', 'keydown', 'touchstart'].forEach(t => document.addEventListener(t, () => { boomRust = false; }, { capture:true, passive:true }));
+const boomMag = () => { if (boomRust && Date.now() < boomTot) boomAanvullen(); };
+window.addEventListener('storage', e => { if (e.key === 'oc.share.opdracht') setTimeout(boomMag, 60); });
+window.addEventListener('load', () => setTimeout(boomMag, 0));
 function fromTemplate(key) {
   const tp0 = TEMPLATES[key]; if (!tp0) return;
   const delen = key === 'productboom' ? opdrachtDelen(ocProject('')) : [];

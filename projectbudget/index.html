@@ -287,6 +287,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 4px var
 .ocw-row .ocw-yes { background:#dc2626; } .ocw-row .ocw-yes:hover { background:#b91c1c; }
 .ocw-row button { min-height:44px; }
 button.oc-import { color:#047857; min-height:44px; }
+.imp-row { margin-top:0.625rem; }
+.imp-row:not(:has(.oc-import:not([hidden]))) { display:none; }
 
 /* Voorbeeld en wissen */
 .vb-bar { display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem 0.75rem; margin:0.75rem 0.75rem 0; padding:0.5rem 0.5rem 0.5rem 0.75rem; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; font-size:0.875rem; line-height:1.4; color:#78350f; }
@@ -1699,7 +1701,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
 </header>
 
 <main class="main">
-  <div class="empty oc-start" id="ocStart" hidden><strong>Nog geen budget</strong>Zet je kosten op een rij, of bekijk eerst hoe het werkt.<div class="oc-start-btns"><button type="button" class="oc-begin" data-oc-begin="#name">Begin met een kost</button><button type="button" class="oc-vb" id="example">Voorbeeld bekijken</button></div></div>
+  <div class="empty oc-start" id="ocStart" hidden><strong>Nog geen budget</strong>Zet je kosten op een rij, of bekijk eerst hoe het werkt.<div class="oc-start-btns"><button type="button" class="oc-begin" data-oc-begin="#name">Begin met een kost</button><button type="button" class="oc-vb" id="example">Voorbeeld bekijken</button></div><div class="oc-imp-rij"><button type="button" class="oc-import" data-oc-types="onderdeel" id="oc-imp-start" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Overnemen uit…</button></div></div>
 
   <div class="vb-bar" id="vb-bar" role="note" hidden>
     <span class="vb-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>Dit is een voorbeeld om de tool te verkennen. Het telt niet mee in andere tools.</span></span>
@@ -1750,6 +1752,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
         </button>
         <button class="btn-secondary" type="button" id="cancel-edit" hidden>Nieuwe kost</button>
       </form>
+      <div class="imp-row"><button type="button" class="oc-import" data-oc-types="onderdeel" id="oc-imp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Overnemen uit…</button></div>
       <p class="hint" id="hint">Een raming hoeft niet exact te zijn. Rond af, en stel bij als je meer weet. Wat je al betaalde, vul je later in: tik op de kost.</p>
     </section>
 
@@ -2153,6 +2156,22 @@ function ocUndoable(restore) {
 
 // Budget legt nog niets klaar voor andere tools.
 function ocPublish() {}
+/* v17.43: wat je oplevert (Projectopdracht, Productboom) kun je overnemen als kostenposten, zonder bedrag: dat vul je zelf in.
+   Nooit vanzelf: niet elk deel kost geld. De knop staat er alleen als er iets klaarstaat. */
+const ocAlPosten = () => { try { return cur().items.map(i => i.name); } catch { return []; } };
+window.ocHave = types => types.includes('onderdeel') ? ocAlPosten() : [];
+function refreshImports() { try { document.querySelectorAll('[data-oc-types]').forEach(b => { b.hidden = !!cur().voorbeeld || !ocShare.count(b.dataset.ocTypes.split(','), 'projectbudget'); }); } catch {} }
+['focus', 'storage'].forEach(ev => window.addEventListener(ev, () => setTimeout(refreshImports, 50)));
+window.addEventListener('load', () => setTimeout(refreshImports, 200));
+async function ocOvernemen() {
+  const picked = await ocShare.pick({ types:['onderdeel'], self:'projectbudget', title:'Kostenposten overnemen', intro:'Kies wat je oplevert. Elk deel wordt een kostenpost zonder bedrag: dat vul je daarna zelf in.', have:ocAlPosten() });
+  if (!picked || !picked.length) return;
+  const l = cur(), al = new Set(l.items.map(i => i.name.trim().toLowerCase())); let n = 0;
+  picked.forEach(p => { const it = schoonItem({ name:p.text, soort:'eenmalig', aard:'ander', bedrag:0 }); if (it && !al.has(it.name.toLowerCase())) { al.add(it.name.toLowerCase()); l.items.push(it); n++; } });
+  if (!n) return; begonnen = true; save(); render(); refreshImports();
+  toast(n === 1 ? 'Eén kostenpost overgenomen. Vul het bedrag in.' : n + ' kostenposten overgenomen. Vul de bedragen in.');
+}
+document.addEventListener('click', e => { if (e.target.closest('#oc-imp, #oc-imp-start')) ocOvernemen(); });
 
 async function ocWipeAll() {
   if (!await ocConfirm(`Alles wissen in ${OC_TOOL}?`, 'Alle budgetten verdwijnen. Je kan dit nog ongedaan maken tot je iets anders doet.', 'Alles wissen')) return;

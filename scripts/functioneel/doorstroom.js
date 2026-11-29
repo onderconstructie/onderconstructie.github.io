@@ -79,6 +79,41 @@ const NB = 'Nieuwe bib';
   ok(!(await melding(p)), 'uitgezet in alle tools: ook geen aanbod');
   await c.close();
 
+  // 5. v17.43: de clou van je verhaal is het voorstel voor de kernboodschap (zelfde project); eigen tekst blijft; pas bewaard als je zelf iets doet
+  c = await nieuw(); p = await pagina(c); await open(p, '/privacy/', 300);
+  await zet(p, { ...basis, 'oc.share.verhaal':{ id:'verhaal', tool:'Verhaalkaart', updated:2, lists:[{ name:NB, project:NB, items:[{ type:'boodschap', text:'Lenen kan voortaan ook op zondag.', note:'de clou' }] }, { name:'Zwembad', project:'Zwembad', items:[{ type:'boodschap', text:'Zwemmen tot tien uur.', note:'de clou' }] }] } });
+  await open(p, '/communicatie/', 1500);
+  let kern = await p.evaluate(() => ({ core:state.core, auto:autoCore, bewaard:(localStorage.getItem('communicatie.v1') || '').includes('zondag') }));
+  ok(kern.core === 'Lenen kan voortaan ook op zondag.' && kern.auto === 'Verhaalkaart' && !kern.bewaard, 'Communicatieplan: de clou uit de Verhaalkaart van dit project is het voorstel voor de kernboodschap (nog niet bewaard)');
+  await p.evaluate(() => { ontsuggereer(); state.core = 'Mijn eigen boodschap'; save(); });
+  await open(p, '/communicatie/', 1500);
+  ok(await p.evaluate(() => state.core === 'Mijn eigen boodschap' && !autoCore), 'Communicatieplan: je eigen kernboodschap blijft staan');
+  await c.close();
+
+  // 6. v17.43: waar je naartoe wil in de Gap-analyse, is een doel; het Meetplan meldt dat het klaarstaat
+  c = await nieuw(); p = await pagina(c); await open(p, '/privacy/', 300); await zet(p, basis);
+  await open(p, '/gap/', 1200);
+  const gd = await p.evaluate(() => { const a = state.analyses.find(x => !x.voorbeeld) || state.analyses[0]; a.voorbeeld = false; a.name = 'Nieuwe bib';
+    a.gaps = [Object.assign({}, a.gaps[0] || {}, { id:'g1', theme:'Wachttijd', asis:'Drie weken wachten', tobe:'Een beslissing binnen tien werkdagen', actions:[], evidence:[], whys:[], van:undefined })]; ocPublish();
+    return (JSON.parse(localStorage.getItem('oc.share.gap')).lists[0].items || []).filter(i => i.type === 'doel').map(i => i.text + '|' + i.ref); });
+  ok(gd.length === 1 && gd[0] === 'Een beslissing binnen tien werkdagen|doel-g1', 'Gap-analyse: waar je naartoe wil, gaat mee als doel (' + gd.join(', ') + ')');
+  await open(p, '/meetplan/'); m = await melding(p);
+  ok(/^Uit Gap-analyse kun je 1 doel overnemen\./.test(m), 'Meetplan: meldt het doel uit de Gap-analyse (' + m.slice(0, 60) + ')');
+  await c.close();
+
+  // 7. v17.43: het Projectbudget neemt wat je oplevert over als kostenposten zonder bedrag; nooit vanzelf
+  c = await nieuw(); p = await pagina(c); await open(p, '/privacy/', 300);
+  await zet(p, { ...basis, 'oc.share.opdracht':share('opdracht', 'Projectopdracht', [{ type:'onderdeel', text:'Een nieuw onthaal' }, { type:'onderdeel', text:'Een digitaal formulier' }]) });
+  await open(p, '/projectbudget/', 1500);
+  ok(!(await tekst(p, 'projectbudget.v1')).includes('Een nieuw onthaal') && await p.locator('#oc-imp-start').isVisible(), 'Projectbudget: niets vanzelf, wel de knop Overnemen in het lege begin');
+  await p.click('#oc-imp-start'); await p.waitForSelector('.ocs-back', { timeout:5000 });
+  await p.evaluate(() => { document.querySelectorAll('.ocs-src .ocs-item input').forEach(i => { if (!i.disabled) i.checked = true; }); document.querySelector('.ocs-back').dispatchEvent(new Event('change')); });
+  await p.click('.ocs-ok'); await p.waitForTimeout(700);
+  const pb = JSON.parse(await tekst(p, 'projectbudget.v1') || '{}'), posten = ((pb.lists || [])[0] || { items:[] }).items;
+  ok(posten.length === 2 && posten.every(i => i.bedrag === 0) && posten[0].name === 'Een nieuw onthaal', 'Projectbudget: twee kostenposten zonder bedrag (' + posten.map(i => i.name + ' ' + i.bedrag).join(', ') + ')');
+  ok(await p.evaluate(() => /Een nieuw onthaal/.test(document.querySelector('main').innerText) && /Een digitaal formulier/.test(document.querySelector('main').innerText)), 'Projectbudget: de posten staan op het scherm');
+  await c.close();
+
   ok(!PE.length, 'geen paginafouten' + (PE.length ? ': ' + PE.slice(0, 3).join(' | ') : ''));
   console.log(`\n${n} controles, fouten: ${fout.length}`); await b.close(); process.exit(fout.length ? 1 : 0);
 })();

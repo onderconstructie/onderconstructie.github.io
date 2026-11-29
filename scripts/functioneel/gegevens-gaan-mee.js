@@ -8,7 +8,9 @@ const { chromium } = require('playwright'); const B = 'http://127.0.0.1:' + (pro
   const volgende = async () => { await p.click('#pathbar .pb-next'); await p.waitForTimeout(1400); return await fr(); };
   let f = await fr(); const v = await f.$$('main textarea:visible, main input[type=text]:visible'); for (const [i, x] of v.slice(0, 3).entries()) await x.fill(['Aanvragers wachten nu drie weken op een beslissing.', 'Een online loket voor premies', 'Een beslissing binnen tien werkdagen'][i]).catch(() => {});
   f = await volgende();   // Productboom
-  for (const [oud, nieuw] of [['Eerste deelresultaat', 'Website'], ['Tweede deelresultaat', 'Handleiding'], ['Derde deelresultaat', 'Opleiding']]) { const g = f.locator('#canvas g[data-node]', { hasText: oud }).first(); await g.scrollIntoViewIfNeeded().catch(() => {}); await g.tap().catch(e => console.log('  tik mislukt', oud)); await p.waitForTimeout(350); await g.tap().catch(() => {}); await p.waitForTimeout(350); await p.keyboard.press('Control+A'); await p.keyboard.type(nieuw); await p.keyboard.press('Enter'); await p.waitForTimeout(400); await f.locator('#canvas').tap({ position: { x: 5, y: 5 } }).catch(() => {}); }
+  // v17.40: de boom start met wat je oplevert uit de opdracht (geen vragen meer om over te typen): de delen zetten we eronder, via de kaart zelf
+  await f.evaluate(() => { const m = cur(), k = m.nodes.findIndex(n => n.level === 1 && !n.hint); let j = k + 1; while (j < m.nodes.length && m.nodes[j].level > 1) j++;
+    m.nodes.splice(k + 1, j - k - 1, ...['Website', 'Handleiding', 'Opleiding'].map(t => idea(t, 2))); save(); render(); });
   await p.waitForTimeout(800); await p.screenshot({ path: 'reis/s2.png' });
   console.log('Productboom deelt:', await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('oc.share.mindmap')).lists.map(l => l.title + ': ' + l.items.map(i => i.type + ':' + i.text).join(', ')).join(' | ').slice(0, 300); } catch (e) { return 'NIETS'; } }));
   for (const naam of ['Tijdlijn', 'RACI-matrix', 'Takenbord']) { f = await volgende(); await p.screenshot({ path: `reis/s-${naam}-a.png` });

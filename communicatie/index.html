@@ -3486,22 +3486,22 @@ function load() {
   if (d != null) ocKapot(KEY);   // de tool kan niet gebruiken wat er staat: een kopie apart (niets als er niets staat)
   const p = fresh(); return { plannen:[p], current:p.id };
 }
-let state = null, saves = 0, autoSponsor = false, autoName = false, autoWhat = '';
+let state = null, saves = 0, autoSponsor = false, autoName = false, autoWhat = '', autoCore = '';
 let book = load();
 const huidig = () => book.plannen.find(p => p.id === book.current) || book.plannen[0];
 function kies(id) { if (!book.plannen.length) book.plannen.push(fresh()); if (id) book.current = id; state = huidig(); book.current = state.id; }
 // Wat de tool voorstelde voor het open plan (en nog niet bewaard is), haal je eruit voor je een ander plan opent.
-function ontsuggereer() { if (!state) return; if (autoSponsor) { state.sponsor = ''; state.sponsorFrom = ''; } if (autoName) state.name = ''; if (autoWhat) state.what = ''; autoSponsor = false; autoName = false; autoWhat = ''; }
+function ontsuggereer() { if (!state) return; if (autoSponsor) { state.sponsor = ''; state.sponsorFrom = ''; } if (autoName) state.name = ''; if (autoWhat) state.what = ''; if (autoCore) state.core = ''; autoSponsor = false; autoName = false; autoWhat = ''; autoCore = ''; }
 // Het actieve project uit de app openen (ocPickProject), of er een plan voor beginnen zoals met "+ Project" (ocProjectNieuw).
 function ocNieuwProject() { const n = ocProjectNieuw(book, 'plannen', { leeg: p => !hasContent(p) }); if (n) { const p = fresh(n); book.plannen.push(p); book.current = p.id; } kies(); return !!n; }
 ocPickProject(book, 'plannen'); kies();
 // Wat uit een andere tool voorgesteld wordt (sponsor, projectnaam, de verandering), bewaren we pas als de gebruiker zelf iets doet.
-const stored = () => { const c = { ...state }; if (autoSponsor) { c.sponsor = ''; c.sponsorFrom = ''; } if (autoName) c.name = ''; if (autoWhat) c.what = ''; return c; };
+const stored = () => { const c = { ...state }; if (autoSponsor) { c.sponsor = ''; c.sponsorFrom = ''; } if (autoName) c.name = ''; if (autoWhat) c.what = ''; if (autoCore) c.core = ''; return c; };
 function persist() { ocSchrijf(KEY, JSON.stringify({ ...book, plannen: book.plannen.map(p => p === state ? stored() : p) })); }
 // Gekoppeld met een gedeeld bestand? Dan gaan de velden eerst naar de onderdelen, krijgt elke wijziging een tijdstempel
 // en gaat ze na een korte pauze ook naar dat bestand. Zonder koppeling verandert er niets.
 function save() {
-  autoSponsor = false; autoName = false; autoWhat = '';
+  autoSponsor = false; autoName = false; autoWhat = ''; autoCore = '';
   if (book.weg && window.kpVakken) kpVakken.naar();
   if (window.ocKoppel) ocKoppel.stempel();
   persist();
@@ -3525,6 +3525,14 @@ function suggestSponsor() {
   // Projectnaam uit de app, en de verandering uit de Impactanalyse of het Veranderklimaat.
   if (!state.voorbeeld && !state.name.trim()) { const n = ocProjectName(); if (n) { state.name = n; autoName = true; } }
   if (!state.voorbeeld && !state.what.trim()) { const w = sharedChange(); if (w) { state.what = w.text; autoWhat = w.tool; } }
+  // v17.43: de clou van je verhaal (Verhaalkaart, hetzelfde project) is je kernboodschap, zolang je er zelf geen schreef
+  if (!state.voorbeeld && !state.core.trim()) { const c = sharedClou(); if (c) { state.core = c.text; autoCore = c.tool; } }
+}
+function sharedClou() {
+  const n = v => String(v || '').trim().toLowerCase(), mijn = [state.name, ocProjectName()].map(n).filter(Boolean);
+  const src = ocShare.sources(['boodschap'], OC_ID).filter(s => mijn.includes(n(s.project != null ? s.project : s.list))).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  for (const s of src) for (const it of s.items) if (it.note === 'de clou' && String(it.text || '').trim()) return { text:String(it.text).trim().slice(0, 400), tool:s.tool };
+  return null;
 }
 // "De verandering in één zin" die een andere tool klaarlegde (kerncijfer 'verandering'); de recentste eerst.
 function sharedChange() {
@@ -3901,7 +3909,7 @@ function stepGroepen() {
 /* Stap 3 */
 function stepBoodschap() {
   const sc = toetsScore(), w = words(state.core);
-  return `<label class="field"><span class="lbl">De kernboodschap, voor iedereen</span>
+  return `<label class="field"><span class="lbl">De kernboodschap, voor iedereen ${autoCore ? `<span class="tag auto">uit ${esc(autoCore)}</span>` : ''}</span>
       <textarea class="inp" data-f="core" maxlength="400" rows="3" placeholder="bv. Geen papieren dossiers meer: vanaf maart vind je elke aanvraag op één plek terug, ook thuis.">${esc(state.core)}</textarea>
       <div class="sigs" data-sig="core">${sigHTML(state.core)}</div></label>
     <div class="toets" id="toets">${toetsHTML()}</div>
@@ -4350,7 +4358,7 @@ window.addEventListener('storage', e => {
   if (e.key === KEY || e.key === null) {
     const { view, step, id } = state;
     book = load(); state = null; kies(book.plannen.some(p => p.id === id) ? id : null); if (state.id === id) { state.view = view; state.step = step; }
-    autoSponsor = false; autoName = false; autoWhat = ''; suggestSponsor();
+    autoSponsor = false; autoName = false; autoWhat = ''; autoCore = ''; suggestSponsor();
     saves++;                                           // Ongedaan uit dit tabblad zou de nieuwe toestand overschrijven
     renderKeepFocus(); return;
   }
@@ -4378,7 +4386,7 @@ function undoable(copy, na) {
   const mark = saves;
   return () => {
     if (saves !== mark) { setTimeout(() => toast('Ongedaan maken kan niet meer: er is intussen iets veranderd'), 60); return; }
-    book = copy; state = null; kies(); if (na) na(); autoSponsor = false; autoName = false; autoWhat = ''; save(); render(); toast('Teruggezet');
+    book = copy; state = null; kies(); if (na) na(); autoSponsor = false; autoName = false; autoWhat = ''; autoCore = ''; save(); render(); toast('Teruggezet');
   };
 }
 
@@ -4702,7 +4710,7 @@ document.addEventListener('click', e => {
     if (typeof state.vorigProject === 'string' || book.plannen.length === 1) book.plannen[i] = fresh(state.vorigProject || undefined);
     else book.plannen.splice(i, 1);
     kies(book.plannen[Math.min(i, book.plannen.length - 1)].id);
-    autoSponsor = false; autoName = false; autoWhat = ''; suggestSponsor(); save(); render(); toast('Voorbeeld gewist', undoable(copy)); return;
+    autoSponsor = false; autoName = false; autoWhat = ''; autoCore = ''; suggestSponsor(); save(); render(); toast('Voorbeeld gewist', undoable(copy)); return;
   }
   if (e.target.closest('#vb-eigen')) {
     // Eén regel voor "Maak er mijn eigen van" (ocEigenLijst): met een actief project zonder werk hier wordt het voorbeeld van dat project.
@@ -4744,7 +4752,7 @@ document.addEventListener('click', async e => {
     // De koppeling met een gedeeld bestand gaat mee weg. Het bestand zelf blijft staan.
     const koppeling = window.ocKoppel ? await ocKoppel.wis() : null;
     try { localStorage.removeItem(KEY); } catch {}
-    book = load(); state = null; kies(); autoSponsor = false; autoName = false; autoWhat = ''; suggestSponsor(); ocShare.clear(OC_ID); saves++; clearTimeout(save.t); begonnen = false; render();
+    book = load(); state = null; kies(); autoSponsor = false; autoName = false; autoWhat = ''; autoCore = ''; suggestSponsor(); ocShare.clear(OC_ID); saves++; clearTimeout(save.t); begonnen = false; render();
     // Was er een koppeling, dan krijgen andere tabbladen het wis-signaal: zij schrijven niet meer naar het bestand.
     if (koppeling && window.ocKoppel) ocKoppel.seinWis();
     toast('Alles gewist', undoable(copy, () => { if (window.ocKoppel) ocKoppel.herstel(koppeling); }));
@@ -4869,7 +4877,7 @@ document.getElementById('oc-restart').addEventListener('click', () => document.q
       volg();
       const m = uitAlles();
       // wat uit het bestand komt, is bevestigd; een leeg veld krijgt weer het voorstel uit een andere tool
-      if (m) { if (m.has('name')) autoName = false; if (m.has('sponsor')) autoSponsor = false; if (m.has('what')) autoWhat = ''; }
+      if (m) { if (m.has('name')) autoName = false; if (m.has('sponsor')) autoSponsor = false; if (m.has('what')) autoWhat = ''; if (m.has('core')) autoCore = ''; }
       suggestSponsor(); persist();
       clearTimeout(save.t); save.t = setTimeout(publish, 300);
     },
