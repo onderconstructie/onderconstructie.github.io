@@ -1,4 +1,4 @@
-/* oc-menu v1 (v17.45): één pictogram per term, overal hetzelfde, en de downloadknoppen onder je werk gebundeld.
+/* oc-menu v2 (v17.46): één pictogram per term, overal hetzelfde, en de downloadknoppen onder je werk gebundeld.
    Eén bron voor alle tools: <script src="/app/oc-menu.js" defer></script> onderaan de pagina.
 
    Wat het doet
@@ -8,6 +8,11 @@
       zodat ook knoppen die een ander blok er later bijzet (Tekstdocument, Open in Kladblok) meedoen.
    2. De losse downloadknoppen onder je werk staan samen onder één kopje "Download of deel", als kleine knoppen met pictogram en woord.
       Het korte woord (Tekst, Kladblok, Kopieer) is alleen wat je ziet: de volledige naam blijft in de knop staan, voor schermlezers.
+   3. In het menu (v17.46) staan de downloads samen onder het kopje "Download", de gewone als tegels (PDF, Tekst, Afbeelding, CSV, SVG),
+      en daaronder "Deel of kopieer" (Open in Kladblok, Kopieer, Bewaar in Kennisbank ...). Alleen in een menu met minstens twee downloads.
+      Tekstdocument en Open in Kladblok hangen in de tools vast aan de knop vóór hen (ze klikken op hun vorige buur): daarom verhuizen
+      ze altijd samen met die knop, in dezelfde volgorde. De Kladblok-knop van de tool blijft onzichtbaar op haar plaats staan;
+      onder "Deel of kopieer" staat een knop die haar aanklikt.
    De tool zelf verandert niet: geen knop verdwijnt, geen actie wijzigt. Staat dit bestand er niet, dan werkt alles zoals vroeger. */
 (function () {
   if (window.ocMenu) return; window.ocMenu = 1;
@@ -21,6 +26,7 @@
     bewaar: S('<path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
     open: S('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/>'),
     klad: S('<path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M6 7H4M6 12H4M6 17H4"/><path d="M10 8h4M10 12h4"/>'),
+    svg: S('<rect x="3" y="14" width="5" height="5" rx="1"/><rect x="16" y="5" width="5" height="5" rx="1"/><path d="M8 16.5c5 0 3-9 8-9"/>'),
     kopie: S('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
     down: S('<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>')
   };
@@ -29,6 +35,7 @@
     [/tekstdocument/i, 'odt', /^(download als )?tekstdocument$/i, 'Tekst'],
     [/kladblok/i, 'klad', /^open in kladblok$/i, 'Kladblok'],
     [/\bcsv\b/i, 'csv'],
+    [/\bsvg\b/i, 'svg'],
     [/afbeelding/i, 'png'],
     [/\bpdf\b/i, 'pdf'],
     [/^bewaar (alles )?als bestand/i, 'bewaar'],
@@ -55,6 +62,72 @@
     if (!k) { k = document.createElement('span'); k.className = 'oc-kort'; k.setAttribute('aria-hidden', 'true'); b.appendChild(k); }
     if (k.textContent !== woord) k.textContent = woord;
   }
+  // ---- het menu: Download (tegels) en Deel of kopieer ----
+  var TEGEL = [[/^download als pdf$/i, 'PDF', 1], [/^download als tekstdocument$/i, 'Tekst', 2], [/^download als afbeelding$/i, 'Afbeelding', 3], [/^download (als )?csv$/i, 'CSV', 4], [/^download als svg\b/i, 'SVG', 5]];
+  var IS_DL = /^download|\bals (pdf|csv|svg|afbeelding)\b|\bcsv\b|\(\.ics\)|^bewaar als bpmn/i, GEEN_DL = /^open|toevoegen|^bewaar (alles )?als bestand/i;
+  var IS_DEEL = /^kopieer|^bewaar in kennisbank|^deel als link|^verstuur/i, WEG = /wis|verwijder/i;
+  function tegel(t) { for (var i = 0; i < TEGEL.length; i++) if (TEGEL[i][0].test(t)) return TEGEL[i]; return null; }
+  function zichtbaar(b) { return !b.hidden && b.style.display !== 'none'; }
+  // het korte woord in een menuknop: alles behalve het pictogram en de kleine uitleg gaat in .oc-lang
+  function kortMenu(b, woord) {
+    var al = b.querySelector(':scope > .oc-kort'); if (al) { if (al.textContent !== woord) al.textContent = woord; return; }
+    var l = document.createElement('span'); l.className = 'oc-lang';
+    [].slice.call(b.childNodes).forEach(function (c) { if (c.nodeType === 3 ? c.nodeValue.trim() : (c.nodeType === 1 && !/^(svg|small)$/i.test(c.tagName))) l.appendChild(c); });
+    b.appendChild(l); var k = document.createElement('span'); k.className = 'oc-kort'; k.setAttribute('aria-hidden', 'true'); k.textContent = woord; b.appendChild(k);
+  }
+  function groepeer(m) {
+    var alle = [].slice.call(m.querySelectorAll('button'));
+    var nieuw = alle.filter(function (b) { return !b.hasAttribute('data-oc-groep'); });
+    // wat een tool er later naast zette (Tekstdocument, Kladblok): staat al goed, alleen meenemen in de stijl
+    nieuw = nieuw.filter(function (b) { var v = b.previousElementSibling;
+      if ((b.dataset.ocOdt || b.dataset.ocKlad) && v && v.hasAttribute('data-oc-groep') && m.hasAttribute('data-oc-m')) { merk(b, v.getAttribute('data-oc-groep')); return false; } return true; });
+    var dl = [], deel = [];
+    nieuw.forEach(function (b) { if (b.dataset.ocOdt || b.dataset.ocKlad || b.dataset.ocProxy) return; var t = naam(b);
+      if (b.classList.contains('danger') || WEG.test(t)) return;
+      if (IS_DL.test(t) && !GEEN_DL.test(t)) dl.push(b); else if (IS_DEEL.test(t)) deel.push(b); });
+    if (!m.hasAttribute('data-oc-m')) {
+      if (dl.length < 2) return;
+      var eerste = alle.filter(function (b) { return dl.indexOf(b) >= 0 || deel.indexOf(b) >= 0; })[0], ouder = eerste.parentNode;
+      var kd = document.createElement('p'); kd.className = 'oc-m-kop'; kd.setAttribute('data-oc-m-kop', 'dl'); kd.textContent = 'Download';
+      var g = document.createElement('div'); g.className = 'oc-m-dl'; g.setAttribute('role', 'none');
+      var einde = document.createElement('span'); einde.hidden = true; einde.setAttribute('data-oc-m-einde', 'dl');
+      var ks = document.createElement('p'); ks.className = 'oc-m-kop'; ks.setAttribute('data-oc-m-kop', 'deel'); ks.textContent = 'Deel of kopieer';
+      var einde2 = document.createElement('span'); einde2.hidden = true; einde2.setAttribute('data-oc-m-einde', 'deel');
+      [kd, g, einde, ks, einde2].forEach(function (x) { ouder.insertBefore(x, eerste); });
+      m.setAttribute('data-oc-m', '1');
+      // tegels in vaste volgorde
+      dl.sort(function (a, b) { var x = tegel(naam(a)), y = tegel(naam(b)); return (x ? x[2] : 9) - (y ? y[2] : 9); });
+    }
+    // één losse tegel is geen rooster: dan gewoon regels
+    var alsTegel = m.querySelector('.oc-m-dl > button') || dl.filter(function (b) { return !b.querySelector('small') && tegel(naam(b)); }).length > 1;
+    var G = m.querySelector('.oc-m-dl'), E1 = m.querySelector('[data-oc-m-einde="dl"]'), E2 = m.querySelector('[data-oc-m-einde="deel"]'); if (!G || !E1 || !E2) return;
+    function merk(b, g) { b.setAttribute('data-oc-groep', g); if (g === 'tegel' && b.dataset.ocOdt) kortMenu(b, 'Tekst'); else if (g === 'rij' && b.dataset.ocOdt) kortMenu(b, 'Tekstdocument'); var r = regel(naam(b)); if (r) zetIcoon(b, r[1]); }
+    dl.forEach(function (b) {
+      // de knop met wat aan haar vasthangt (Tekstdocument, Kladblok), in dezelfde volgorde
+      var stel = [b], n = b.nextElementSibling; while (n && (n.dataset.ocOdt || n.dataset.ocKlad)) { stel.push(n); n = n.nextElementSibling; }
+      var t = naam(b), tg = alsTegel && !b.querySelector('small') && tegel(t);
+      stel.forEach(function (x) { if (tg) G.appendChild(x); else E1.parentNode.insertBefore(x, E1); merk(x, tg ? 'tegel' : 'rij'); });
+      if (tg) kortMenu(b, tg[1]); else { var mm = /^download als ([a-zà-ÿ].*)$/i.exec(t); if (mm && !b.querySelector('small')) kortMenu(b, mm[1].charAt(0).toUpperCase() + mm[1].slice(1)); }
+    });
+    // Tekstdocument is in de tool een kopie van de knop vóór haar, met haar korte woord erbij: zet het juiste woord
+    [].forEach.call(m.querySelectorAll('[data-oc-odt][data-oc-groep]'), function (b) { kortMenu(b, b.closest('.oc-m-dl') ? 'Tekst' : 'Tekstdocument'); });
+    deel.forEach(function (b) { E2.parentNode.insertBefore(b, E2); b.setAttribute('data-oc-groep', 'deel'); });
+    // Open in Kladblok: de knop van de tool blijft (onzichtbaar) naast Tekstdocument staan; deze knop klikt haar aan
+    var echt = m.querySelector('[data-oc-klad]'), proxy = m.querySelector('[data-oc-proxy]'), ks2 = m.querySelector('[data-oc-m-kop="deel"]');
+    if (echt && !proxy) { proxy = document.createElement('button'); proxy.type = 'button'; proxy.setAttribute('role', 'menuitem'); proxy.setAttribute('data-oc-proxy', '1'); proxy.setAttribute('data-oc-groep', 'deel');
+      proxy.innerHTML = IC.klad + 'Open in Kladblok'; proxy.setAttribute('data-oc-term', 'klad'); proxy.title = 'Open de tekst als nieuwe notitie in Kladblok';
+      proxy.addEventListener('click', function () { var e = m.querySelector('[data-oc-klad]'); if (e && !e.disabled) e.click(); });
+      ks2.parentNode.insertBefore(proxy, ks2.nextSibling); }
+    if (proxy && !echt) proxy.remove();
+    if (proxy && echt) { if (proxy.disabled !== echt.disabled) proxy.disabled = echt.disabled; if (proxy.hidden !== echt.hidden) proxy.hidden = echt.hidden; }
+    // de uitleg over wat je niet terug kunt openen staat niet meer bij de downloads
+    [].forEach.call(m.querySelectorAll('p'), function (p) { if (!p.hidden && /niet terug openen/i.test(p.textContent)) p.hidden = true; });
+    // een kopje zonder zichtbare knop eronder verdwijnt
+    var kd2 = m.querySelector('[data-oc-m-kop="dl"]');
+    var heeftDl = [].some.call(m.querySelectorAll('[data-oc-groep="tegel"], [data-oc-groep="rij"]'), function (b) { return !b.dataset.ocKlad && zichtbaar(b); });
+    var heeftDeel = [].some.call(m.querySelectorAll('[data-oc-groep="deel"]'), zichtbaar);
+    if (kd2.hidden === heeftDl) kd2.hidden = !heeftDl; if (G.hidden === heeftDl) G.hidden = !heeftDl; if (ks2.hidden === heeftDeel) ks2.hidden = !heeftDeel;
+  }
   function stijl() {
     if (document.getElementById('oc-menu-stijl')) return; var st = document.createElement('style'); st.id = 'oc-menu-stijl';
     st.textContent =
@@ -68,7 +141,14 @@
       '.oc-exp > button, .oc-exp > a { flex:1 1 auto !important; width:auto !important; min-width:0 !important; max-width:none !important; min-height:44px; margin:0 !important; padding:0 0.625rem !important; display:inline-flex !important; align-items:center; justify-content:center; gap:0.4rem !important; white-space:nowrap; font-size:0.8125rem !important; }' +
       '.oc-exp > button svg, .oc-exp > a svg { display:inline-block !important; width:19px !important; height:19px !important; flex:none; color:#047857; }' +
       '.oc-exp > button:disabled svg { color:inherit; }' +
-      '.oc-exp > button > .oc-lang { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }' +
+      '.oc-exp > button > .oc-lang, header[data-oc-kop] .oc-kop-acties button > .oc-lang { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }' +
+      // het menu: kopjes, de downloads als tegels
+      'header[data-oc-kop] .oc-kop-acties .oc-m-kop { margin:0.5rem 0.625rem 0.125rem !important; padding:0 !important; font:700 0.6875rem/1.2 "DM Sans", system-ui, sans-serif !important; letter-spacing:0.05em; text-transform:uppercase; color:#64748b !important; text-align:left; }' +
+      'header[data-oc-kop] .oc-kop-acties [data-oc-m] { min-width:min(17rem, calc(100vw - 1.5rem)) !important; }' +
+      'header[data-oc-kop] .oc-kop-acties .oc-m-dl { display:grid; grid-template-columns:1fr 1fr; gap:0.375rem; padding:0.25rem 0.375rem 0.375rem; }' +
+      'header[data-oc-kop] .oc-kop-acties .oc-m-dl[hidden], header[data-oc-kop] .oc-kop-acties .oc-m-kop[hidden] { display:none !important; }' +
+      'header[data-oc-kop] .oc-kop-acties .oc-m-dl > button { width:auto !important; min-width:0 !important; min-height:44px; margin:0 !important; padding:0 0.5rem !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; font-size:0.875rem !important; gap:0.4rem !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
+      'header[data-oc-kop] .oc-kop-acties [data-oc-klad][data-oc-groep] { display:none !important; }' +
       '.oc-exp > [hidden] { display:none !important; }' +
       '@media print { .oc-exp { display:none !important; } }';
     document.head.appendChild(st);
@@ -76,6 +156,7 @@
   function werkBij() {
     stijl();
     [].forEach.call(document.querySelectorAll(MENU), function (b) { var r = regel(naam(b)); if (r) zetIcoon(b, r[1]); });
+    [].forEach.call(document.querySelectorAll('header[data-oc-kop] .oc-kop-acties :is(.menu, .ocm, [role="menu"])'), function (m) { if (m.closest('[data-oc-m]') && !m.hasAttribute('data-oc-m')) return; try { groepeer(m); } catch (e) {} });
     var rijen = [];
     [].forEach.call(document.querySelectorAll(LOS), function (b) {
       if (b.closest('header, [role="menu"], .menu, .ocm, dialog')) return;
@@ -93,6 +174,6 @@
     });
   }
   var tik = 0; function straks() { clearTimeout(tik); tik = setTimeout(werkBij, 60); }
-  function start() { werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true }); } catch (e) {} }
+  function start() { werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'disabled'] }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
