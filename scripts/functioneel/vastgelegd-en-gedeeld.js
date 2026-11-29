@@ -26,8 +26,8 @@ const NB = 'Nieuwe bib';
   // ---------- 1. Vastgelegd: de Beslissingslog ----------
   let c = await nieuw(), p = await pagina(c); await open(p, '/privacy/');
   await zet(p, { ...basis, ...notities('Opening een week later') });
-  await open(p, '/beslissingen/'); await p.click('[data-oc-types="besluit"]:visible'); await kies(p, ['Opening een week later']);
-  ok((await tekst(p, 'beslissingen.v1')).includes('Opening een week later'), 'Beslissingslog: besluit overgenomen');
+  await open(p, '/beslissingen/');   // v17.41: een besluit uit de notities komt vanzelf in de log (doorstroom.js); daarna blijft het zoals het vastgelegd werd
+  ok((await tekst(p, 'beslissingen.v1')).includes('Opening een week later'), 'Beslissingslog: besluit overgenomen (vanzelf)');
   await zet(p, notities('Opening twee weken later'));
   await open(p, '/beslissingen/');
   let t = await tekst(p, 'beslissingen.v1'), m = await melding(p);

@@ -467,7 +467,7 @@ window.ocShare = (() => {
   function zetVanzelf(tool, aan) { try { const k = tool ? 'oc.vanzelf.' + tool : 'oc.vanzelf'; if (aan) localStorage.removeItem(k); else localStorage.setItem(k, '0'); } catch {} }
   const bronNaam = id => { const d = lees(PREFIX + id); return String((d && d.tool) || ({ opdracht:'Projectopdracht', retro:'Retro', beslissingen:'Beslissingslog', notities:'Vergadernotities' })[id] || id); };
   function instel(cfg) { AUTO = cfg && cfg.tool && cfg.paden && cfg.paden.length ? cfg : null; }
-  const MEER = { mijlpaal:'mijlpalen', risico:'risico’s', doel:'doelen', betrokkene:'betrokkenen', actie:'acties', taak:'taken', leerpunt:'leerpunten' };
+  const MEER = { mijlpaal:'mijlpalen', risico:'risico’s', doel:'doelen', betrokkene:'betrokkenen', actie:'acties', taak:'taken', leerpunt:'leerpunten', besluit:'besluiten', agendapunt:'agendapunten', omgevingsfactor:'omgevingsfactoren' };
   // Deelt deze tool iets via een gedeeld bestand (oc-koppel)? De koppeling zelf weet het; vlak na het laden kan ze nog bezig zijn,
   // dus kijken we ook naar de opslag: een eenheid die meegaat, draagt "gedeeld": true.
   function gedeeldBestand() {
@@ -478,7 +478,8 @@ window.ocShare = (() => {
     if (!AUTO || !vanzelfAan(AUTO.tool) || document.hidden) return 0;
     try { if (window.ocVan || new URLSearchParams(location.search).get('van')) return 0; } catch {}
     const A = actief(); if (!A.naam) return 0;
-    const knop = String(AUTO.knop || '').split(',').map(x => { try { return document.querySelector(x.trim()); } catch { return null; } }).find(b => b && !b.hidden && !b.disabled && b.offsetParent !== null);
+    let knoppen = []; try { knoppen = [...document.querySelectorAll(AUTO.knop || 'x-geen')]; } catch {}
+    const knop = knoppen.find(b => b && !b.hidden && !b.disabled && b.offsetParent !== null);
     if (!knop) return 0;
     const types = [...new Set(AUTO.paden.map(p => p.y))], P = [A.naam].concat(A.oud).filter(Boolean), proj = norm(A.naam);
     const eigen = s => s.project != null ? P.some(p => norm(p) === norm(s.project)) : P.some(p => past(s.list, p));
@@ -492,7 +493,10 @@ window.ocShare = (() => {
       if (H.size) { kand.forEach(k => al.add(k._k)); R.a = [...al].slice(-2000); bewaarRegister(AUTO.tool, R); return 0; }
       bewaarRegister(AUTO.tool, R);
     }
-    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !genomen.has(k.bronId + '|' + k.type + '|' + norm(k.text) + '|' + norm(k.project || k.list)));
+    // Al overgenomen onder zijn vaste kenmerk (ref)? Dan is een andere tekst geen nieuw item: in een tool die vastlegt (signaal) blijft de kopie
+    // bewust de oude tekst dragen, en zou de nieuwe tekst anders als een tweede item binnenkomen.
+    const metRef = new Set(R.e.filter(e => e.r).map(e => e.v + '|' + e.r + '|' + norm(e.p || e.l)));
+    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !genomen.has(k.bronId + '|' + k.type + '|' + norm(k.text) + '|' + norm(k.project || k.list)) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + norm(k.project || k.list))));
     if (!nieuw.length) return 0;
     // Deel je deze tool via een gedeeld bestand, dan niets vanzelf: een voorstel met één knop. Anders kan je team dubbels krijgen
     // (bv. als de koppeling nog op je toestemming wacht en een collega hetzelfde al in het bestand zette).
@@ -507,6 +511,36 @@ window.ocShare = (() => {
     wachtAuto = { tool:AUTO.tool, items:nieuw, tot:Date.now() + 4000 };
     knop.click();
     setTimeout(() => { if (wachtAuto && wachtAuto.items === nieuw) wachtAuto = null; }, 4000);
+    return nieuw.length;
+  }
+  /* ---------- Aanbod (v4.4) ----------
+     Voor alles wat niet vanzelf gaat: staat er in je project iets nieuws klaar dat deze tool kan overnemen, dan zegt ze dat één keer,
+     met de knop Bekijk (haar eigen kiezer). Zo zie je in elke stap wat de vorige stappen opleverden, ook als de tool al gevuld is.
+     Regels zoals bij vanzelf: alleen het actieve project, nooit met ?van=, nooit in een voorbeeld (dan staat de knop er niet), elk item één keer.
+     Werkte je al in deze tool voor dit project, dan blijft wat er nu klaarligt stil: alleen wat later bijkomt, wordt gemeld. Uit met dezelfde schakelaars. */
+  function aanbod(tool, opslag) {
+    if (!tool || !vanzelfAan(tool) || document.hidden || document.getElementById('ocs-melding') || document.querySelector('.ocs-back')) return 0;
+    try { if (window.ocVan || new URLSearchParams(location.search).get('van')) return 0; } catch {}
+    const A = actief(); if (!A.naam) return 0;
+    const knoppen = [...document.querySelectorAll('[data-oc-types]')].filter(b => !b.hidden && !b.disabled && b.offsetParent !== null);
+    if (!knoppen.length) return 0;
+    const types = [...new Set(knoppen.flatMap(b => String(b.dataset.ocTypes || '').split(',').map(x => x.trim()).filter(Boolean)))].filter(y => y !== 'data');
+    const P = [A.naam].concat(A.oud).filter(Boolean), proj = norm(A.naam), eigen = s => s.project != null ? P.some(p => norm(p) === norm(s.project)) : P.some(p => past(s.list, p));
+    const R = register(tool) || { e:[], z:{} }; R.a = R.a || []; R.c = R.c || {};
+    let have = []; try { have = (window.ocHave && window.ocHave(types)) || []; } catch {}
+    const H = new Set(have.map(norm)), al = new Set(R.a), genomen = new Set(R.e.map(e => e.v + '|' + e.y + '|' + norm(e.t) + '|' + norm(e.p || e.l))), kand = [];
+    sources(types, tool).filter(eigen).forEach(s => s.items.forEach(it => { if (types.includes(it.type)) kand.push({ ...it, source:s.tool, bronId:s.id, _k:s.id + '|' + it.type + '|' + norm(it.text) + '|' + proj, _g:s.id + '|' + it.type + '|' + norm(it.text) + '|' + norm(s.project || s.list) }); }));
+    const eerste = !R.c[proj]; R.c[proj] = 1;
+    const metRef = new Set(R.e.filter(e => e.r).map(e => e.v + '|' + e.r + '|' + norm(e.p || e.l)));
+    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !genomen.has(k._g) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + k._g.split('|').pop())));
+    if (!nieuw.length) { if (eerste) bewaarRegister(tool, R); return 0; }
+    R.a = [...new Set(R.a.concat(nieuw.map(x => x._k)))].slice(-2000); bewaarRegister(tool, R);
+    if (eerste) { const w = lees(WERK) || {}, L = Array.isArray(w[tool]) ? w[tool] : []; if (L.some(x => x === '*' || P.some(p => norm(p) === norm(x)))) return 0; }   // je werkte hier al: wat er nu ligt, kende je
+    const bron = [...new Set(nieuw.map(i => i.source || bronNaam(i.bronId)))], ty = [...new Set(nieuw.map(i => i.type))];
+    const wat = nieuw.length === 1 ? '1 ' + (ty[0] === 'data' ? 'item' : ty[0]) : nieuw.length + ' ' + (ty.length === 1 ? (MEER[ty[0]] || 'items') : 'items');
+    const waar = bron.length > 3 ? bron.length + ' tools' : bron.join(', ').replace(/, ([^,]*)$/, ' en $1');
+    const k = knoppen.map(b => ({ b, n:nieuw.filter(i => String(b.dataset.ocTypes).split(',').includes(i.type)).length })).sort((x, y) => y.n - x.n)[0].b;
+    melding(`Uit ${waar} kun je ${wat} overnemen.`, 12000, { knop:'Bekijk', doe:m => { m.remove(); k.click(); } });
     return nieuw.length;
   }
   function meldVanzelf(tool, items) {
@@ -610,7 +644,7 @@ window.ocShare = (() => {
     addEventListener('pagehide', () => { if (tik) kijk(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && tik) kijk(true); });
   }
 
-  return { publish, clear, pick, count, sources, refs, esc, volg, melding, meld, instel, vanzelf, onthoud, werk };
+  return { publish, clear, pick, count, sources, refs, esc, volg, melding, meld, instel, vanzelf, onthoud, werk, aanbod };
 })();
 
 // Bij het laden, nog voor de tool haar gegevens leest: de kopieën van deze tool lopen mee met hun bron.
@@ -626,4 +660,9 @@ window.ocShare = (() => {
   if (paden.length) { ocShare.instel({ tool: me.dataset.tool, paden, knop: me.dataset.vanzelfKnop || '', opslag });
     const probeer = () => setTimeout(() => { try { ocShare.vanzelf(); } catch (e) {} }, 900);
     if (document.readyState === 'complete') probeer(); else window.addEventListener('load', probeer, { once:true }); }
+  // v4.4: na vanzelf (en zijn melding): zeg één keer wat er nog klaarstaat om over te nemen
+  // (staat er dan nog een melding, dan nog één keer, wat later). data-aanbod="uit": een tool die alles kan overnemen (Ideeënkaart, Kennisbank) meldt niets.
+  if (me.dataset.aanbod !== 'uit') { const doe = () => { try { return ocShare.aanbod(me.dataset.tool, opslag); } catch (e) { return 0; } };
+    const bied = () => setTimeout(() => { if (document.getElementById('ocs-melding')) setTimeout(doe, 10500); else doe(); }, 2600);
+    if (document.readyState === 'complete') bied(); else window.addEventListener('load', bied, { once:true }); }
 })();
