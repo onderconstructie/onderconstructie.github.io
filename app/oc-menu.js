@@ -195,7 +195,10 @@
   // v17.54: in deze tools is het werk vooral een tekening of een kaart. Als tekst in Kladblok blijft er te weinig bruikbaars van over
   // (één regel, of een legende zonder figuur). Daar bieden we "Open in Kladblok" niet aan. De PDF, de afbeelding en het tekstdocument blijven.
   if (/^\/(sponsor|energie|gedrag|mindmap|stroom)\//.test(location.pathname)) document.documentElement.setAttribute('data-oc-geen-klad', '');
-  var tik = 0; function straks() { clearTimeout(tik); tik = setTimeout(werkBij, 60); }
+  // Meteen bijwerken, nog voor het scherm tekent: anders verspringt de pagina even als een tool haar knoppenrij opnieuw opbouwt
+  // (de kop "Download of deel" kwam er pas 60 ms later weer bij). Hoogstens één keer per beeld; de vertraagde ronde blijft als vangnet.
+  var tik = 0, pas = false; function straks() { clearTimeout(tik); tik = setTimeout(werkBij, 60);
+    if (!pas) { pas = true; try { werkBij(); } catch (e) {} try { requestAnimationFrame(function () { pas = false; }); } catch (e) { pas = false; } } }
   function start() { try { rijKijker = new MutationObserver(straks); } catch (e) {} werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'disabled'] }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
