@@ -1,4 +1,6 @@
-/* oc-menu v2 (v17.46): één pictogram per term, overal hetzelfde, en de downloadknoppen onder je werk gebundeld.
+/* oc-menu v3 (v17.53): wat de tool verbergt, blijft verborgen (zie toolVerbergt). In v17.45 tot v17.52 dwong de opmaak van het blok
+   "Download of deel" een verborgen rij of knop toch in beeld: het blok stond dan ook in een lege tool.
+   oc-menu v2 (v17.46): één pictogram per term, overal hetzelfde, en de downloadknoppen onder je werk gebundeld.
    Eén bron voor alle tools: <script src="/app/oc-menu.js" defer></script> onderaan de pagina.
 
    Wat het doet
@@ -150,10 +152,23 @@
       'header[data-oc-kop] .oc-kop-acties .oc-m-dl[hidden], header[data-oc-kop] .oc-kop-acties .oc-m-kop[hidden] { display:none !important; }' +
       'header[data-oc-kop] .oc-kop-acties .oc-m-dl > button { width:auto !important; min-width:0 !important; min-height:44px; margin:0 !important; padding:0 0.5rem !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; font-size:0.875rem !important; gap:0.4rem !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
       'header[data-oc-kop] .oc-kop-acties [data-oc-klad][data-oc-groep] { display:none !important; }' +
-      '.oc-exp > [hidden] { display:none !important; }' +
+      '.oc-exp > [hidden], .oc-exp[data-oc-uit], .oc-exp > [data-oc-uit] { display:none !important; }' +
       '@media print { .oc-exp { display:none !important; } }';
     document.head.appendChild(st);
   }
+  // Verbergt de tool deze rij of een knop erin (attribuut, klasse of stijl)? We kijken zonder onze eigen opmaak, en zetten dan data-oc-uit:
+  // onze regels met !important mogen nooit iets tonen wat de tool wegzet.
+  function toolVerbergt(p) {
+    var had = p.classList.contains('oc-exp'); if (had) p.classList.remove('oc-exp');
+    var rij = p.hidden || getComputedStyle(p).display === 'none', k = [].map.call(p.children, function (c) { return c.classList.contains('oc-exp-kop') ? false : (c.hidden || getComputedStyle(c).display === 'none'); });
+    if (had) p.classList.add('oc-exp');
+    var zet = function (el, uit) { if (uit !== el.hasAttribute('data-oc-uit')) { if (uit) el.setAttribute('data-oc-uit', ''); else el.removeAttribute('data-oc-uit'); } };
+    zet(p, rij); [].forEach.call(p.children, function (c, i) { zet(c, k[i]); });
+    // staat er geen enkele knop meer, dan ook geen kopje
+    var kop = p.querySelector(':scope > .oc-exp-kop'); if (kop) zet(kop, !k.some(function (u, i) { return !u && !p.children[i].classList.contains('oc-exp-kop'); }));
+  }
+  var rijKijker = null, gevolgd = [];
+  function volgRij(p) { if (gevolgd.indexOf(p) >= 0 || !rijKijker) return; gevolgd.push(p); try { rijKijker.observe(p, { attributes:true, attributeFilter:['class', 'style', 'hidden'], subtree:true }); } catch (e) {} }
   function werkBij() {
     stijl();
     [].forEach.call(document.querySelectorAll(MENU), function (b) { var r = regel(naam(b)); if (r) zetIcoon(b, r[1]); });
@@ -168,13 +183,15 @@
       // alleen een rij die niets anders bevat dan knoppen (en ons kopje), met minstens twee knoppen
       var ander = [].some.call(p.children, function (c) { return !/^(BUTTON|A)$/.test(c.tagName) && !c.classList.contains('oc-exp-kop'); });
       if (knoppen.length < 2 || ander) return;
-      p.classList.add('oc-exp');
+      toolVerbergt(p); p.classList.add('oc-exp'); volgRij(p);
       // elke knop in de rij, ook wat een ander blok erbij zette (Tekstdocument, Open in Kladblok)
       knoppen.forEach(function (b) { var t = naam(b), r = regel(t); if (!r) return; zetIcoon(b, r[1]); kort(b, r[2] && r[2].test(t) ? r[3] : ''); });
       if (!p.querySelector(':scope > .oc-exp-kop')) { var k = document.createElement('p'); k.className = 'oc-exp-kop'; k.innerHTML = IC.down + '<span>Download of deel</span>'; p.insertBefore(k, p.firstChild); }
+      toolVerbergt(p);
     });
+    if (rijKijker) rijKijker.takeRecords();   // onze eigen wijzigingen tellen niet als nieuws
   }
   var tik = 0; function straks() { clearTimeout(tik); tik = setTimeout(werkBij, 60); }
-  function start() { werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'disabled'] }); } catch (e) {} }
+  function start() { try { rijKijker = new MutationObserver(straks); } catch (e) {} werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'disabled'] }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

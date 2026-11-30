@@ -210,7 +210,40 @@ window.ocShare = (() => {
       .ocs-vz small{display:block;font-size:.8125rem;color:#475569}
       .ocs-vz p{margin:0;flex:1 1 12rem;color:#1e293b}
       .ocs-vz-knop{font:inherit;font-size:.8125rem;font-weight:600;color:#047857;background:none;border:0;cursor:pointer;min-height:44px;padding:.25rem .5rem;border-radius:8px}
-      .ocs-vz-knop:hover{background:#d1fae5}`;
+      .ocs-vz-knop:hover{background:#d1fae5}
+      /* v4.6 (app v17.53): het venster en de melding in de huisstijl. Kop in Bricolage met een pictogram, de bronnen als witte kaarten op een
+         lichte grond, eigen aanvinkvakjes in het groen van de app, een duidelijke hoofdknop. Geen werking verandert. */
+      .ocs{border-radius:22px 22px 0 0;overflow:hidden}
+      @media(min-width:640px){.ocs{border-radius:22px}}
+      .ocs::before{content:'';flex:none;width:40px;height:4px;border-radius:2px;background:#e2e8f0;margin:.5rem auto -.25rem}
+      @media(min-width:640px){.ocs::before{display:none}}
+      .ocs-head{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:.75rem;align-items:center;padding:1rem 1.25rem .875rem;border-bottom:1px solid #eef2f6}
+      .ocs-ico{grid-row:1 / span 2;width:44px;height:44px;border-radius:14px;background:#ecfdf5;box-shadow:inset 0 0 0 1px #a7f3d0;display:grid;place-content:center;color:#047857}
+      .ocs-ico svg{width:22px;height:22px;display:block}
+      .ocs-title{font-family:'Bricolage Grotesque','DM Sans',system-ui,sans-serif;font-size:1.25rem;line-height:1.2;letter-spacing:-.02em;align-self:end}
+      .ocs-sub{margin-top:.125rem;line-height:1.4;align-self:start}
+      .ocs-body{padding:.25rem 1rem 1rem;background:#f8fafc}
+      .ocs-src{margin-top:.75rem;background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden}
+      .ocs-src-head{padding:.25rem .375rem .25rem .875rem;min-height:44px;box-sizing:border-box}
+      .ocs-src-head b{font-weight:700}
+      .ocs-all{font-weight:600;border:4px solid transparent;background:#ecfdf5 padding-box;border-radius:999px;padding:0 .875rem;box-shadow:inset 0 0 0 1px #a7f3d0}
+      .ocs-all:hover{background:#d1fae5 padding-box}
+      .ocs-item{gap:.75rem;padding:.6875rem .875rem;transition:background-color .12s}
+      .ocs-item:not(.al):hover{background:#f8fafc}
+      .ocs-item:has(input:checked){background:#ecfdf5}
+      .ocs-item input,.ocs-vz input{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:0;border:1.5px solid #cbd5e1;border-radius:7px;background:#fff center / 15px no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
+      .ocs-item input:checked,.ocs-vz input:checked{background-color:#10b981;border-color:#10b981;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E\")}
+      .ocs-item input:disabled{background-color:#f1f5f9;border-color:#e2e8f0;cursor:default}
+      .ocs-note,.ocs-empty{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:.75rem .875rem;margin:.75rem 0 0}
+      .ocs-vz{border-radius:16px;box-shadow:inset 0 0 0 1px #a7f3d0;padding:.875rem}
+      .ocs-foot{background:#fff;border-top-color:#eef2f6}
+      .ocs-btn{border-radius:12px}
+      .ocs-ok:disabled{background:#e2e8f0;color:#64748b}
+      .ocs-stil{background:none;color:#475569;padding:.625rem .75rem}.ocs-stil:hover{background:#f1f5f9}
+      #ocs-melding .ocs-ico{grid-row:auto;flex:none;width:36px;height:36px;border-radius:12px}
+      #ocs-melding .ocs-ico svg{width:19px;height:19px}
+      #ocs-melding .ocs-btn{min-height:44px;padding:.5rem .875rem}
+      @media(prefers-reduced-motion:reduce){.ocs-back,.ocs,.ocs-item,.ocs-item input,.ocs-vz input{transition:none}}`;
     document.head.appendChild(s);
   }
 
@@ -239,7 +272,7 @@ window.ocShare = (() => {
       back.className = 'ocs-back';
       const what = types.map(t => LABEL[t] || t).join(' of ');
       back.innerHTML = `<div class="ocs" role="dialog" aria-modal="true" aria-label="${esc(title || 'Overnemen')}">
-        <div class="ocs-head"><div class="ocs-title">${esc(title || 'Overnemen uit een andere tool')}</div>
+        <div class="ocs-head"><span class="ocs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500 12 14l4.500-4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><div class="ocs-title">${esc(title || 'Overnemen uit een andere tool')}</div>
           <div class="ocs-sub">${esc(intro || `Kies welke ${what} je wil overnemen.`)}</div></div>
         <div class="ocs-body">${vanNaam ? `<p class="ocs-note">Uit die tool ligt nog niets klaar. Hieronder staat wat andere tools aanbieden.</p>` : ''}${src.length && alles ? `<p class="ocs-empty">Alles staat er al. Er is niets nieuws om over te nemen.</p>` : ''}${src.length && !alles ? src.map((s, si) => vol(s) ? `
           <div class="ocs-src"><div class="ocs-src-head"><b>${esc(s.tool)}</b><span>${esc(lijstVan(s))} · alles staat er al</span></div></div>` : `
@@ -556,10 +589,10 @@ window.ocShare = (() => {
     const toon = () => {
       style(); let m = document.getElementById('ocs-melding');
       if (!m) { m = document.createElement('div'); m.id = 'ocs-melding'; m.setAttribute('role', 'status'); m.setAttribute('aria-live', 'polite');
-        m.style.cssText = 'position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px));z-index:9999;max-width:min(92vw,560px);box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start;gap:.5rem .75rem;padding:.75rem .75rem .75rem 1rem;background:#fff;color:#1e293b;border:1px solid #a7f3d0;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.18);font:500 .9375rem/1.45 "DM Sans",system-ui,sans-serif';
+        m.style.cssText = 'position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px));z-index:9999;max-width:min(92vw,560px);box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.375rem .625rem;padding:.625rem .625rem .625rem .75rem;background:#fff;color:#1e293b;border:1px solid #a7f3d0;border-radius:18px;box-shadow:0 14px 34px -8px rgba(15,23,42,.22), 0 2px 6px rgba(15,23,42,.06);font:500 .9375rem/1.45 "DM Sans",system-ui,sans-serif';
         document.body.appendChild(m); }
       m.style.bottom = 'calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px))';
-      m.innerHTML = `<span style="flex:1 1 auto;min-width:0;overflow-wrap:break-word;align-self:center">${esc(tekst)}</span>${o && o.knop ? `<button type="button" class="ocs-btn ocs-cancel" data-m="knop" style="flex:none">${esc(o.knop)}</button>` : ''}<button type="button" class="ocs-btn ocs-cancel" data-m="ok" style="flex:none">Oké</button>`;
+      m.innerHTML = `<span style="flex:1 1 12rem;min-width:0;display:flex;align-items:center;gap:.625rem">${o && o.knop ? `<span class="ocs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500 12 14l4.500-4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>` : ''}<span style="flex:1 1 auto;min-width:0;overflow-wrap:break-word">${esc(tekst)}</span></span>${o && o.knop ? `<button type="button" class="ocs-btn ocs-ok" data-m="knop" style="flex:none">${esc(o.knop)}</button>` : ''}<button type="button" class="ocs-btn ${o && o.knop ? 'ocs-stil' : 'ocs-cancel'}" data-m="ok" style="flex:none">Oké</button>`;
       m.querySelector('[data-m="ok"]').onclick = () => m.remove();
       const k = m.querySelector('[data-m="knop"]'); if (k) k.onclick = () => { k.remove(); o.doe(m); clearTimeout(m._t); m._t = setTimeout(() => m.remove(), 8000); };
       clearTimeout(m._t); m._t = setTimeout(() => m.remove(), ms || 8000);

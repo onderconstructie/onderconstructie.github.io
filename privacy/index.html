@@ -184,7 +184,9 @@ a, button, summary, label { touch-action:manipulation; }
   var ITEM = 'li,tr,article,[role=listitem],[role=row],[role=tab],[role=option],[data-id],[data-i],[data-idx],[data-index],[data-key],[data-nr]';
   function getoond(x) {
     if (!x || !x.isConnected || !x.getClientRects().length) return false;
-    for (var e = x; e && e.nodeType === 1; e = e.parentElement) { if (e.hidden || e.inert) return false; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return false; }
+    /* v17.53: het attribuut hidden telt niet meer op zich. Sommige tools tonen op een breed scherm een deel dat op gsm achter een tabblad zit (hidden, maar via de opmaak wel in beeld):
+       daar sprong de focus bij elke klik in een veld naar de titel, en kon je niets typen (Stroom, Ideeënkaart). Wat echt verborgen is, heeft display none. */
+    for (var e = x; e && e.nodeType === 1; e = e.parentElement) { if (e.inert) return false; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return false; }
     return true;
   }
   function kan(x) { return getoond(x) && !x.disabled && x.getAttribute('aria-disabled') !== 'true' && x.matches(FOCUSBAAR); }
