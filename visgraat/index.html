@@ -2100,14 +2100,16 @@ function svgOf(u) {
   const sideH = its => LBLH + 16 + Math.max(hOf(its), LH + GAP) + 10;
   const hTop = Math.max(LBLH + 40, ...cols.map(cc => sideH(items(cc[0])))), hBot = Math.max(LBLH + 40, ...cols.map(cc => cc[1] ? sideH(items(cc[1])) : 0));
   const spineY = PAD + hTop;
-  let x = PAD; const parts = [], ribs = [];
+  let x = PAD, vorigRechts = -1e9; const parts = [], ribs = [];   // v17.54: de naam van een soort staat er volledig; staan twee namen te dicht, dan schuift de kolom op
   cols.forEach(cc => {
     const tw = Math.min(MAXT, Math.max(80, ...cc.flatMap(c => [textW(c.name, 13, 700) / 2 + 10, ...items(c).map(it => Math.max(...it.lines.map(t => textW(t, it.fs, it.wt))) + (it.sub ? 26 : 12))])));
-    const L = x + tw + 12, J = L + D;
+    const lwMax = Math.max(64, ...cc.map(c => textW(c.name || 'Soort', 13, 700) + 24)), tekort = vorigRechts + 10 - (x + tw + 12 - lwMax / 2);
+    if (tekort > 0) x += tekort;
+    const L = x + tw + 12, J = L + D; vorigRechts = L + lwMax / 2;
     cc.forEach((c, k) => {
       const top = k === 0, its = items(c);
       const yLbl = top ? PAD : spineY + hBot - LBLH, yStart = top ? PAD + LBLH : spineY + hBot - LBLH;
-      const lw = Math.max(64, Math.min(tw + 40, textW(c.name, 13, 700) + 24));
+      const lw = Math.max(64, textW(c.name || 'Soort', 13, 700) + 24);
       parts.push(`<line x1="${L}" y1="${yStart}" x2="${J}" y2="${spineY}" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>`);
       parts.push(`<rect x="${L - lw / 2}" y="${yLbl}" width="${lw}" height="${LBLH}" rx="9" fill="#047857"/><text x="${L}" y="${yLbl + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">${esc(clip(c.name || 'Soort', 13, 700, lw - 16))}</text>`);
       // bovenaan: van label naar graat; onderaan: van graat naar label, zodat de volgorde leesbaar blijft

@@ -153,6 +153,7 @@
       'header[data-oc-kop] .oc-kop-acties .oc-m-dl > button { width:auto !important; min-width:0 !important; min-height:44px; margin:0 !important; padding:0 0.5rem !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; font-size:0.875rem !important; gap:0.4rem !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }' +
       'header[data-oc-kop] .oc-kop-acties [data-oc-klad][data-oc-groep] { display:none !important; }' +
       '.oc-exp > [hidden], .oc-exp[data-oc-uit], .oc-exp > [data-oc-uit] { display:none !important; }' +
+      'html[data-oc-geen-klad] [data-oc-klad], html[data-oc-geen-klad] [data-oc-proxy] { display:none !important; }' +
       '@media print { .oc-exp { display:none !important; } }';
     document.head.appendChild(st);
   }
@@ -191,6 +192,9 @@
     });
     if (rijKijker) rijKijker.takeRecords();   // onze eigen wijzigingen tellen niet als nieuws
   }
+  // v17.54: in deze tools is het werk vooral een tekening of een kaart. Als tekst in Kladblok blijft er te weinig bruikbaars van over
+  // (één regel, of een legende zonder figuur). Daar bieden we "Open in Kladblok" niet aan. De PDF, de afbeelding en het tekstdocument blijven.
+  if (/^\/(sponsor|energie|gedrag|mindmap|stroom)\//.test(location.pathname)) document.documentElement.setAttribute('data-oc-geen-klad', '');
   var tik = 0; function straks() { clearTimeout(tik); tik = setTimeout(werkBij, 60); }
   function start() { try { rijKijker = new MutationObserver(straks); } catch (e) {} werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'disabled'] }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

@@ -305,6 +305,14 @@ button.oc-import { color:#047857; min-height:44px; }
 
 /* Genummerde stippen, zichtbare downloadknoppen, tikdoelen */
 .item-name .nr { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 5px; margin-right:0.5rem; border-radius:11px; background:var(--c); color:#fff; font-size:0.8125rem; font-weight:700; font-variant-numeric:tabular-nums; vertical-align:1px; }
+
+/* v17.54: uitleg bij de assen (ga erover met de muis, of tik erop), en een rustiger overzicht: de naam krijgt de volle breedte, de scores staan eronder */
+svg .as { cursor:help; text-decoration:underline dotted #94a3b8; text-underline-offset:3px; outline:none; }
+svg .as:hover, svg .as:focus-visible { fill:#047857; }
+#as-tip { position:fixed; z-index:60; max-width:17rem; padding:0.5rem 0.75rem; border-radius:12px; background:var(--wit); color:var(--slate-800); border:1px solid #a7f3d0; box-shadow:0 10px 26px -8px rgba(15,23,42,0.25); font-size:0.875rem; line-height:1.4; pointer-events:none; }
+#as-tip[hidden] { display:none; }
+.item { grid-template-columns:auto minmax(0, 1fr) auto; grid-template-areas:"vink naam weg" "vink score weg"; align-items:center; }
+.item > .check { grid-area:vink; } .item > .item-name { grid-area:naam; padding-bottom:0.125rem; } .item > .scores { grid-area:score; padding:0 0 0.625rem; white-space:normal; } .item > .del { grid-area:weg; }
 .item.done .item-name .nr { opacity:0.5; }
 .matrix-card { position:relative; }
 .exp-row { display:flex; align-items:center; gap:0.375rem; margin:0 0 0.5rem; }
@@ -2618,10 +2626,29 @@ function matrixStatic() {
     s += `<text x="${escA(L - 9)}" y="${escA(yOf(v) + af / 3)}" ${f} font-size="${escA(af)}" fill="#64748b" text-anchor="end">${v}</text>`;
   }
   const lf = fs(11);
-  s += `<text x="${escA(L + W / 2)}" y="${escA(Math.min(399, B + 9 + af + lf))}" ${f} font-size="${escA(lf)}" font-weight="600" fill="#64748b" text-anchor="middle">Inspanning →</text>`;
-  s += `<text transform="translate(${escA(Math.max(lf - 2, L - 27))} ${escA(T + H / 2)}) rotate(-90)" ${f} font-size="${escA(lf)}" font-weight="600" fill="#64748b" text-anchor="middle">Impact →</text>`;
+  s += `<text x="${escA(L + W / 2)}" y="${escA(Math.min(399, B + 9 + af + lf))}" ${f} font-size="${escA(lf)}" font-weight="600" fill="#64748b" text-anchor="middle" class="as" tabindex="0" role="img" aria-label="Inspanning: hoeveel werk vraagt het? 1 is snel gedaan, 4 is veel werk." data-uitleg="Inspanning: hoeveel werk vraagt het? Van 1 (snel gedaan) tot 4 (veel werk).">Inspanning →</text>`;
+  s += `<text transform="translate(${escA(Math.max(lf - 2, L - 27))} ${escA(T + H / 2)}) rotate(-90)" ${f} font-size="${escA(lf)}" font-weight="600" fill="#64748b" text-anchor="middle" class="as" tabindex="0" role="img" aria-label="Impact: wat levert het op? 1 is weinig, 4 is veel." data-uitleg="Impact: wat levert het op als het klaar is? Van 1 (weinig) tot 4 (veel).">Impact →</text>`;
   return s;
 }
+
+/* v17.54: uitleg bij de assen van de matrix. Met de muis erover, met Tab erop, of een tik: een klein kaartje naast de as. */
+(function () {
+  var tip = null, van = null;
+  function toon(el) { if (!tip) { tip = document.createElement('div'); tip.id = 'as-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+    tip.textContent = el.getAttribute('data-uitleg'); tip.hidden = false; van = el;
+    var r = el.getBoundingClientRect(), t = tip.getBoundingClientRect(), x = Math.max(8, Math.min(innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2)), y = r.top - t.height - 8; if (y < 8) y = r.bottom + 8;
+    if (r.height > r.width * 1.5) { x = Math.min(innerWidth - t.width - 8, r.right + 8); y = Math.max(8, r.top + r.height / 2 - t.height / 2); }   // de staande as: het kaartje ernaast
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+  function weg() { if (tip) tip.hidden = true; van = null; }
+  var as = function (e) { return e.target && e.target.closest && e.target.closest('svg .as[data-uitleg]'); };
+  document.addEventListener('pointerover', function (e) { var a = as(e); if (a && e.pointerType !== 'touch') toon(a); });
+  document.addEventListener('pointerout', function (e) { if (as(e) && e.pointerType !== 'touch') weg(); });
+  document.addEventListener('focusin', function (e) { var a = as(e); if (a) toon(a); });
+  document.addEventListener('focusout', function (e) { if (as(e)) weg(); });
+  document.addEventListener('click', function (e) { var a = as(e); if (a) { if (van === a && tip && !tip.hidden && e.detail) { /* tweede tik sluit */ } else toon(a); } else weg(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') weg(); });
+  addEventListener('scroll', weg, true);
+})();
 
 // Elk punt krijgt een nummer in de volgorde van de lijst (per kwadrant), zodat de naam niet in de matrix hoeft.
 function numbers(l) {
