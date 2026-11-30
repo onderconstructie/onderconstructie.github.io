@@ -535,6 +535,13 @@ body.searching .plan-keuze { display:none; }
   color:var(--slate-600, #475569); font-weight:500; font-size:0.9375rem; border-radius:8px;
 }
 .back svg { width:20px; height:20px; }
+/* v17.52: terug is het logo van Onder Constructie (logo = naar huis). Op een breed scherm staat de naam erbij.
+   Kom je uit een andere tool, dan blijft het een pijltje met de naam van die tool. */
+.back .back-logo { width:28px; height:28px; flex:none; margin:0 0.375rem 0 0.125rem; }
+.back.naar-tool .back-logo { display:none; }
+.back:not(.naar-tool) .back-lbl { display:none; font-family:'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif; font-weight:700; letter-spacing:-0.01em; color:var(--slate-800, #1e293b); }
+@media (min-width:700px) { .topbar:not(.has-path) .back:not(.naar-tool) .back-lbl { display:inline; } }
+@media (min-width:1000px) { .topbar.has-path .back:not(.naar-tool) .back-lbl { display:inline; } }
 .back:hover { background:var(--slate-100); }
 /* Na een tik krijgt de terugknop de focus (voor wie met een schermlezer werkt), maar geen rand: die is er voor het toetsenbord. */
 html.aanraak .back:focus-visible { outline:none; box-shadow:none; }
@@ -593,7 +600,7 @@ button.pb-where:hover { background:var(--slate-50); }
 /* op gsm een ander teken dan het pijltje van "vorige stap": vier vakjes = alle tools */
 .back-grid { display:none; }
 .topbar.has-path .back-arrow { display:none; }
-.topbar.has-path .back-grid { display:block; width:22px; height:22px; }
+.topbar.has-path .back-grid { display:none; }   /* v17.52: het logo staat er, de vier vakjes zijn niet meer nodig */
 /* Terug naar de tool waar je vandaan kwam: altijd met pijltje en naam */
 .back.naar-tool .back-lbl { max-width:11rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .topbar.has-path .back.naar-tool { width:auto; padding:0.5rem 0.5rem 0.5rem 0.25rem; }
@@ -608,7 +615,7 @@ button.pb-where:hover { background:var(--slate-50); }
 @media (min-width:700px) {
   .topbar.has-path { height:calc(var(--top) + 56px); }
   .topbar.has-path .back { width:auto; padding:0.5rem 0.625rem 0.5rem 0.25rem; }
-  .topbar.has-path .back-lbl { display:inline; }
+  .topbar.has-path .back.naar-tool .back-lbl { display:inline; }
   .topbar.has-path .back-arrow { display:block; }
   .topbar.has-path .back-grid { display:none; }
   .pathbar { gap:0.75rem; padding-left:0.5rem; }
@@ -3259,7 +3266,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" href="/privacy/#voorwaarden" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>Disclaimer</a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.51</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.52</button></p>
     </div>
   </footer>
   <dialog class="film" id="film" aria-labelledby="film-h">
@@ -3369,10 +3376,11 @@ window.ocProjectkiezer = function (plek, o) {
 
 <div class="viewer" id="viewer" aria-hidden="true">
   <div class="topbar" id="topbar">
-    <button class="back" id="back" aria-label="Terug naar alle tools">
+    <button class="back" id="back" aria-label="Terug naar Onder Constructie">
       <svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       <svg class="back-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
-      <span class="back-lbl">Tools</span>
+      <svg class="back-logo" viewBox="0 0 80 80" fill="none" aria-hidden="true"> <circle class="lg-bg" cx="40" cy="40" r="36" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/> <g class="lg-line" stroke="#e2e8f0" stroke-width="1.5"> <line x1="20" y1="28" x2="32" y2="40"/><line x1="32" y1="40" x2="28" y2="56"/><line x1="32" y1="40" x2="48" y2="32"/> <line x1="48" y1="32" x2="60" y2="24"/><line x1="48" y1="32" x2="56" y2="44"/><line x1="56" y1="44" x2="52" y2="58"/> <line x1="56" y1="44" x2="64" y2="52"/><line x1="32" y1="40" x2="40" y2="52"/><line x1="40" y1="52" x2="52" y2="58"/> <line x1="20" y1="48" x2="28" y2="56"/><line x1="48" y1="32" x2="44" y2="20"/><line x1="28" y1="56" x2="40" y2="52"/> </g> <g class="lg-dot" fill="#cbd5e1"><circle cx="20" cy="28" r="3"/><circle cx="60" cy="24" r="3"/><circle cx="20" cy="48" r="3"/><circle cx="64" cy="52" r="3"/><circle cx="44" cy="20" r="3"/><circle cx="28" cy="56" r="3"/><circle cx="52" cy="58" r="3"/></g> <g fill="#10b981"><circle cx="32" cy="40" r="4"/><circle cx="48" cy="32" r="4"/><circle cx="56" cy="44" r="3"/><circle cx="40" cy="52" r="3"/></g> </svg>
+      <span class="back-lbl">Onder Constructie</span>
     </button>
     <div class="tb-title" id="tb-title"></div>
     <nav class="pathbar" id="pathbar" aria-label="Stappenplan" hidden></nav>
@@ -4826,8 +4834,8 @@ $('all-closed').addEventListener('click', () => { GROUPS.forEach(g => setCollaps
 function renderBack() {
   const prev = stapel.length ? byId[stapel[stapel.length - 1]] : null, b = $('back');
   b.classList.toggle('naar-tool', !!prev);
-  b.querySelector('.back-lbl').textContent = prev ? prev.title : 'Tools';
-  b.setAttribute('aria-label', prev ? 'Terug naar ' + prev.title : 'Terug naar alle tools');
+  b.querySelector('.back-lbl').textContent = prev ? prev.title : 'Onder Constructie';
+  b.setAttribute('aria-label', prev ? 'Terug naar ' + prev.title : 'Terug naar Onder Constructie');
 }
 if (matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('aanraak');   // op een aanraakscherm begin je zonder rand
 addEventListener('pointerdown', () => document.documentElement.classList.add('aanraak'), true);
