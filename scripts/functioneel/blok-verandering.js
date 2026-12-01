@@ -24,12 +24,14 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   let p = await nieuw();
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#tabbar .tab')].map(t => t.textContent.trim()));
   console.log('tabs:', tabs.join(' | '));
-  ok(tabs.join() === 'Start,Projecten,Veranderen,Vergaderen,Zakmes', 'vijf tabbladen, Reset is weg, Veranderen erbij (v17.59: zo heet het tabblad nu)', tabs);
+  ok(tabs.join() === 'Start,Projecten,Veranderen,Vergaderen', 'vier tabbladen: Reset en (v17.70) het Zakmes zijn weg', tabs);
   const T = {};
-  for (const id of ['projecten', 'verandering', 'vergaderen', 'zakmes']) { T[id] = await inTab(p, id); console.log(`\n== ${id} (${T[id].ids.length}) ${T[id].kop} · ${T[id].meta}`); T[id].kopjes.forEach(k => console.log('   ' + k)); }
+  for (const id of ['projecten', 'verandering', 'vergaderen']) { T[id] = await inTab(p, id); console.log(`\n== ${id} (${T[id].ids.length}) ${T[id].kop} · ${T[id].meta}`); T[id].kopjes.forEach(k => console.log('   ' + k)); }
   const alle = await p.evaluate(() => TOOLS.map(t => t.id));
   const gezien = new Set(Object.values(T).flatMap(x => x.ids));
-  ok(alle.every(id => gezien.has(id)), 'elke tool staat onder minstens één tabblad', alle.filter(id => !gezien.has(id)));
+  const zak = await p.evaluate(() => TOOLS.filter(t => t.g === 'zakmes').map(t => t.id).sort().join());
+  ok(alle.every(id => gezien.has(id) || zak.split(',').includes(id)) && zak === 'adem,hart,hier,kompas,looplicht,relaxroulette', 'elke tool staat onder een tabblad; alleen even pauze, Looplicht en Kompas staan in Alle tools onder Zakmes (v17.70)', [zak, alle.filter(id => !gezien.has(id))]);
+  ok(['werkdagen', 'focus', 'pdf', 'citaten', 'woordwolk'].every(id => T.projecten.ids.includes(id)) && ['qr', 'kladblok', 'memomiles', 'schets'].every(id => T.vergaderen.ids.includes(id)), 'v17.70: Werkdagenteller, Focus, Pdf-schaar, Citaten en Woordwolk staan bij Projecten; Scancode, Kladblok, MemoMiles en Schetsboek bij Vergaderen');
   ok(await p.evaluate(() => TOOLS.every(t => t.g !== 'reset' && GROUPS.some(g => g.id === t.g))), 'geen tool hangt nog aan de groep Reset');
   const v = T.verandering;
   ok(v.kop === 'Veranderen' && v.kopjes.length === 3, 'Verandering: drie kopjes', v.kopjes.map(k => k.split(':')[0]));
@@ -38,10 +40,9 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   ok(v.meta.startsWith(v.ids.length + ' tools'), 'de teller in de kop klopt', v.meta);
   ok(!T.projecten.ids.some(id => ['impact', 'weerstand', 'gedrag'].includes(id)) && T.projecten.kopjes.length === 3, 'Projecten: drie groepen, zonder de verandertools', T.projecten.kopjes.map(k => k.split(':')[0]));
   ok(await p.evaluate(() => { setTab('projecten'); return document.getElementById('proj-ngroep').textContent; }) === '3', 'Projecten zegt 3 groepen');
-  const z = T.zakmes;
-  ok(z.kopjes.some(k => /^Even pauze: adem hier hart relaxroulette$/.test(k)), 'Zakmes: kopje Even pauze met alleen de rustmomenten (v17.66: Buzzwordbingo en Klankkast staan bij Vergaderen, Met een knipoog)', z.kopjes);
+  ok(!T.vergaderen.ids.some(id => ['adem', 'hier', 'hart', 'relaxroulette'].includes(id)) && ['bingo', 'klankkast'].every(id => T.vergaderen.ids.includes(id)), 'de rustmomenten staan niet in een tabblad; Buzzwordbingo en Klankkast staan bij Vergaderen (Met een knipoog)');
   ok(T.vergaderen.ids.includes('pluim') && T.vergaderen.ids.includes('bingo'), 'Vergaderen: Pluim en Buzzwordbingo staan er nog');
-  ok(!z.ids.includes('pluim') && !z.ids.includes('goesting'), 'Zakmes: geen Pluim of Goestingmeter');
+  ok(!zak.includes('pluim') && !zak.includes('goesting'), 'Zakmes: geen Pluim of Goestingmeter');
   // het stappenplan Begeleid een verandering staat in de tab Verandering, niet meer bij Projecten
   const plannen = await p.evaluate(async () => { setTab('projecten'); setView('plan', false, false); await new Promise(r => setTimeout(r, 200));
     const pr = [...document.querySelectorAll('#plan-keuze .path')].filter(e => e.offsetParent).map(e => e.dataset.path), telt = document.getElementById('pm-nplan').textContent, noot = document.querySelector('#proj-top .th-note').textContent;
@@ -72,18 +73,18 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   // v17.64: Kom even tot rust staat niet meer bij de doelen op Start (minder keuzestress); de ingang zelf werkt nog via zoeken en de snelkoppeling
   ok(await p.locator('#stiles .stile[data-start="reset"]').count() === 0 && (await p.locator('#stiles .stile').count()) === 4, 'Start: vier doelen, Kom even tot rust staat bij het Zakmes');
   await p.evaluate(() => goGroup('zakmes', false, 'pauze')); await p.waitForTimeout(600);
-  let st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, open: [...document.querySelectorAll('#tabgroup .group.sub:not(.collapsed)')].map(g => g.dataset.group), focus: (document.activeElement.closest('.group') || {}).dataset && document.activeElement.closest('.group').dataset.group }));
-  ok(st.tab === 'zakmes' && st.open.join() === 'sub-pauze' && st.focus === 'sub-pauze', 'de ingang opent het Zakmes met alleen Even pauze open, focus daar', st);
+  let st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, at: document.getElementById('at').open, pil: ((document.querySelector('#at .at-pil[aria-pressed="true"]') || {}).dataset || {}).cat, rijen: [...document.querySelectorAll('#at .at-row')].map(r => r.dataset.id).sort().join() }));
+  ok(st.tab === 'start' && st.at && st.pil === 'zakmes' && st.rijen === 'adem,hart,hier,kompas,looplicht,relaxroulette', 'de ingang opent Alle tools met Zakmes gekozen: de rustmomenten, Looplicht en Kompas (v17.70)', st);
   await p.screenshot({ path: SHOTS + '/b4-rust-ingang.png' });
-  await p.click('#tabgroup .group.sub[data-group="sub-pauze"] .row[data-id="adem"]'); await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => current) === 'adem', 'Adem opent vanuit Even pauze', await p.evaluate(() => current));
+  await p.click('#at .at-row[data-id="adem"]'); await p.waitForTimeout(1200);
+  ok(await p.evaluate(() => current) === 'adem', 'Adem opent vanuit Alle tools, Zakmes', await p.evaluate(() => current));
   ok(p.E.length === 0, 'geen fouten', p.E.slice(0, 3)); await p.context().close();
 
   // oude adressen
   for (const [pad, wat] of [['/?start=reset', 'snelkoppeling ?start=reset'], ['/?groep=reset', 'oude pagina ?groep=reset']]) {
     p = await nieuw(390, 844, pad); await p.waitForTimeout(500);
-    st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, open: [...document.querySelectorAll('#tabgroup .group.sub:not(.collapsed)')].map(g => g.dataset.group) }));
-    ok(st.tab === 'zakmes' && st.open.includes('sub-pauze'), wat + ' leidt naar Even pauze in het Zakmes', st);
+    st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, at: document.getElementById('at').open, pil: ((document.querySelector('#at .at-pil[aria-pressed="true"]') || {}).dataset || {}).cat, adem: !!document.querySelector('#at .at-row[data-id="adem"]') }));
+    ok(st.at && st.pil === 'zakmes' && st.adem, wat + ' leidt naar Alle tools met Zakmes gekozen, Adem staat erbij (v17.70)', st);
     ok(p.E.length === 0, 'geen fouten', p.E.slice(0, 3)); await p.context().close();
   }
   p = await nieuw(390, 844, '/?groep=verandering'); await p.waitForTimeout(500);
