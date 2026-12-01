@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     const P = [...n.querySelectorAll('circle')].map(c => [r.left + +c.getAttribute('cx'), r.top + +c.getAttribute('cy')]);
     const raakt = P.filter(q => z.some(k => q[0] > k.left - 6 && q[0] < k.right + 6 && q[1] > k.top - 6 && q[1] < k.bottom + 6)).length;
     return { in:t.dataset.start, kijkt:t.classList.contains('kijkt'), knopen:P.length, raakt, binnen:P.every(q => q[0] > r.left && q[0] < r.right && q[1] > r.top && q[1] < r.bottom), d:n.innerHTML, pe:getComputedStyle(n).pointerEvents, aria:n.getAttribute('aria-hidden'), aantal:document.querySelectorAll('#stiles .st-net').length }; });
-  for (const [w, vp, verwacht] of [['laptop', { width:1440, height:900 }, true], ['breed', { width:1920, height:1080 }, true], ['ipad', { width:1024, height:768 }, false], ['gsm', { width:390, height:844 }, false]]) {
+  for (const [w, vp, verwacht] of [['laptop', { width:1440, height:900 }, true], ['breed', { width:1920, height:1080 }, true], ['ipad liggend', { width:1024, height:768 }, true], ['ipad staand', { width:768, height:1024 }, false], ['gsm', { width:390, height:844 }, false]]) {
     const c = await b.newContext({ viewport:vp, serviceWorkers:'block' }); const p = await c.newPage(); const js = []; p.on('pageerror', e => js.push(e.message)); await p.addInitScript(() => localStorage.setItem('oc-app.welkom-weg', '1')); await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(500);
     if (!verwacht) { await p.locator('#stiles .stile').nth(1).hover(); await p.waitForTimeout(300); ok(!(await meet(p)), w + ': geen netwerk in de kaarten'); await c.close(); continue; }
     const eerder = [];
