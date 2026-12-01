@@ -20,7 +20,9 @@
 const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
 const B = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970);
 const alle = JSON.parse(fs.readFileSync(path.join(__dirname, '../../tools.json'), 'utf8'));
-const stap = t => (t.traject || []).filter(x => x.naam === 'project').map(x => x.stap)[0];
+// TRAJECT=proces (of verandering, vergadering, verhaal) doorloopt de tools van dat stappenplan; standaard project.
+const TRAJECT = process.env.TRAJECT || 'project';
+const stap = t => (t.traject || []).filter(x => x.naam === TRAJECT).map(x => x.stap)[0];
 let tools = alle.filter(t => stap(t) !== undefined).sort((a, b) => stap(a) - stap(b));
 if (process.argv.length > 2) tools = tools.filter(t => process.argv.slice(2).includes(t.id));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-doorloop-'));
@@ -35,8 +37,9 @@ const rust = async (p, ms) => { await p.waitForTimeout(ms); };
 const klik = async (p, re) => { const h = await p.evaluateHandle(src => { const re = new RegExp(src, 'i'); return [...document.querySelectorAll('button,a,[role=button],[role=menuitem]')].find(e => e.getClientRects().length && !e.disabled && re.test((e.innerText || '').trim())) || null; }, re.source); const el = h.asElement(); if (!el) return false; await el.click({ timeout:4000 }).catch(() => {}); return true; };
 const VB = /^voorbeeld( bekijken| laden)?$|bekijk (eerst )?een voorbeeld/, EIGEN = /maak (er )?mijn eigen( van| dossier)?/;
 const eigenOpslag = () => { const m = document.querySelector('meta[name="oc:opslag"]'); const pat = (m ? m.content : '').split(',').map(x => x.trim()).filter(x => x && !x.startsWith('oc.share.') && !x.startsWith('oc.beeld.')); const eigen = k => pat.some(x => x.endsWith('*') ? k.startsWith(x.slice(0, -1)) : k === x); const o = {}; Object.keys(localStorage).filter(eigen).sort().forEach(k => { o[k] = localStorage.getItem(k); }); return JSON.stringify(o); };
+// Zichtbaar = het veld heeft een plaats op het scherm. Niet op het attribuut hidden kijken: Stroom en Ideeënkaart tonen op een breed scherm een deel dat hidden draagt.
 // vrij = alleen velden voor vrije tekst: geen zoekveld, geen cijferveld, geen veld met een korte grens
-const velden = (p, vrij) => p.evaluateHandle(vrij => [...document.querySelectorAll('main input:not([type]), main input[type=text], main input[type=search], main textarea')].filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !e.closest('[hidden],[inert],[aria-hidden="true"]') && (!vrij || (e.type !== 'search' && !/numeric|decimal/.test(e.inputMode) && !(e.maxLength > 0 && e.maxLength < 30) && e.offsetWidth > 60))), !!vrij);
+const velden = (p, vrij) => p.evaluateHandle(vrij => [...document.querySelectorAll('main input:not([type]), main input[type=text], main input[type=search], main textarea')].filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !e.closest('[inert],[aria-hidden="true"]') && (!vrij || (e.type !== 'search' && !/numeric|decimal/.test(e.inputMode) && !(e.maxLength > 0 && e.maxLength < 30) && e.offsetWidth > 60))), !!vrij);
 // De tools in een eigen repo (Takenbord, Project Radar, Realisme) hebben hetzelfde menu onder een andere id.
 const MENU = '#menu-btn, #ocMenuBtn', BEWAAR = '[data-bestand="bewaar"], button[data-oc-term="bewaar"]', OPEN = '[data-bestand="open"], button[data-oc-term="open"]';
 const menuOpen = async p => { const k = await p.$(MENU); if (!k) return false; if (await k.getAttribute('aria-expanded') !== 'true') { await k.click().catch(() => {}); await rust(p, 300); } return true; };
@@ -45,7 +48,7 @@ const openBestand = async (p, f) => { await menuOpen(p); const [fc] = await Prom
 const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 'import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nsys.stdout.write(z.read(sys.argv[2]).decode("utf-8"))', f, naam], { maxBuffer:64e6 }).toString(); } catch (e) { return null; } };
 
 (async () => { const b = await chromium.launch(); const samen = {};
-  console.log('Stappenplan project: ' + tools.map(t => t.id).join(', '));
+  console.log('Stappenplan ' + TRAJECT + ': ' + tools.map(t => t.id).join(', '));
   for (const t of tools) { nu = t.id; const t0 = Date.now();
     const c = await b.newContext({ viewport:{ width:1366, height:900 }, serviceWorkers:'block', acceptDownloads:true, locale:'nl-BE' }); const p = await c.newPage(); const E = [], BUITEN = [], CONS = [];
     p.on('dialog', d => d.accept().catch(() => {})); p.on('pageerror', e => E.push(String(e).slice(0, 160)));
