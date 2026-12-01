@@ -58,4 +58,11 @@ const klikTekst = async (p, re) => { const h = await p.evaluateHandle((src) => {
   E.filter(([k, r]) => r.E.length).forEach(([k, r]) => console.log('  fout', k, r.E[0]));
   console.log('extensies:', [...new Set(E.map(([k, r]) => r.bestand && r.bestand.split('.').pop()).filter(Boolean))].join(' '));
   await b.close();
+  // v17.56: dit script kon nooit falen (het drukte alleen lijsten af). Nu eindigt het met een foutcode bij alles wat niet mag.
+  // Dossier bewaart zelf niets (het leest de andere tools), dus "blijft niet na herladen" telt daar niet.
+  const tel = f => E.filter(([k, r]) => f(r, k)).map(x => x[0]);
+  const mis = { 'de test brak af':tel(r => r.fout), 'fout op de pagina':tel(r => r.E.length), 'werk blijft niet na herladen':tel((r, k) => r.vb && !r.blijft && k !== 'dossier'), 'niet terug in het eigen project':tel(r => r.vb && r.blijft && !r.terug),
+    'niet terug uit bestand':tel(r => r.bestand && r.uitBestand !== true), 'aanvalstekst uitgevoerd (opslag)':tel(r => r.gif && (r.gif.x || r.gif.inj)), 'aanvalstekst uitgevoerd (bestand)':tel(r => r.gifBestand && (r.gifBestand.x || r.gifBestand.inj)) };
+  const erg = Object.entries(mis).filter(([, v]) => v.length); erg.forEach(([k, v]) => console.log('FOUT ' + k + ': ' + v.join(' ')));
+  console.log(erg.length ? `\nfouten: ${erg.length}` : '\nfouten: 0'); process.exit(erg.length ? 1 : 0);
 })();
