@@ -53,7 +53,7 @@ const fout = []; let n = 0; const ok = (c, m) => { n++; console.log((c ? '  ok  
   await thuis();
   ok(/Stap 3 van 7/.test(await verder()) && /Tijdlijn/.test(await verder()), 'Start: Verder waar je was is de Tijdlijn (' + (await verder()).slice(0, 50) + ')');
   ok(/Productboom/.test(await nogOpen()), 'Start: de Productboom staat bij Nog open (' + await nogOpen() + ')');
-  await p.locator('.stile:visible:has-text("Start een project")').first().click(); await wacht(2200);
+  await p.locator('.stile[data-start="project"]:visible').first().click(); await wacht(2200);
   ok(/Tijdlijn/.test(await balk()), 'Start: de knop Verder bij Start een project gaat ook naar de Tijdlijn (' + await balk() + ')');
   await thuis(); await projecten(); P = await plan();
   ok(P && P.stappen[2] === '>Tijdlijn' && P.hier === 2, 'stappenplan: de Tijdlijn is de volgende, en daar licht de draad op (' + (P && P.stappen.slice(0, 4).join(' ') + ', hier ' + P.hier) + ')');

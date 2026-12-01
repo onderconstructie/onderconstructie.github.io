@@ -11,8 +11,8 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
         verder:tekst('#resume'), tegelT:tekst('.stile[data-start="project"] .st-cta'), plan:tekst('#paths .path-note') }; });
     const stap = (m.verder.match(/Stap (\d+) van (\d+)/) || []).slice(1).join('/');
     ok(!m.over, w + ': niets steekt uit');
-    ok(!!stap && /^(Verder)+$/.test(m.tegelT) && !/\d/.test(m.tegelT) && (await p.evaluate(() => (document.querySelector('.main').innerText.match(/[Ss]tap \d+ van \d+/g) || []).length)) === 1, w + ': "Stap X van Y" staat op één plek, de tegel zegt gewoon Verder (' + stap + ' | ' + m.tegelT + ' | ' + m.plan + ')');
-    if (w === 'gsm') ok(m.pl[2] > m.st[2] + 100, 'gsm: het stappenplan staat onder de doelen');
+    ok(!!stap && /^Ga verder$/.test(m.tegelT) && !/\d/.test(m.tegelT) && (await p.evaluate(() => (document.querySelector('.main').innerText.match(/[Ss]tap \d+ van \d+/g) || []).length)) === 1, w + ': "Stap X van Y" staat op één plek, de grote kaart zegt Ga verder (' + stap + ' | ' + m.tegelT + ' | ' + m.plan + ')');
+    if (w === 'gsm') ok(!m.pl && await p.isVisible('#sh-alle'), 'gsm: het stappenplan staat achter "Alle stappen" (v17.59)');
     else { ok(m.pl[0] >= m.st[1] && Math.abs(m.pl[2] - m.st[2]) < 40, w + ': doelen links, stappenplan rechts ernaast');
       ok(Math.abs(m.lijn) <= 1 && Math.abs(m.kop) <= 1, w + ': de plankaart begint op dezelfde lijn als de eerste doelkaart (' + m.lijn + ' px), de koppen ook (' + m.kop + ' px)');
       if (m.vert) ok(Math.abs(m.vert[0]) <= 2 && Math.abs(m.vert[1]) <= 2, w + ': de kaders staan ook verticaal op één lijn met Verder waar je was en Onlangs (' + m.vert.join(', ') + ' px)');

@@ -24,7 +24,7 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   let p = await nieuw();
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#tabbar .tab')].map(t => t.textContent.trim()));
   console.log('tabs:', tabs.join(' | '));
-  ok(tabs.join() === 'Start,Projecten,Verandering,Vergaderen,Zakmes', 'vijf tabbladen, Reset is weg, Verandering erbij', tabs);
+  ok(tabs.join() === 'Start,Projecten,Veranderen,Vergaderen,Zakmes', 'vijf tabbladen, Reset is weg, Veranderen erbij (v17.59: zo heet het tabblad nu)', tabs);
   const T = {};
   for (const id of ['projecten', 'verandering', 'vergaderen', 'zakmes']) { T[id] = await inTab(p, id); console.log(`\n== ${id} (${T[id].ids.length}) ${T[id].kop} · ${T[id].meta}`); T[id].kopjes.forEach(k => console.log('   ' + k)); }
   const alle = await p.evaluate(() => TOOLS.map(t => t.id));
@@ -32,7 +32,7 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   ok(alle.every(id => gezien.has(id)), 'elke tool staat onder minstens één tabblad', alle.filter(id => !gezien.has(id)));
   ok(await p.evaluate(() => TOOLS.every(t => t.g !== 'reset' && GROUPS.some(g => g.id === t.g))), 'geen tool hangt nog aan de groep Reset');
   const v = T.verandering;
-  ok(v.kop === 'Verandering' && v.kopjes.length === 3, 'Verandering: drie kopjes', v.kopjes.map(k => k.split(':')[0]));
+  ok(v.kop === 'Veranderen' && v.kopjes.length === 3, 'Verandering: drie kopjes', v.kopjes.map(k => k.split(':')[0]));
   ok(['stakeholders', 'sponsor', 'impact', 'klimaat', 'veranderprofiel', 'communicatie', 'weerstand', 'gedrag', 'goesting', 'energie'].every(id => v.ids.includes(id)), 'Verandering: de acht verandertools plus Goestingmeter en Energiekaart', v.ids);
   ok(/^Gedrag: systeemkaart gedrag kantelpunt$/.test(v.kopjes[1]), 'kopje Gedrag bevat Systeemkaart, Gedragsverandering en Kantelpunt', v.kopjes[1]);
   ok(v.meta.startsWith(v.ids.length + ' tools'), 'de teller in de kop klopt', v.meta);

@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   await p.addInitScript(() => { try { localStorage.setItem('oc-app.welkom-weg', '1'); } catch {} });
   const thuis = async () => { await p.goto(BASE + '/'); await p.waitForTimeout(1300); };
   const stappen = () => p.evaluate(() => stepsOf('vergadering').map(s => s.t.id + (s.done ? '✓' : '')).join(','));
-  const tegel = () => p.locator('.stile').filter({ hasText:'Leid een vergadering' }).first();
+  const tegel = () => p.locator('.stile[data-start="vergadering"]').first();
   const typAgenda = async tekst => { const f = p.frameLocator('iframe[title="Agenda"]'); if (await f.locator('#begin-btn').isVisible()) await f.locator('#begin-btn').click(); await f.locator('#add-t').fill(tekst); await f.locator('#add-t').press('Enter'); await p.waitForTimeout(700); };
   // eerste vergadering, met inhoud in Agenda en Notities
   await thuis(); await tegel().click(); await p.waitForTimeout(500); await p.locator('#vg-dlg .vg-keuze[data-vg="gewoon"]').click(); await p.waitForTimeout(1800);
@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   await thuis();
   ok(await stappen() === 'agenda,check-in,notities,check-out', 'alleen openen telt niet: alle stappen staan nog open (' + await stappen() + ')');
   // v17.40: één plek in het plan. In deze nieuwe vergadering opende je laatst de Notities: daar ga je verder (de Check-out van de vorige vergadering telt niet meer).
-  ok((await tegel().getAttribute('data-id')) === 'notities' && /Verder/.test(await tegel().innerText()), 'de tegel op Start zegt Verder en wijst naar waar je in deze vergadering was, de Notities');
+  ok((await tegel().getAttribute('data-id')) === 'notities' && /Ga verder/.test(await tegel().innerText()), 'de tegel op Start zegt Ga verder en wijst naar waar je in deze vergadering was, de Notities');
   await tegel().click(); await p.waitForTimeout(600); await p.locator('#vg-dlg [data-vv="verder"]').click(); await p.waitForTimeout(2600);
   ok(await p.evaluate(() => current) === 'notities', '"Verder waar ik was" brengt je naar de Notities, niet naar de Check-out van de vorige vergadering');
   await p.evaluate(() => openTool('agenda', false, null, '', false)); await p.waitForTimeout(1800);

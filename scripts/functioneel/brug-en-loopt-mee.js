@@ -12,7 +12,7 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
     const p = await c.newPage(); p.E = [];
     p.on('pageerror', e => p.E.push(String(e)));
     p.on('console', m => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) p.E.push(m.text()); });
-    await c.addInitScript(() => { try { localStorage.setItem('oc-app.welkom-weg', 'true'); } catch {} });   // geen welkomstgids
+    await c.addInitScript(() => { try { localStorage.setItem('oc-app.welkom-weg', 'true'); localStorage.setItem('oc-app.start-plan', 'true'); } catch {} });   // geen welkomstgids
     await p.goto(B + '/', { waitUntil: 'networkidle' });
     return p;
   };

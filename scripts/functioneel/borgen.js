@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
 (async () => { const b = await chromium.launch(); const fout = []; const ok = (v, t) => { console.log((v ? '  ok  ' : '  FOUT ') + t); if (!v) fout.push(t); };
   const c = await b.newContext({ viewport:{ width:1440, height:900 }, serviceWorkers:'block' }); const p = await c.newPage(); const js = []; p.on('pageerror', e => js.push(e.message));
   await p.addInitScript(() => localStorage.setItem('oc-app.welkom-weg', '1')); await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(500);
-  await p.evaluate(() => { const k = [...document.querySelectorAll('button')].find(e => /^\s*Verandering\s*$/.test(e.textContent)); k.click(); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { const k = [...document.querySelectorAll('button')].find(e => /^\s*Veranderen\s*$/.test(e.textContent)); k.click(); }); await p.waitForTimeout(500);
   const lijst = async r => { await p.evaluate(r => { store.set('route', Object.assign(store.get('route', {}) || {}, { verandering:r })); const s = new Set(store.get('paths-open', [])); s.add('verandering'); store.set('paths-open', [...s]); renderPaths(); }, r); await p.waitForTimeout(300);
     return p.evaluate(() => [...document.querySelectorAll('.path[data-path="verandering"] ol.steps .step-btn')].filter(e => e.getClientRects().length).map(e => ({ id:e.dataset.id, t:e.innerText.replace(/\s+/g, ' ').trim() }))); };
   const kort = await lijst('kort'); ok(kort.length === 6 && kort[5].id === 'meetplan', 'kort: 6 stappen, de laatste is het Meetplan (' + kort.map(x => x.id).join(', ') + ')');
@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
   const elders = await p.evaluate(() => [...document.querySelectorAll('.path[data-path="project"] .step-btn[data-id="meetplan"], .path[data-path="proces"] .step-btn[data-id="meetplan"]')].filter(e => e.getClientRects().length).map(e => e.innerText.replace(/\s+/g, ' ')));
   ok(elders.length === 2 && elders.every(t => /Meetplan/.test(t) && !/Borgen/.test(t)), 'in project en proces blijft de stap Meetplan heten');
   // de stap openen vanuit het veranderplan
-  await p.evaluate(() => { const k = [...document.querySelectorAll('button')].find(e => /^\s*Verandering\s*$/.test(e.textContent)); k.click(); store.set('route', { verandering:'kort' }); store.set('paths-open', ['verandering']); renderPaths(); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { const k = [...document.querySelectorAll('button')].find(e => /^\s*Veranderen\s*$/.test(e.textContent)); k.click(); store.set('route', { verandering:'kort' }); store.set('paths-open', ['verandering']); renderPaths(); }); await p.waitForTimeout(400);
   await p.locator('.path[data-path="verandering"] .step-btn[data-id="meetplan"]').first().click(); await p.waitForTimeout(1500);
   const d = p.locator('#pn-form button:has-text("Verder")'); if (await d.isVisible().catch(() => false)) { await p.fill('#pn-name', 'Nieuwe werkwijze'); await d.click(); } await p.waitForTimeout(2500);
   const balk = (await p.locator('#pathbar').innerText()).replace(/\s+/g, ' '); ok(/stap 6 van 6/.test(balk) && /Borgen/.test(balk), 'de balk zegt stap 6 van 6 en Borgen (' + balk.slice(0, 90) + ')');

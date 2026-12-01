@@ -9,7 +9,7 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   const stap = await zet(); await p.waitForTimeout(300);
   const zichtbaar = () => p.isVisible('#rs-open'); console.log('   eerste stap:', stap, '| regel:', (await p.textContent('#rs-open')).trim().slice(0, 80));
   if (!(await zichtbaar())) { console.log('   (regel niet zichtbaar in deze opstelling: de grote knop is geen planstap)'); }
-  ok(await zichtbaar() && /Nog open:/.test(await p.textContent('#rs-open')), 'de regel Nog open staat er'); await p.screenshot({ path:S + '/nog-open.png', clip:{ x:0, y:0, width:390, height:520 } });
+  ok(!(await zichtbaar()) && await p.isVisible('#sh-alle') && /Je proces/.test(await p.textContent('#stiles .stile.sh .sh-kick')), 'v17.59: de grote kaart toont de stap; in plaats van de regel Nog open staat er "Alle stappen"'); await p.screenshot({ path:S + '/nog-open.png', clip:{ x:0, y:0, width:390, height:520 } });
   ok(!(await p.$('#rs-open .rs-o-x')), 'zonder kruisje: de regel verdwijnt als je het plan afwerkt of stopt');
   // Stop met dit plan, in de plankaart
   await p.tap('.tab[data-tab="projecten"]'); await p.waitForTimeout(500); await p.evaluate(() => { store.set('paths-open', ['proces']); renderPaths(); }); await p.waitForTimeout(300);
@@ -23,5 +23,5 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   ok(await p.evaluate(() => !startedPaths().includes('proces') && pathCtx === null) && !(await p.$('[data-plan-stop="proces"]')), 'gestopt: het plan telt niet meer als begonnen');
   ok(voor === await p.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('oc-app.')).sort().join()), 'de gegevens in de tools blijven staan');
   // opnieuw beginnen: de regel mag terugkomen
-  await p.tap('.tab[data-tab="start"]'); await zet(); await p.waitForTimeout(300); ok(await zichtbaar(), 'opnieuw begonnen: Nog open staat er weer');
+  await p.tap('.tab[data-tab="start"]'); await zet(); await p.waitForTimeout(300); ok(await p.isVisible('#sh-alle') && await p.isVisible('#stiles .stile.sh.bezig'), 'opnieuw begonnen: de grote kaart toont het plan weer');
   ok(!E.length, 'geen paginafouten ' + E); console.log(fout.length ? fout.length + ' FOUT' : 'alles ok'); await b.close(); process.exit(fout.length ? 1 : 0); })().catch(e => { console.error('CRASH', e); process.exit(2); });
