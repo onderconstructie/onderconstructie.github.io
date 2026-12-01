@@ -1092,7 +1092,7 @@ body.searching #home[data-tab="start"] .main:has(> #start:not(.compact):not([hid
   .rtk .rk-draad li, .rtk .rk-los li { flex:1 1 auto; padding-bottom:0.5rem; align-items:start; }
   .rtk .rk-draad li:last-child, .rtk .rk-los li:last-child { flex:0 0 auto; padding-bottom:0; }
 }
-@media (min-width:900px) { #home #stiles .stile.sr { min-height:76px !important; } }
+@media (min-width:900px) { #home #stiles .stile.sr { min-height:76px !important; } #home #stiles { grid-template-rows:max-content max-content; grid-auto-rows:1fr; } #home #stiles .sh-of { margin-top:calc(1.125rem + var(--sh-lucht, 0px)) !important; } }
 @media (min-width:900px) and (max-height:820px) { #home #stiles .stile.sr { min-height:68px !important; } }
 /* v17.64: het vak met de stappen hoort bij de grote kaart: dezelfde groene lijn, dunner */
 @media (min-width:900px) { #home[data-tab="start"] .main:has(> #start:not(.compact):not([hidden])) > .rtk:not([hidden]) { border:1px solid #10b981 !important; } }
@@ -1117,6 +1117,16 @@ body.searching #home[data-tab="start"] .main:has(> #start:not(.compact):not([hid
 #paths-wrap .sh-terug { width:44px; min-height:44px; padding:0 !important; border:0 !important; background:none !important; display:grid; place-items:center; border-radius:50%; }
 #paths-wrap .sh-terug svg { width:30px; height:30px; padding:6px; box-sizing:border-box; border-radius:50%; background:#fff; border:1px solid var(--slate-200); color:var(--slate-600, #475569); }
 #paths-wrap .sh-terug:hover svg { border-color:#a7f3d0; background:#ecfdf5; }
+/* v17.67: het vak met de stappen hoort zichtbaar bij het doel dat je koos: een pijltje op de rand wijst ernaar en schuift mee.
+   Bij de grote kaart is de rand even dik als die van de kaart; bij de andere doelen blijft ze dun. */
+@media (min-width:900px) {
+  #home[data-tab="start"] .main:has(> #start:not(.compact):not([hidden])) > .rtk:not([hidden]) { position:relative; overflow:visible; border:1px solid #6ee7b7 !important; transition:border-color .2s, box-shadow .2s; }
+  #home[data-tab="start"] .main:has(> #start:not(.compact):not([hidden])) > .rtk.rk-held:not([hidden]) { border-color:#10b981 !important; box-shadow:0 0 0 1px #10b981, 0 10px 28px rgba(16,185,129,0.10); }
+  .rtk::before { content:""; position:absolute; left:-8px; top:var(--rk-pijl, 3rem); width:14px; height:14px; margin-top:-7px; background:var(--wit, #fff); border-left:1px solid #6ee7b7; border-bottom:1px solid #6ee7b7; transform:rotate(45deg); border-bottom-left-radius:3px; transition:top .22s cubic-bezier(.3,.7,.3,1); pointer-events:none; }
+  .rtk.rk-held::before { left:-9px; border-left:2px solid #10b981; border-bottom:2px solid #10b981; }
+  #home #stiles .stile.sr.kijkt { background:#ecfdf5 !important; box-shadow:inset 3px 0 0 #10b981, inset -3px 0 0 #10b981 !important; }
+}
+@media (prefers-reduced-motion:reduce) { .rtk::before { transition:none; } }
 @keyframes sh-lit { 0%, 100% { fill-opacity:0.7; r:4.2px; } 50% { fill-opacity:0.32; r:3.2px; } }
 @media (prefers-reduced-motion:no-preference) { .sh-net .sh-lit { animation:sh-lit 4.8s ease-in-out infinite; } }
 /* v17.62: de twee kruisjes staan op dezelfde plek in hun vak (rechtsboven, 8 px van de rand) en zien er hetzelfde uit: een zacht rondje */
@@ -3490,7 +3500,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.66</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.67</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -3990,10 +4000,10 @@ const MEET_SUB = [
 ];
 /* Zakmes: kleine hulpjes, in vier soorten (slim werken, vastleggen en delen, onderweg, even pauze) */
 const ZAK_SUB = [
-  { id:'werk',   logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="23" stroke="#cbd5e1" stroke-width="6" fill="none"/><circle cx="40" cy="40" r="12" stroke="#cbd5e1" stroke-width="6" fill="none"/><circle cx="40" cy="40" r="4.5" fill="#10b981"/></svg>', label:'Slim werken',         note:'Focus, termijnen en teksten', tools:['focus', 'werkdagen', 'woordwolk'] },
-  { id:'vast',   logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 15h22l10 10v40H24z" fill="#cbd5e1"/><path d="M33 50l16-15M41 34h9v9" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>', label:'Vastleggen en delen', note:'Notities, citaten, schetsen, pdf’s en scancodes', tools:['memomiles', 'kladblok', 'citaten', 'schets', 'pdf', 'qr'] },
-  { id:'licht',  logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M40 14v54" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M40 20h17l8 7.5-8 7.5H40z" fill="#10b981" stroke="#10b981" stroke-width="3" stroke-linejoin="round"/><path d="M40 41H23l-8 7.5 8 7.5h17z" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/></svg>', label:'Onderweg',  note:'Licht in het donker, en altijd het noorden terug', tools:['looplicht', 'kompas'] },
-  { id:'pauze',  logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 30c9-7 17-7 26 0s17 7 26 0" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M14 46c9-7 17-7 26 0s17 7 26 0" stroke="#10b981" stroke-width="5" stroke-linecap="round"/><path d="M22 60h36" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/></svg>', label:'Even pauze', note:'Een paar minuten voor jezelf', tools:['adem', 'hier', 'hart', 'relaxroulette'] }
+  { id:'werk',   logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="23" stroke="#cbd5e1" stroke-width="6" fill="none"/><circle cx="40" cy="40" r="12" stroke="#cbd5e1" stroke-width="6" fill="none"/><circle cx="40" cy="40" r="4.5" fill="#10b981"/></svg>', label:'Slim werken',         note:'Focus, termijnen, teksten', tools:['focus', 'werkdagen', 'woordwolk'] },
+  { id:'vast',   logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 15h22l10 10v40H24z" fill="#cbd5e1"/><path d="M33 50l16-15M41 34h9v9" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>', label:'Vastleggen en delen', note:'Noteren, schetsen, delen', tools:['memomiles', 'kladblok', 'citaten', 'schets', 'pdf', 'qr'] },
+  { id:'licht',  logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M40 14v54" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M40 20h17l8 7.5-8 7.5H40z" fill="#10b981" stroke="#10b981" stroke-width="3" stroke-linejoin="round"/><path d="M40 41H23l-8 7.5 8 7.5h17z" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/></svg>', label:'Onderweg',  note:'Licht en het noorden terug', tools:['looplicht', 'kompas'] },
+  { id:'pauze',  logo:'<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 30c9-7 17-7 26 0s17 7 26 0" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M14 46c9-7 17-7 26 0s17 7 26 0" stroke="#10b981" stroke-width="5" stroke-linecap="round"/><path d="M22 60h36" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/></svg>', label:'Even pauze', note:'Een paar minuten rust', tools:['adem', 'hier', 'hart', 'relaxroulette'] }
 ];
 /* Verandering: de verandertools, gedrag, en hoe het team erbij zit */
 const VER_SUB = [
@@ -6441,7 +6451,7 @@ function heldHTML(st, all) {
 /* v17.62 Breed scherm: het vak met de stappen begint op dezelfde hoogte als de grote kaart links, niet ter hoogte van de titel "Wat wil je doen?". */
 function rkLijn() {
   const rk = $('rk'), h = document.querySelector('#stiles .stile.sh'); if (!rk) return;
-  rk.style.removeProperty('margin-top'); rk.style.removeProperty('min-height'); if ($('stiles')) $('stiles').style.removeProperty('min-height');
+  rk.style.removeProperty('margin-top'); rk.style.removeProperty('min-height'); if ($('stiles')) { $('stiles').style.removeProperty('min-height'); $('stiles').style.removeProperty('--sh-lucht'); }
   if (!h || rk.hidden || !rk.getClientRects().length || !h.getClientRects().length || !matchMedia('(min-width:900px)').matches) return;
   const top = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };   // de plek in de opmaak, niet op het scherm: zo telt een lopende intro-animatie niet mee
   const d = top(h) - top(rk);
@@ -6450,7 +6460,18 @@ function rkLijn() {
   // Is het vak met de stappen hoger dan de doelen links, dan krijgen de rijen links wat meer lucht (hoogstens 28 px per rij): zo kloppen de kaders en vult Start het scherm rustig.
   const st = $('stiles'); if (!st) return;
   // v17.65: de linkerkant blijft altijd even groot, welk doel je ook aanwijst. Is de lijst met stappen rechts langer, dan loopt dat vak gewoon verder door.
+  // v17.67: die vaste grootte volgt het vak van het doel dat voorop staat (het project, of je lopende plan): zo eindigen beide kanten daar gelijk.
+  // De extra ruimte gaat eerst naar de rijen (alle even hoog, hoogstens 24 px erbij), de rest komt boven "Of kies iets anders".
+  const sleutel = h.dataset.start + '|' + innerWidth + '|' + innerHeight;
+  if (typeof rkDoel !== 'undefined' && rkDoel === h.dataset.start) rkLijn.doel = { k:sleutel, h:rk.offsetHeight };
+  const doel = rkLijn.doel && rkLijn.doel.k === sleutel ? rkLijn.doel.h : 0, rijen = st.querySelectorAll('.stile.sr').length;
+  const extra = Math.max(0, Math.min(doel - st.offsetHeight, 280)), perRij = rijen ? Math.min(extra / rijen, 24) : 0;
+  if (extra > 0.5) { st.style.setProperty('--sh-lucht', (extra - perRij * rijen) + 'px'); st.style.setProperty('min-height', st.offsetHeight + perRij * rijen + 'px'); }
   rk.style.setProperty('min-height', Math.max(0, top(st) + st.offsetHeight - top(h)) + 'px');
+  // v17.67: een pijltje op de rand van het vak wijst naar het doel dat je links koos; bij de grote kaart is de rand dikker, zoals de kaart zelf
+  const gekozen = document.querySelector('#stiles .stile.kijkt') || h;
+  rk.classList.toggle('rk-held', gekozen === h);
+  rk.style.setProperty('--rk-pijl', Math.max(26, Math.min(rk.offsetHeight - 26, top(gekozen) + gekozen.offsetHeight / 2 - top(rk))) + 'px');
   if (document.querySelector('#stiles .st-net') && typeof kaartNet === 'function') kaartNet(true);   // de rijen kregen een andere hoogte: het netwerk in de aangewezen rij opnieuw passen
 }
 try { document.fonts.ready.then(() => { rkLijn(); netPas(); }); addEventListener('load', () => rkLijn()); } catch {}
