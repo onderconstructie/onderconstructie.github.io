@@ -2,7 +2,7 @@
 // BASE=http://127.0.0.1:8975 node scripts/functioneel/start-iconen.js
 const { chromium } = require('playwright'); const B = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970);
 const fout = []; let n = 0; const ok = (c, m) => { n++; console.log((c ? '  ok   ' : '  FOUT ') + m); if (!c) fout.push(m); };
-const K = ['project', 'proces', 'verandering', 'verhaal', 'vergadering', 'reset'];
+const K = ['project', 'proces', 'verandering', 'vergadering'];   // v17.64: vier doelen op Start
 async function open(b, opt = {}) { const c = await b.newContext({ viewport:{ width:390, height:844 }, serviceWorkers:'block', locale:'nl-BE', reducedMotion:opt.rustig ? 'reduce' : 'no-preference' }); await c.addInitScript(() => { try { localStorage.setItem('oc.welkom', '1'); } catch (e) {} });
   const p = await c.newPage(); p.PE = []; p.on('pageerror', e => p.PE.push(String(e).slice(0, 120))); if (opt.klok) await p.clock.install();
   await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(opt.klok ? 0 : 500); return p; }

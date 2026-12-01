@@ -69,9 +69,9 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
 
   // Start: Kom even tot rust
   await p.evaluate(() => { setTab('start'); }); await p.waitForTimeout(200);
-  const rust = p.locator('#stiles .stile[data-start="reset"]');
-  ok(await rust.count() === 1 && (await rust.innerText()).includes('Kom even tot rust'), 'Start: de ingang Kom even tot rust staat er nog');
-  await rust.click(); await p.waitForTimeout(600);
+  // v17.64: Kom even tot rust staat niet meer bij de doelen op Start (minder keuzestress); de ingang zelf werkt nog via zoeken en de snelkoppeling
+  ok(await p.locator('#stiles .stile[data-start="reset"]').count() === 0 && (await p.locator('#stiles .stile').count()) === 4, 'Start: vier doelen, Kom even tot rust staat bij het Zakmes');
+  await p.evaluate(() => goGroup('zakmes', false, 'pauze')); await p.waitForTimeout(600);
   let st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, open: [...document.querySelectorAll('#tabgroup .group.sub:not(.collapsed)')].map(g => g.dataset.group), focus: (document.activeElement.closest('.group') || {}).dataset && document.activeElement.closest('.group').dataset.group }));
   ok(st.tab === 'zakmes' && st.open.join() === 'sub-pauze' && st.focus === 'sub-pauze', 'de ingang opent het Zakmes met alleen Even pauze open, focus daar', st);
   await p.screenshot({ path: SHOTS + '/b4-rust-ingang.png' });
@@ -107,18 +107,7 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   // welkomstgids
   p = await nieuw(390, 844, '/', true);
   const keuzes = await p.evaluate(() => [...document.querySelectorAll('#wz-keuzes .wz-keuze')].map(k => k.dataset.doel));
-  ok(keuzes.includes('reset'), 'welkomstgids: de keuze Kom even tot rust bestaat nog', keuzes);
-  await p.click('#wz-start'); await p.waitForTimeout(500);
-  await p.click('#wz-keuzes .wz-keuze[data-doel="reset"]'); await p.waitForTimeout(500);
-  const wz = await p.evaluate(() => ({ plan: [...document.querySelectorAll('#wz-plan li')].map(x => x.textContent.trim()), knop: document.getElementById('wz-klaar').textContent.trim(), zicht: !!document.getElementById('wz-klaar').offsetParent }));
-  console.log('welkomstgids:', JSON.stringify(wz));
-  if (!wz.zicht) { for (let i = 0; i < 3 && !(await p.evaluate(() => !!document.getElementById('wz-klaar').offsetParent)); i++) { await p.locator('dialog[open] button:visible, #wiz button:visible').filter({ hasText: /Verder|Volgende/ }).first().click().catch(() => {}); await p.waitForTimeout(400); } }
-  const wz2 = await p.evaluate(() => ({ plan: [...document.querySelectorAll('#wz-plan li')].map(x => x.textContent.trim()), knop: document.getElementById('wz-klaar').textContent.trim() }));
-  ok(wz2.plan.join() === 'Even pauze' && wz2.knop === 'Open Even pauze', 'welkomstgids toont Even pauze', wz2);
-  await p.screenshot({ path: SHOTS + '/b5-welkom.png' });
-  await p.click('#wz-klaar'); await p.waitForTimeout(700);
-  st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, open: [...document.querySelectorAll('#tabgroup .group.sub:not(.collapsed)')].map(g => g.dataset.group) }));
-  ok(st.tab === 'zakmes' && st.open.join() === 'sub-pauze', 'welkomstgids eindigt in Even pauze', st);
+  ok(keuzes.join() === 'project,proces,verandering,vergadering', 'welkomstgids: dezelfde vier doelen als op Start (v17.64)', keuzes);
   ok(p.E.length === 0, 'geen fouten (welkomstgids)', p.E.slice(0, 3)); await p.context().close();
 
   // tabbalk op smalle schermen

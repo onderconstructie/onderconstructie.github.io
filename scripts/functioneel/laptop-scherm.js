@@ -11,17 +11,17 @@ const { chromium } = require('playwright');
   ok(await p.locator('#rk').isVisible() && await p.locator('#rk h3').innerText() === 'Start een project' && await p.locator('#rk .rk-draad li').count() === 7, 'lege Start op laptop: rechts de route van het eerste doel, zeven stappen');
   ok(await p.evaluate(() => { const a = document.getElementById('start').getBoundingClientRect(), r = document.getElementById('rk').getBoundingClientRect(); const k = document.querySelector('#stiles .stile.sh').getBoundingClientRect(); return r.left > a.right && Math.abs(r.top - k.top) < 12 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1; }), 'de route staat naast de doelen, niets loopt buiten het scherm');
   ok(await p.locator('#rk .rk-draad li.nu').count() === 1 && await p.locator('#rk .rk-draad li.af').count() === 0, 'de eerste stap is aangeduid als de stap die nu komt');
-  await p.locator('.stile').nth(4).hover(); await p.waitForTimeout(250);
+  await p.locator('.stile[data-start="vergadering"]').hover(); await p.waitForTimeout(250);
   ok(await p.locator('#rk h3').innerText() === 'Leid een vergadering' && await p.locator('#rk .rk-draad li').count() === 4 && await p.locator('.stile.kijkt').count() === 1, 'met de muis op een ander doel wisselt de route mee');
-  await p.locator('.stile').nth(5).focus(); await p.waitForTimeout(250);
-  ok(await p.locator('#rk h3').innerText() === 'Kom even tot rust' && await p.locator('#rk .rk-los li').count() >= 5 && await p.locator('#rk .rk-draad').count() === 0, 'met Tab ook; een doel zonder plan toont zijn tools zonder draad');
+  await p.locator('.stile[data-start="proces"]').focus(); await p.waitForTimeout(250);
+  ok(await p.locator('#rk h3').innerText() === 'Verbeter een proces' && await p.locator('#rk .rk-draad li').count() >= 5, 'met Tab ook (v17.64: vier doelen op Start, elk met een plan)');
   await p.locator('.stile').nth(1).hover(); await p.waitForTimeout(200); if (!(await p.locator('#rk .rk-go:visible').count())) throw new Error('v17.60: de knop hoort altijd boven de stappen te staan, ook met de muis'); await p.locator('.stile').nth(1).click(); await p.waitForTimeout(800);
   ok(await p.evaluate(() => { const d = document.getElementById('pn-dlg'); return (d && !d.hidden) || document.documentElement.classList.contains('in-tool') || !!current; }), 'de knop in de route doet wat de tegel doet: het plan begint');
   // met lopend werk: de bestaande indeling, geen route ernaast
   await p.evaluate(() => { store.set('favs', ['risico', 'rondje']); }); await p.goto(BASE + '/'); await p.waitForTimeout(1300);
   ok(await p.locator('#rk').isVisible() && await p.locator('#favs').isVisible(), 'v17.60: ook met favorieten of lopend werk staan de stappen rechts naast de doelen');
   await p.context().close();
-  for (const [w, h, naam] of [[390, 844, 'gsm'], [820, 1180, 'tablet']]) { p = await nieuw(w, h, true); await p.goto(BASE + '/'); await p.waitForTimeout(1200); ok(!(await p.locator('#rk').isVisible()) && await p.locator('.stile').count() === 6, naam + ': geen route ernaast, de doelen staan er zoals altijd'); await p.context().close(); }
+  for (const [w, h, naam] of [[390, 844, 'gsm'], [820, 1180, 'tablet']]) { p = await nieuw(w, h, true); await p.goto(BASE + '/'); await p.waitForTimeout(1200); ok(!(await p.locator('#rk').isVisible()) && await p.locator('.stile').count() === 4, naam + ': geen route ernaast, de vier doelen staan er'); await p.context().close(); }
   // tools naast elkaar
   for (const tool of ['rondje', 'eerst-alleen', 'samen-beslissen', 'check-out']) {
     p = await nieuw(1440, 900); await p.goto(BASE + '/' + tool + '/'); await p.waitForTimeout(1000);

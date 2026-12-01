@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     const eerder = [];
     // v17.59: de grote kaart vooraan heeft haar eigen vaste netwerk in de hoek, er wordt er geen tweede in getekend
     await p.locator('#stiles .stile').nth(0).hover(); await p.waitForTimeout(450); ok(!(await meet(p)) && await p.evaluate(() => { const n = document.querySelector('#stiles .stile.sh .sh-net'); return !!n && getComputedStyle(n).pointerEvents === 'none' && n.getAttribute('aria-hidden') === 'true'; }), w + ': de grote kaart houdt haar eigen netwerk, niet aanklikbaar');
-    for (const i of [1, 3, 4, 2, 5]) { await p.locator('#stiles .stile').nth(i).hover(); await p.waitForTimeout(450); const m = await meet(p);
+    for (const i of [1, 3, 2]) { await p.locator('#stiles .stile').nth(i).hover(); await p.waitForTimeout(450); const m = await meet(p);
       ok(m && m.kijkt && m.aantal === 1, w + ': doel ' + i + ' draagt het enige netwerk'); if (!m) continue;
       ok(m.knopen >= 5 && m.raakt === 0 && m.binnen, w + ': doel ' + i + ' heeft ' + m.knopen + ' knopen, geen enkele tegen tekst, icoon of pijl');
       ok(m.pe === 'none' && m.aria === 'true', w + ': doel ' + i + ': netwerk is niet aanklikbaar en verborgen voor schermlezers'); eerder.push(m.d);

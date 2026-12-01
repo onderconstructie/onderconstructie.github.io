@@ -21,6 +21,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
       ok(m.rk && m.naast && m.breed && m.held > 0 && m.held < m.main * 0.62, wl + ': twee zones, de stappen staan rechts naast de doelen, geen kaart over de volle breedte (' + m.held + ' van ' + m.main + ' px)');
       ok(m.rkT === 'Start een project' && m.kijkt === 'project' && m.stappen >= 5 && m.klein === 0, wl + ': rechts staat eerst het project, met alleen de namen van de ' + m.stappen + ' stappen');
       ok(m.knop === (loopt ? 'Ga verder' : 'Begin') && m.knopBoven && m.knopH >= 44, wl + ': één knop "' + m.knop + '", boven de stappen');
+      { const k = await p.evaluate(() => { const a = getComputedStyle(document.getElementById('rk')), h = getComputedStyle(document.querySelector('#stiles .stile.sh')); return { rk:a.borderTopColor + ' ' + a.borderTopWidth, ring:h.boxShadow }; }); ok(k.rk === 'rgb(16, 185, 129) 1px' && /16, 185, 129/.test(k.ring), wl + ': het vak met de stappen heeft dezelfde groene lijn als de grote kaart, dunner (v17.64)'); }
       ok(!m.draad && !m.cta, wl + ': de grote kaart heeft hier geen draad en geen eigen knop');
       ok(!m.net || m.net.every(x => x >= 8), wl + ': het netwerk staat op de kaart, niet tegen de rand (' + (m.net || []).join(', ') + ' px)');
       { const lijn = await p.evaluate(() => { const top = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }; return Math.round((top(document.getElementById('rk')) - top(document.querySelector('#stiles .stile.sh'))) * 10) / 10; }); ok(Math.abs(lijn) <= 1, wl + ': het vak met de stappen begint op dezelfde hoogte als de grote kaart, niet ter hoogte van de titel (v17.62, verschil ' + lijn + ' px)'); }
@@ -32,8 +33,9 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
       if (touch) await rij.tap(); else await rij.hover(); await p.waitForTimeout(500); m = await meet(p);
       ok(m.rkT === 'Verbeter een proces' && m.kijkt === 'proces' && m.knop === 'Begin' && !m.viewer && !m.dlg && m.klein === 0, wl + ': ' + (touch ? 'een tik op' : 'de muis op') + ' "Verbeter een proces" toont rechts die stappen, je gaat nog nergens heen' + ' ' + JSON.stringify([m.rkT, m.kijkt, m.knop, m.viewer, m.dlg, m.klein]));
       if (w === 'iPad liggend') await p.screenshot({ path:S + '/start-breed-' + (loopt ? 'plan' : 'nieuw') + '.png' });
-      const groep = p.locator('#stiles .stile[data-start="reset"]'); if (touch) await groep.tap(); else await groep.hover(); await p.waitForTimeout(500); m = await meet(p);
-      ok(m.rkT === 'Kom even tot rust' && !m.viewer && m.klein === 0 && m.knop.length > 3, wl + ': ook "Kom even tot rust" toont eerst wat erin zit (' + m.knop + ')');
+      const derde = p.locator('#stiles .stile[data-start="vergadering"]'); if (touch) await derde.tap(); else await derde.hover(); await p.waitForTimeout(500); m = await meet(p);
+      ok(m.rkT === 'Leid een vergadering' && !m.viewer && m.klein === 0 && m.knop === 'Begin', wl + ': ook "Leid een vergadering" toont eerst zijn stappen');
+      ok(await p.evaluate(() => [...document.querySelectorAll('#stiles .stile')].map(e => e.dataset.start).join()) === 'project,proces,verandering,vergadering', wl + ': vier doelen op Start (v17.64): geen Vertel een verhaal, geen Kom even tot rust');
       if (touch) await rij.tap(); else await rij.hover(); await p.waitForTimeout(400);
       // de knop rechts begint echt
       await p.click('#rk .rk-go'); await p.waitForTimeout(1500); m = await meet(p); ok(m.viewer || m.dlg, wl + ': de knop rechts begint echt');
