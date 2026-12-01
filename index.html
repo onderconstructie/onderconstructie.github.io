@@ -1082,6 +1082,16 @@ body.searching #home[data-tab="start"] .main:has(> #start:not(.compact):not([hid
 #home #stiles .stile.sh .sh-net { width:220px; height:80px; right:0.75rem; bottom:0.625rem; }
 @media (max-width:380px) { #home #stiles .stile.sh .sh-net { width:176px; height:64px; } }
 @media (min-width:900px) { #home #stiles .stile.sh .sh-net, #home #stiles .stile.sh.bezig .sh-net { display:block; right:1.25rem; top:50%; bottom:auto; transform:translateY(-50%); width:min(230px, 44%); height:auto; aspect-ratio:330 / 120; } }
+/* subtieler (v17.63): het netwerk is achtergrond, het mag de kaart niet overheersen */
+#home #stiles .stile.sh .sh-net { opacity:0.5; }
+.oc-vn > .vn-net { opacity:0.7; }
+/* het vak met de stappen eindigt ook gelijk met de doelen links; de stappen verdelen zich over de hoogte */
+@media (min-width:900px) {
+  #home[data-tab="start"] .main:has(> #start:not(.compact):not([hidden])) > .rtk:not([hidden]) { display:flex !important; flex-direction:column; }
+  .rtk .rk-draad, .rtk .rk-los { flex:1 1 auto; display:flex; flex-direction:column; margin-top:1.25rem; }
+  .rtk .rk-draad li, .rtk .rk-los li { flex:1 1 auto; padding-bottom:0.5rem; align-items:start; }
+  .rtk .rk-draad li:last-child, .rtk .rk-los li:last-child { flex:0 0 auto; padding-bottom:0; }
+}
 @keyframes sh-lit { 0%, 100% { fill-opacity:0.7; r:4.2px; } 50% { fill-opacity:0.32; r:3.2px; } }
 @media (prefers-reduced-motion:no-preference) { .sh-net .sh-lit { animation:sh-lit 4.8s ease-in-out infinite; } }
 /* v17.62: de twee kruisjes staan op dezelfde plek in hun vak (rechtsboven, 8 px van de rand) en zien er hetzelfde uit: een zacht rondje */
@@ -1901,23 +1911,45 @@ body.searching #home #tabgroup { display:none !important; }
 @media (pointer:coarse) { .ft-film { min-height:44px; } }
 .film { margin:auto; inset:0; padding:0; border:0; border-radius:20px; background:var(--wit, #fff); width:min(92vw, 30rem); max-height:92vh; box-shadow:0 24px 60px rgba(15,23,42,0.25); overflow:hidden; }
 .film::backdrop { background:rgba(15,23,42,0.55); backdrop-filter:blur(2px); }
-/* Waarom deze app? Eén rustig scherm: logo, netwerk, vier zinnen, één knop. */
-.waarom { margin:auto; inset:0; padding:0; border:0; border-radius:24px; background:linear-gradient(160deg, #ecfdf5 0%, #ffffff 46%); width:min(92vw, 31rem); max-height:92vh; overflow:auto; box-shadow:0 24px 60px rgba(15,23,42,0.25); color:var(--slate-700, #334155); }
+/* v17.63 Eén stijl voor alle vensters: zacht groen bovenaan, het netwerk rechtsboven (telkens anders, het beweegt), dezelfde kop en dezelfde sluitknop. */
+.oc-vn { position:relative; background:linear-gradient(165deg, #ecfdf5 0, #ffffff 9rem) var(--wit, #fff) !important; }
+.oc-vn > .vn-net { position:absolute; top:0; right:0; width:min(64%, 340px); height:7.5rem; pointer-events:none; z-index:0; -webkit-mask-image:linear-gradient(to bottom, #000 45%, transparent 100%), linear-gradient(to left, #000 55%, transparent 100%); -webkit-mask-composite:source-in; mask-image:linear-gradient(to bottom, #000 45%, transparent 100%), linear-gradient(to left, #000 55%, transparent 100%); mask-composite:intersect; }
+.oc-vn > .vn-net path { fill:none; stroke-linecap:round; stroke-linejoin:round; } .oc-vn > .vn-net .n-far path { stroke:#bbf7d0; } .oc-vn > .vn-net .n-far circle { fill:#a7f3d0; }
+.oc-vn > *:not(.vn-net) { position:relative; z-index:1; }
+.sheet.oc-vn .sheet-head h2, .at-kop.oc-vn h2 { font-family:'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif; font-size:1.375rem; letter-spacing:-0.025em; color:var(--slate-900, #0f172a); }
+/* dezelfde sluitknop overal: een zacht rondje, 44 px tikvlak */
+.oc-vn .sheet-head > .tb-btn, .oc-vn > .wr-x, .at-kop.oc-vn > .tb-btn:last-child { width:44px; height:44px; display:grid; place-items:center; padding:0; border:0; background:none; color:var(--slate-500, #64748b); border-radius:50%; cursor:pointer; }
+.oc-vn .sheet-head > .tb-btn svg, .oc-vn > .wr-x svg { width:30px; height:30px; padding:7px; box-sizing:border-box; border-radius:50%; background:#f1f5f9; }
+.oc-vn .sheet-head > .tb-btn:hover svg, .oc-vn > .wr-x:hover svg { background:#e2e8f0; color:#0f172a; }
+.sheet.oc-vn { border-radius:24px 24px 0 0; }
+@media (min-width:640px) { .sheet-back:has(> .sheet.oc-vn) { align-items:center; padding:1rem; } .sheet.oc-vn { border-radius:24px; box-shadow:0 24px 60px rgba(15,23,42,0.25); } }
+/* Waarom deze app? en Disclaimer en privacy */
+.waarom { margin:auto; inset:0; padding:0; border:0; border-radius:24px; width:min(92vw, 31rem); max-height:92vh; max-height:92dvh; overflow:auto; overscroll-behavior:contain; box-shadow:0 24px 60px rgba(15,23,42,0.25); color:var(--slate-700, #334155); }
+.waarom.oc-vn { position:fixed; }
 .waarom::backdrop { background:rgba(15,23,42,0.5); backdrop-filter:blur(3px); }
-.wr-net { position:absolute; top:0; right:0; width:min(72%, 360px); height:auto; pointer-events:none; }
-.wr-x { position:absolute; top:0.5rem; right:0.5rem; z-index:2; }
+.waarom > .wr-x { position:absolute; top:0.5rem; right:0.5rem; z-index:2; }
 .wr-in { position:relative; padding:2rem 1.75rem 1.5rem; }
 .wr-logo { display:block; width:64px; height:64px; margin-bottom:1.125rem; } .wr-logo svg.hd-logo { width:64px !important; height:64px !important; display:block; margin:0; }
 .wr-kick { margin:0 0 0.375rem; font-size:0.8125rem; font-weight:600; letter-spacing:0.01em; color:#047857; }
-.waarom h2 { margin:0 0 1rem; font-family:'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif; font-size:1.75rem; line-height:1.12; letter-spacing:-0.03em; font-weight:700; color:var(--slate-900, #0f172a); text-wrap:balance; }
+.waarom h2 { margin:0 0 1rem; font-family:'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif; font-size:1.75rem; line-height:1.12; letter-spacing:-0.03em; font-weight:700; color:var(--slate-900, #0f172a); text-wrap:balance; outline:none; }
 .wr-in > p:not(.wr-kick) { margin:0 0 0.75rem; font-size:1.0625rem; line-height:1.5; }
-.wr-drie { list-style:none; display:flex; flex-wrap:wrap; gap:0.5rem; margin:1.125rem 0 0; padding:0; }
-.wr-drie li { padding:0.375rem 0.75rem; border-radius:999px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:0.875rem; font-weight:600; color:#047857; }
+.wr-punten { list-style:none; display:grid; gap:0.875rem; margin:1.25rem 0 0; padding:0; }
+.wr-punten li { display:grid; grid-template-columns:44px minmax(0, 1fr); gap:0.875rem; align-items:center; font-size:1rem; line-height:1.45; }
+.wr-punten .wr-ic { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#fff; border:1px solid #a7f3d0; } .wr-punten .wr-ic svg { width:32px; height:32px; display:block; }
+.wr-punten b { color:var(--slate-900, #0f172a); }
 .wr-acties { display:flex; flex-wrap:wrap; align-items:center; gap:0.25rem 1rem; margin-top:1.5rem; }
 .wr-go { min-height:48px; padding:0 1.5rem; border:0; border-radius:999px; background:#0c8660; color:#fff; font:inherit; font-size:1rem; font-weight:600; box-shadow:0 6px 14px rgba(12,134,96,0.26); cursor:pointer; }
 .wr-go:hover { background:#047857; }
-.wr-film { min-height:48px; padding:0 0.25rem; border:0; background:none; font:inherit; font-size:0.9375rem; font-weight:600; color:#047857; cursor:pointer; border-radius:10px; }
-.wr-go:focus-visible, .wr-film:focus-visible { outline:2px solid #047857; outline-offset:3px; }
+.wr-go:focus-visible { outline:2px solid #047857; outline-offset:3px; }
+.priv { width:min(94vw, 42rem); }
+.priv-tekst { font-size:1rem; line-height:1.55; }
+.priv .priv-tekst h2 { margin:1.5rem 0 0.5rem; font-size:1.1875rem !important; letter-spacing:-0.015em; line-height:1.25; } .priv .priv-tekst section:first-child h2 { margin-top:0.25rem; }
+.priv-tekst p { margin:0 0 0.625rem; } .priv-tekst .klein { font-size:0.875rem; color:var(--slate-500, #64748b); }
+.priv-tekst a { color:#047857; text-decoration:underline; text-underline-offset:2px; }
+.priv-tekst .belofte { list-style:none; display:grid; gap:0.625rem; margin:0.75rem 0 0; padding:0.875rem 1rem; border:1px solid #a7f3d0; background:#ecfdf5; border-radius:16px; }
+.priv-tekst .belofte li { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:0.75rem; } .priv-tekst .belofte svg { width:28px; height:28px; grid-row:span 2; } .priv-tekst .belofte b { color:var(--slate-900, #0f172a); } .priv-tekst .belofte span { font-size:0.9375rem; color:var(--slate-600, #475569); }
+.priv-tekst dl { margin:0; } .priv-tekst dt { margin-top:0.75rem; font-weight:600; color:var(--slate-800, #1e293b); } .priv-tekst dt small { margin-left:0.375rem; font-weight:500; font-size:0.8125rem; color:var(--slate-500, #64748b); } .priv-tekst dd { margin:0.125rem 0 0; }
+.priv-tekst ol, .priv-tekst ul:not(.belofte) { margin:0.5rem 0 0.75rem; padding-left:1.25rem; display:grid; gap:0.5rem; }
 @media (max-width:420px) { .wr-in { padding:1.5rem 1.25rem 1.25rem; } .waarom h2 { font-size:1.5rem; } .wr-in > p:not(.wr-kick) { font-size:1rem; } }
 @media print { .waarom { display:none; } }
 .film-kop { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.5rem 0.5rem 0.5rem 1.125rem; border-bottom:1px solid var(--slate-200); }
@@ -3431,24 +3463,34 @@ window.ocProjectkiezer = function (plek, o) {
         <button class="ft-link" id="data-open" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span class="ft-kort">Je gegevens</span><span class="ft-lang">Reservekopie en wissen</span></button>
         <button class="ft-link" id="waarom-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.3-7-9.6A4 4 0 0 1 12 8.4a4 4 0 0 1 7 2.5c0 5.300-7 9.600-7 9.600Z"/></svg><span class="ft-kort">Waarom?</span><span class="ft-lang">Waarom deze app?</span></button>
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
-        <a class="ft-link" href="/privacy/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
+        <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.62</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.63</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
-  <dialog class="waarom" id="waarom" aria-labelledby="waarom-h">
-    <svg class="wr-net" viewBox="0 0 360 200" aria-hidden="true" focusable="false"><g fill="none" stroke-width="1.2" stroke-linecap="round"><path d="M150 30 210 18 262 52 330 28M210 18 226 86 262 52M226 86 300 108 330 28M226 86 168 104M300 108 344 150M168 104 120 70 150 30M300 108 262 164" stroke="#10b981" stroke-opacity=".2"/><path d="M262 52 300 108M150 30 168 104M262 164 344 150" stroke="#94a3b8" stroke-opacity=".22"/></g><g fill="#10b981"><circle cx="150" cy="30" r="2.6" fill-opacity=".28"/><circle cx="210" cy="18" r="2.6" fill-opacity=".28"/><circle cx="262" cy="52" r="4" fill-opacity=".6"/><circle cx="330" cy="28" r="2.6" fill-opacity=".28"/><circle cx="226" cy="86" r="3" fill-opacity=".4"/><circle cx="300" cy="108" r="2.6" fill-opacity=".3"/><circle cx="168" cy="104" r="2.4" fill-opacity=".24"/><circle cx="120" cy="70" r="2.4" fill-opacity=".2"/><circle cx="344" cy="150" r="2.4" fill-opacity=".22"/><circle cx="262" cy="164" r="2.4" fill-opacity=".2"/></g></svg>
+  <dialog class="waarom oc-vn" id="waarom" aria-labelledby="waarom-h">
     <button type="button" class="film-x wr-x" id="waarom-x" aria-label="Sluit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="wr-in">
       <span class="wr-logo" id="waarom-logo" aria-hidden="true"></span>
       <p class="wr-kick">Waarom deze app?</p>
       <h2 id="waarom-h">Voor elke beginner met drempelvrees, jong of oud</h2>
       <p>Je leidt voor het eerst een project. Of een verandering, of een vergadering. En je weet niet goed waar je moet beginnen.</p>
-      <p>Onder Constructie neemt je stap voor stap mee. Elke stap is één eenvoudige tool.</p>
-      <p>In de tools zit geen AI. Ze denken niet in jouw plaats: jij gebruikt je hoofd en je hart. Zo leer je het vak zelf, ook nu AI veel werk overneemt.</p>
-      <ul class="wr-drie"><li>Gratis</li><li>Geen account</li><li>Je werk blijft op je toestel</li></ul>
-      <div class="wr-acties"><button type="button" class="wr-go" id="waarom-go">Begin</button><button type="button" class="wr-film" id="waarom-film">Bekijk de film (34 s)</button></div>
+      <ul class="wr-punten" id="waarom-punten">
+        <li><span class="wr-ic" aria-hidden="true"></span><span><b>Stap voor stap.</b> Elke stap is één eenvoudige tool.</span></li>
+        <li><span class="wr-ic" aria-hidden="true"></span><span><b>Je denkt zelf.</b> In de tools zit geen AI. Jij gebruikt je hoofd en je hart.</span></li>
+        <li><span class="wr-ic" aria-hidden="true"></span><span><b>Alleen van jou.</b> Gratis, zonder account. Je werk blijft op je toestel.</span></li>
+      </ul>
+      <div class="wr-acties"><button type="button" class="wr-go" id="waarom-go">Begin eraan</button></div>
+    </div>
+  </dialog>
+  <!-- v17.63 Disclaimer en privacy als venster, in dezelfde stijl. De tekst komt van de pagina /privacy/ zelf: één bron. -->
+  <dialog class="waarom priv oc-vn" id="priv" aria-labelledby="priv-h">
+    <button type="button" class="film-x wr-x" id="priv-x" aria-label="Sluit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="wr-in">
+      <p class="wr-kick">Goed om te weten</p>
+      <h2 id="priv-h" tabindex="-1">Disclaimer en privacy</h2>
+      <div class="priv-tekst" id="priv-tekst"><p>Even laden.</p></div>
     </div>
   </dialog>
   <dialog class="film" id="film" aria-labelledby="film-h">
@@ -6365,11 +6407,13 @@ function heldHTML(st, all) {
 /* v17.62 Breed scherm: het vak met de stappen begint op dezelfde hoogte als de grote kaart links, niet ter hoogte van de titel "Wat wil je doen?". */
 function rkLijn() {
   const rk = $('rk'), h = document.querySelector('#stiles .stile.sh'); if (!rk) return;
-  rk.style.removeProperty('margin-top');
+  rk.style.removeProperty('margin-top'); rk.style.removeProperty('min-height');
   if (!h || rk.hidden || !rk.getClientRects().length || !h.getClientRects().length || !matchMedia('(min-width:900px)').matches) return;
   const top = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };   // de plek in de opmaak, niet op het scherm: zo telt een lopende intro-animatie niet mee
   const d = top(h) - top(rk);
   if (Math.abs(d) > 0.5) rk.style.setProperty('margin-top', (parseFloat(getComputedStyle(rk).marginTop) || 0) + d + 'px', 'important');
+  // en de onderkant: gelijk met het laatste doel links (is de lijst met stappen langer, dan loopt het vak gewoon door)
+  const st = $('stiles'); if (st) rk.style.setProperty('min-height', Math.max(0, top(st) + st.offsetHeight - top(h)) + 'px');
 }
 try { document.fonts.ready.then(() => { rkLijn(); netPas(); }); addEventListener('load', () => rkLijn()); } catch {}
 /* Het netwerk op de grote kaart (breed scherm) neemt de plaats die de tekst vrijlaat. Is er te weinig, dan blijft het weg: nooit over de tekst. */
@@ -7538,16 +7582,55 @@ setTimeout(async () => { try { if (sessionStorage.getItem('oc-verhuis-later')) r
     });
 })();
 
-/* ---------- Waarom deze app? (v17.61) ---------- */
+/* ---------- Vensters in één stijl (v17.63): Waarom, Disclaimer en privacy, Contact, Reservekopie, Alle tools ----------
+   Elk venster krijgt hetzelfde zachte groen bovenaan, dezelfde sluitknop en het netwerk uit de kop en de voet:
+   bij elke opening valt het anders, en er wandelt een signaal over. */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const net = doel => { if (!doel || !window.ocNet) return; let n = doel.querySelector(':scope > .vn-net');
+    if (!n) { n = document.createElementNS(NS, 'svg'); n.setAttribute('class', 'vn-net'); n.setAttribute('viewBox', '0 0 420 140'); n.setAttribute('preserveAspectRatio', 'xMaxYMin slice'); n.setAttribute('aria-hidden', 'true'); n.setAttribute('focusable', 'false'); doel.insertBefore(n, doel.firstChild); }
+    const N = ocNet.netten, oud = n._net; if (oud) { oud.lopers.forEach(l => clearTimeout(l.t)); const i = N.indexOf(oud); if (i >= 0) N.splice(i, 1); }
+    ocNet.bouw(n, 6, 3, 1, 0.3); n._net = N[N.length - 1]; try { ocNet.golf(); } catch {} };
+  const open = e => e.matches('.sheet-back') ? !e.hidden : !!e.open, vlak = e => e.matches('.sheet-back') ? e.querySelector('.sheet') : e.matches('.at') ? e.querySelector('.at-kop') : e;
+  const stand = new WeakMap();
+  const kijk = e => { const o = open(e); if (o && !stand.get(e)) net(vlak(e)); stand.set(e, o); };
+  const alle = () => document.querySelectorAll('.sheet-back, dialog.oc-vn, dialog.at');
+  alle().forEach(e => { const v = vlak(e); if (v) v.classList.add('oc-vn'); stand.set(e, open(e)); });
+  try { new MutationObserver(L => L.forEach(m => { const e = m.target; if (e.matches && e.matches('.sheet-back, dialog.oc-vn, dialog.at')) { const v = vlak(e); if (v) v.classList.add('oc-vn'); kijk(e); } })).observe(document.body, { subtree:true, attributes:true, attributeFilter:['hidden', 'open'] }); } catch {}
+})();
+
+/* ---------- Waarom deze app? (v17.61, herwerkt in v17.63) ---------- */
 (() => {
   const d = $('waarom'), k = $('waarom-open'); if (!d || !k) return; if (!d.showModal) { k.hidden = true; return; }
   const toe = () => { if (d.open) d.close(); };
-  k.addEventListener('click', () => { const l = $('waarom-logo'), h = document.querySelector('.hd-logo'); if (l && h && !l.firstChild) { l.appendChild(h.cloneNode(true)); } d.showModal(); $('waarom-go').focus(); });
+  k.addEventListener('click', () => { const l = $('waarom-logo'), h = document.querySelector('.hd-logo'); if (l && h && !l.firstChild) l.appendChild(h.cloneNode(true));
+    // dezelfde drie symbolen als in de welkomstgids: wie ze daar zag, herkent ze hier
+    const W = document.querySelectorAll('#wiz .wz-punten li > svg'); d.querySelectorAll('.wr-ic').forEach((e, i) => { if (!e.firstChild && W[i]) e.appendChild(W[i].cloneNode(true)); });
+    d.showModal(); $('waarom-go').focus(); });
   $('waarom-x').addEventListener('click', toe); $('waarom-go').addEventListener('click', toe);
   d.addEventListener('click', e => { if (e.target === d) toe(); });
   d.addEventListener('close', () => { if (k.isConnected && k.getClientRects().length) k.focus(); });
-  $('waarom-film').addEventListener('click', () => { toe(); const f = $('film-open'); if (f && !f.hidden) f.click(); });
-  if (!$('film') || !$('film').showModal) $('waarom-film').hidden = true;
+})();
+
+/* ---------- Disclaimer en privacy als venster (v17.63) ---------- */
+(() => {
+  const d = $('priv'), k = $('priv-open'), T = $('priv-tekst'); if (!d || !k || !d.showModal) return;
+  let geladen = false;
+  const laad = async () => { if (geladen) return true;
+    try { const r = await fetch('/privacy/', { credentials:'same-origin' }); if (!r.ok) return false; const doc = new DOMParser().parseFromString(await r.text(), 'text/html'), blad = doc.querySelector('main .blad'); if (!blad) return false;
+      blad.querySelectorAll('script, style, iframe, object, embed, form, [onclick]').forEach(e => e.remove());
+      blad.querySelectorAll('[id]').forEach(e => { e.id = 'pv-' + e.id; }); blad.querySelectorAll('[aria-labelledby]').forEach(e => e.setAttribute('aria-labelledby', 'pv-' + e.getAttribute('aria-labelledby')));
+      blad.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'); if (h.startsWith('#')) a.setAttribute('href', '#pv-' + h.slice(1)); else { a.target = '_blank'; a.rel = 'noopener'; } });
+      T.textContent = ''; [...blad.children].forEach(c => T.appendChild(document.importNode(c, true))); geladen = true; return true; } catch { return false; } };
+  const toe = () => { if (d.open) d.close(); };
+  k.addEventListener('click', async e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
+    if (!(await laad())) { window.open('/privacy/', '_blank', 'noopener'); return; }   // geen verbinding met de pagina: dan de pagina zelf
+    d.showModal(); d.scrollTop = 0; $('priv-h').focus(); });
+  $('priv-x').addEventListener('click', toe);
+  d.addEventListener('click', e => { if (e.target === d) toe(); });
+  d.addEventListener('close', () => { if (k.isConnected && k.getClientRects().length) k.focus(); });
+  // ook de link Privacy in de welkomstgids opent dit venster
+  document.addEventListener('click', async e => { const a = e.target.closest && e.target.closest('a.wz-priv'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (await laad()) { d.showModal(); d.scrollTop = 0; $('priv-h').focus(); } else window.open('/privacy/', '_blank', 'noopener'); });
 })();
 
 /* ---------- De film (34 s) in een venster ---------- */
