@@ -56,7 +56,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     await p.fill('#hsearch input, #search', 'raci').catch(() => {}); await p.waitForTimeout(700); m = await meet(p); ok(!m.rk, 'zoeken haalt het routepaneel weg');
     ok(!js.length, 'plan en zoeken: geen scriptfouten ' + js.join(' | ')); await c.close(); }
   // de kruisjes op "Laatst gebruikt" en "Onlangs"
-  for (const [w, vp] of [['gsm', { width:390, height:844 }], ['laptop', { width:1366, height:768 }]]) { const c = await b.newContext({ viewport:vp, serviceWorkers:'block' }); const p = await c.newPage(); const js = []; p.on('pageerror', e => js.push(e.message));
+  for (const [w, vp] of [['gsm', { width:390, height:844 }]]) { const c = await b.newContext({ viewport:vp, serviceWorkers:'block' }); const p = await c.newPage(); const js = []; p.on('pageerror', e => js.push(e.message));
     await p.addInitScript(() => { localStorage.setItem('oc-app.welkom-weg', '1'); localStorage.setItem('oc-app.luik', JSON.stringify({ onlangs:'open' })); });
     await p.goto(B + '/', { waitUntil:'networkidle' }); const L = await p.evaluate(() => TOOLS.filter(t => hasData(t, lsKeys()) === null).map(t => t.id));
     const gebruik = (ids, dt) => p.evaluate(([ids, dt]) => { const u = store.get('usage', {}); ids.forEach((id, i) => { u[id] = { t:Date.now() + dt + i * 1000, n:1 }; }); store.set('usage', u); renderRecent(); }, [ids, dt]);

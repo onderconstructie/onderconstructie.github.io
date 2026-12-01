@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const B = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 9281); const S = process.env.SHOTS || 'shots';
 const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') + m); if (!c) fout.push(m); };
 (async () => { const b = await chromium.launch();
-  for (const w of [390, 1366]) { const c = await b.newContext({ viewport:{ width:w, height:850 }, hasTouch:w < 500, isMobile:w < 500, serviceWorkers:'block', locale:'nl-BE' }); const p = await c.newPage(); const E = []; p.on('pageerror', e => E.push(String(e).slice(0, 200)));
+  for (const w of [390, 860]) { const c = await b.newContext({ viewport:{ width:w, height:850 }, hasTouch:w < 500, isMobile:w < 500, serviceWorkers:'block', locale:'nl-BE' }); const p = await c.newPage(); const E = []; p.on('pageerror', e => E.push(String(e).slice(0, 200)));
     await p.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', '1'); localStorage.setItem('oc-app.welkom-weg', '1'); const n = Date.now() - 60000, u = {}; ['paradox', 'qr', 'kompas', 'hier', 'adem'].forEach((id, i) => { u[id] = { t:n - i * 3600e3, n:2 }; }); localStorage.setItem('raci.v1', '{"proef":1}'); localStorage.setItem('oc-app.usage', JSON.stringify(u)); localStorage.setItem('oc-app.favs', JSON.stringify(['agenda', 'kladblok', 'adem', 'kantelpunt'])); });
     await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(800);
     const zicht = sel => p.isVisible(sel), stand = () => p.evaluate(() => ['onlangs', 'favs'].map(i => document.getElementById(i + '-luik').getAttribute('aria-expanded')).join());

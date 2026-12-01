@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');(async()=>{const b=await chromium.launch();let fout=0;const ok=(c,m)=>{console.log((c?'ok   ':'FOUT ')+m);if(!c)fout++;};
-for(const vp of [{width:390,height:844},{width:1280,height:800}]){
+for(const vp of [{width:390,height:844},{width:860,height:800}]){
 const c=await b.newContext({viewport:vp,serviceWorkers:'block',hasTouch:vp.width<500,deviceScaleFactor:2});
 const p=await c.newPage();p.on('pageerror',e=>{console.log('ERR',e.message);fout++;});
 await p.addInitScript(()=>{if(localStorage.getItem('zaad'))return;localStorage.setItem('zaad','1');localStorage.setItem('oc-app.welkom-weg','1');
