@@ -2,7 +2,7 @@
 // - onderaan de app staat "Waarom?" (op de plek van Privacy) en één link naar de pagina Disclaimer en privacy; geen losse link Privacy meer;
 // - het scherm Waarom: logo, netwerk, een kop, korte tekst, één knop; past op een kleine gsm, sluit met de knop, het kruisje, Escape en een tik ernaast;
 //   de focus komt terug op de link; "Bekijk de film" opent de film;
-// - de pagina heet Disclaimer en privacy: de disclaimer staat eerst, dan privacy; de inhoudstafel volgt die volgorde;
+// - de pagina heet Disclaimer en privacy: de disclaimer staat eerst, dan privacy; geen inhoudstafel, de tekst loopt gewoon door (v17.62);
 // - de link onderaan elke tool zegt ook "Disclaimer en privacy".
 // BASE=http://127.0.0.1:8975 node scripts/functioneel/waarom-en-disclaimer.js
 const { chromium } = require('playwright'); const B = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970);
@@ -28,7 +28,7 @@ const fout = []; let n = 0; const ok = (c, m) => { n++; console.log((c ? '  ok  
     await p.goto(B + '/privacy/', { waitUntil:'networkidle' }); await p.waitForTimeout(400);
     const g = await p.evaluate(() => { const y = id => document.getElementById(id).getBoundingClientRect().top; return { h1:document.querySelector('h1').innerText, titel:document.title, orde:y('voorwaarden') < y('privacy') && y('privacy') < y('buiten') && y('buiten') < y('gedeelde-computer') && y('gedeelde-computer') < y('werk'), toc:[...document.querySelectorAll('.toc a')].map(a => a.getAttribute('href')).join(), belofte:!!document.querySelector('#privacy .belofte') && !document.querySelector('header .belofte'), breed:document.documentElement.scrollWidth <= innerWidth, links:[...document.querySelectorAll('main a[href^="/"]')].length }; });
     ok(g.h1 === 'Disclaimer en privacy' && /^Disclaimer en privacy/.test(g.titel), w + ': de pagina heet Disclaimer en privacy');
-    ok(g.orde && g.toc === '#voorwaarden,#privacy,#buiten,#gedeelde-computer,#werk' && g.belofte && g.breed, w + ': de disclaimer staat eerst, dan privacy; de inhoudstafel volgt die volgorde');
+    ok(g.orde && g.toc === '' && g.belofte && g.breed, w + ': de disclaimer staat eerst, dan privacy; er is geen inhoudstafel, de tekst loopt gewoon door (v17.62)');
     // de link onderaan een tool
     for (const pad of ['/raci/', '/swot/']) { await p.goto(B + pad, { waitUntil:'networkidle' }); await p.waitForTimeout(700); const t = await p.evaluate(() => { const a = document.querySelector('.oc-voorw a'); return a ? a.textContent + '|' + a.getAttribute('href') : 'geen'; }); ok(t === 'Disclaimer en privacy|/privacy/', w + ': ' + pad + ' linkt onderaan naar "Disclaimer en privacy" (' + t + ')'); }
     ok(!PE.length, w + ': geen paginafouten' + (PE.length ? ': ' + PE[0] : '')); await c.close(); }

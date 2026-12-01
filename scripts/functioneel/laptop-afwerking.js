@@ -1,7 +1,7 @@
 // Afwerking op een breed scherm (v17.54).
 // 1. De balk met tabs kleeft tegen de bovenrand en is dekkend: er schuift niets boven of doorheen.
 // 2. Retro, beginscherm: de knop "Wat liep stroef? Neem over" staat in het midden, onder de beginkaart.
-// 3. Privacy: de inhoudstafel staat links naast het blad en blijft in beeld.
+// 3. Disclaimer en privacy: geen inhoudstafel (v17.62), één leesbaar blad in het midden.
 // 4. Open in Kladblok staat niet in tools waar de tekst een tekening niet kan vervangen (Sponsorschap en vier andere); elders blijft het.
 // 5. Prioriteren: de assen Impact en Inspanning geven uitleg als je erover gaat.
 // 6. Visgraat: de naam van een soort staat volledig in het vakje.
@@ -35,11 +35,12 @@ const NB = 'Premieloket';
 
   // 3. privacy
   await p.goto(B + '/privacy/', { waitUntil:'networkidle' }); await p.waitForTimeout(300);
-  const v = await p.evaluate(() => { const t = document.querySelector('main .toc'), bl = document.querySelector('main .blad'), a = t.getBoundingClientRect(), d = bl.getBoundingClientRect(); return { links:a.right <= d.left, top:Math.round(Math.abs(a.top - d.top)), pos:getComputedStyle(t).position, b:Math.round(d.width), breed:document.documentElement.scrollWidth <= innerWidth }; });
-  ok(v.links && v.top <= 4 && v.pos === 'sticky', `Privacy: de inhoudstafel staat links naast het blad en blijft in beeld (${v.pos}, ${v.top} px verschil)`);
+  // v17.62: geen inhoudstafel meer, één blad in het midden dat gewoon doorloopt
+  const v = await p.evaluate(() => { const bl = document.querySelector('main .blad'), d = bl.getBoundingClientRect(); return { toc:!!document.querySelector('.toc'), b:Math.round(d.width), mid:Math.round(Math.abs((d.left + d.right) / 2 - document.documentElement.clientWidth / 2)), breed:document.documentElement.scrollWidth <= innerWidth }; });
+  ok(!v.toc && v.mid <= 12, `Privacy: geen inhoudstafel, het blad staat in het midden (${v.mid} px)`);
   ok(v.b >= 600 && v.b <= 800 && v.breed, `Privacy: het blad is leesbaar breed (${v.b} px), niets valt buiten beeld`);
   await p.setViewportSize({ width:390, height:800 }); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => { const t = document.querySelector('main .toc').getBoundingClientRect(), d = document.querySelector('main .blad').getBoundingClientRect(); return t.bottom <= d.top; }), 'Privacy op gsm: de inhoudstafel blijft boven het blad');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('main .blad').getBoundingClientRect().width > 300), 'Privacy op gsm: het blad vult het scherm, niets valt buiten beeld');
   await p.setViewportSize({ width:1366, height:800 });
 
   // 4. Kladblok

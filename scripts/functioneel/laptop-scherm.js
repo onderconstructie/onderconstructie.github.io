@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   let p = await nieuw(1440, 900);
   await p.goto(BASE + '/'); await p.waitForTimeout(1400);
   ok(await p.locator('#rk').isVisible() && await p.locator('#rk h3').innerText() === 'Start een project' && await p.locator('#rk .rk-draad li').count() === 7, 'lege Start op laptop: rechts de route van het eerste doel, zeven stappen');
-  ok(await p.evaluate(() => { const a = document.getElementById('start').getBoundingClientRect(), r = document.getElementById('rk').getBoundingClientRect(); return r.left > a.right && Math.abs(r.top - a.top) < 40 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1; }), 'de route staat naast de doelen, niets loopt buiten het scherm');
+  ok(await p.evaluate(() => { const a = document.getElementById('start').getBoundingClientRect(), r = document.getElementById('rk').getBoundingClientRect(); const k = document.querySelector('#stiles .stile.sh').getBoundingClientRect(); return r.left > a.right && Math.abs(r.top - k.top) < 12 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1; }), 'de route staat naast de doelen, niets loopt buiten het scherm');
   ok(await p.locator('#rk .rk-draad li.nu').count() === 1 && await p.locator('#rk .rk-draad li.af').count() === 0, 'de eerste stap is aangeduid als de stap die nu komt');
   await p.locator('.stile').nth(4).hover(); await p.waitForTimeout(250);
   ok(await p.locator('#rk h3').innerText() === 'Leid een vergadering' && await p.locator('#rk .rk-draad li').count() === 4 && await p.locator('.stile.kijkt').count() === 1, 'met de muis op een ander doel wisselt de route mee');
