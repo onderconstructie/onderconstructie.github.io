@@ -465,6 +465,9 @@ button:not(:disabled):active, a:active, summary:active, [role="button"]:active {
 .ocs, .ocs-body, .ocw, .menu { overscroll-behavior:contain; }
 body:has(.ocs-back), body:has(.ocw-back) { overflow:hidden; }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; } }
+/* Een lang woord zonder spaties breekt af in plaats van de pagina breder te maken dan het scherm. */
+#view { min-width:0; overflow-wrap:anywhere; }
+#view .tablewrap { overflow-wrap:normal; }   /* de tabel schuift zelf opzij: daar blijven woorden heel */
 #view:empty { min-height:100vh; }
 /* Werk samen via een gedeeld bestand: de status staat onder de kaart bovenaan (de stijl komt uit het gedeelde blok oc-koppel).
    Elk project heeft een eigen plan: bij het koppelen vink je aan welke plannen meegaan. */
@@ -4681,7 +4684,8 @@ function loadExample() {
   if (al) { ontsuggereer(); kies(al.id); persist(); render(); toast('Dit is het voorbeeld'); return; }
   const L = workday(addDays(todayIso(), 49));
   const s = fresh('');
-  Object.assign(s, { voorbeeld:true, view:'plan', step:8, name:'Digitaal premieloket voor renovatie',
+  // Het voorbeeld toont eerst het plan. Wie daarna op Stappen tikt, begint bij stap 1 (waar je kunt typen), niet bij de laatste stap "Klaar" zonder velden.
+  Object.assign(s, { voorbeeld:true, view:'plan', step:0, name:'Digitaal premieloket voor renovatie',
     what:'Vanaf de lancering vraag je een renovatiepremie alleen nog online aan, niet meer op papier.',
     why:'Papieren aanvragen raken zoek tussen post, mail en dossierkasten. Aanvragers wachten weken op een antwoord en bellen het loket plat. Online zie je meteen wat ontbreekt en volg je je aanvraag zelf op.',
     sponsor:'Afdelingshoofd', coreSender:'sponsor', start:addDays(todayIso(), -14), launch:L,

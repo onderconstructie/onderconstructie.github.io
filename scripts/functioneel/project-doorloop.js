@@ -84,6 +84,8 @@ const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 
         tijdlijn:async () => { await p.fill('#add-text', MERK); await p.fill('#add-date', '2027-03-15'); await p.press('#add-date', 'Enter'); return MERK; },
         projectbudget:async () => { await p.fill('#name', MERK); await p.fill('#bedrag', '1250'); await p.press('#bedrag', 'Enter'); return MERK; },
         kanban:async () => { await p.locator('.add-card-btn:visible').first().click(); await rust(p, 500); await p.keyboard.type(MERK, { delay:5 }); await p.keyboard.press('Enter'); return MERK; },
+        communicatie:async () => { await p.locator('button:visible', { hasText:/^Stappen$/ }).first().click(); await rust(p, 500); await p.locator('button:visible', { hasText:/Vertrek/ }).first().click(); await rust(p, 600); const v = p.locator('main textarea:visible, main input[type=text]:visible, main input:not([type]):visible').first(); await v.fill(MERK); await v.press('Tab'); return MERK; },
+        'check-in':async () => { await p.locator('button:visible, summary:visible', { hasText:/Vraag, duur en sprekers/ }).first().click(); await rust(p, 500); await p.fill('#q-in', MERK); await p.press('#q-in', 'Tab'); return MERK; },
         'project-realisme':async () => { await p.fill('#optimistic', '41.75'); await p.press('#optimistic', 'Tab'); return '41.75'; } };
       if (RECEPT[t.id]) { let m = null; try { m = await RECEPT[t.id](); } catch (e) { ok(false, 'iets toevoegen lukt niet: ' + String(e).slice(0, 120)); } await rust(p, 1000);
         if (m) { ok(await bewaard(m), 'wat je toevoegt wordt niet bewaard'); await p.reload({ waitUntil:'networkidle' }); await rust(p, 700); ok(await bewaard(m), 'wat je toevoegt is na herladen weg'); } }
@@ -92,7 +94,7 @@ const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 
           const getypt = await p.evaluate(() => document.activeElement && 'value' in document.activeElement ? document.activeElement.value : null);
           ok(getypt === MERK, `typen in een tekstveld lukt niet (er staat: ${String(getypt).slice(0, 40)})`); await p.keyboard.press('Enter'); await rust(p, 250); await p.keyboard.press('Tab'); await rust(p, 900);   // Enter: een veld om iets toe te voegen bewaart pas dan
           ok(await bewaard(MERK), 'wat je typt wordt niet bewaard'); await p.reload({ waitUntil:'networkidle' }); await rust(p, 700); ok(await bewaard(MERK), 'wat je typt is na herladen weg'); }
-        else if (!['dossier', 'cockpit'].includes(t.id)) ok(false, 'geen tekstveld gevonden om in te typen'); }
+        else if (!['dossier', 'cockpit', 'oefen'].includes(t.id)) ok(false, 'geen tekstveld gevonden om in te typen'); }   // Oefen je verhaal leest de Verhaalkaart
       // 5. aanvalstekst intikken in de velden (hoogstens 8), dan kijken, dan herladen
       // Eerst alleen de velden voor vrije tekst: cijfervelden met onzin erin geven (terecht) geen uitkomst, en dan valt er niets te downloaden. Die komen na de downloads (stap 6b).
       h = await velden(p, true); aantal = await h.evaluate(a => a.length); let gevuld = 0;
@@ -116,8 +118,13 @@ const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 
       for (const naam of knoppen) { const zoek = async () => { const hh = await p.evaluateHandle(nm => [...document.querySelectorAll(`button[data-oc-term="${nm}"]`)].find(e => e.getClientRects().length && !e.disabled) || null, naam); return hh.asElement(); };
         await p.keyboard.press('Escape'); await rust(p, 150); let k = await zoek(); if (!k) { await menuOpen(p); k = await zoek(); }
         if (!k) { ok(false, `de knop voor "${naam}" bestaat, maar is nergens te bereiken`); continue; }
-        const [dl] = await Promise.all([p.waitForEvent('download', { timeout:12000 }).catch(() => null), k.click({ timeout:4000 }).catch(() => {})]);
-        if (!dl) { ok(false, `de knop "${naam}" geeft geen bestand`); await p.keyboard.press('Escape'); continue; }
+        const voorTekst = await p.evaluate(() => document.body.innerText.split('\n').map(x => x.trim()).filter(Boolean));
+        // De melding van de tool is na enkele seconden weer weg: lees ze kort na de tik, niet pas als het wachten op een bestand afloopt.
+        const nieuw = () => p.evaluate(v => document.body.innerText.split('\n').map(x => x.trim()).filter(x => x && !v.includes(x)).join(' / ').slice(0, 120), voorTekst).catch(() => '');
+        const [dl, , z1, z2] = await Promise.all([p.waitForEvent('download', { timeout:12000 }).catch(() => null), k.click({ timeout:4000 }).catch(() => {}), p.waitForTimeout(500).then(nieuw), p.waitForTimeout(1500).then(nieuw)]);
+        if (!dl) { const zegt = z1.length > z2.length ? z1 : z2;
+          // Geen bestand mag, als de tool zegt waarom (bv. "Zet eerst de namen erin"). Een knop die niets doet en niets zegt, is een fout.
+          ok(zegt.length > 5, `de knop "${naam}" geeft geen bestand en zegt niet waarom`); if (zegt.length > 5) (samen.__uitleg = samen.__uitleg || []).push(t.id + ' ' + naam + ': ' + zegt.slice(0, 60)); await p.keyboard.press('Escape'); continue; }
         const f = path.join(TMP, t.id.replace(/\W/g, '') + '-' + bestanden.length + '-' + dl.suggestedFilename().replace(/[^\w.\-]/g, '_')); await dl.saveAs(f); const gr = fs.statSync(f).size; bestanden.push(f);
         ok(gr > 200, `"${naam}" geeft een leeg bestand (${gr} bytes)`); ok(!/[<>"']/.test(dl.suggestedFilename()), `bestandsnaam met vreemde tekens: ${dl.suggestedFilename()}`);
         const ext = f.split('.').pop().toLowerCase();
@@ -128,7 +135,10 @@ const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 
             const goed = await p.evaluate(s => !new DOMParser().parseFromString(s, 'application/xml').querySelector('parsererror'), x); ok(goed, 'tekstdocument: de inhoud is geen geldige XML'); } }
         if (ext === 'svg') { const x = fs.readFileSync(f, 'utf8'); const r = await p.evaluate(s => { const d = new DOMParser().parseFromString(s, 'image/svg+xml'); return { fout:!!d.querySelector('parsererror'), kwaad:d.querySelectorAll('script, foreignObject img, [onload], [onerror], img').length }; }, x); ok(!r.fout, 'SVG: geen geldige XML'); ok(!r.kwaad, `SVG: ${r.kwaad} uitvoerbare delen`); }
         await rust(p, 300); await veilig(p, `na "${naam}"`); }
-      ok(knoppen.length > 0 || t.id === 'dossier' || t.id === 'cockpit', 'geen enkele downloadknop gevonden'); samen[t.id] = { knoppen:knoppen.length, velden:gevuld, gif };
+      // Na een keuze in het menu is het menu dicht: dan mag de knop niet "uitgeklapt" blijven zeggen (een schermlezer leest dat voor).
+      { await p.keyboard.press('Escape'); await rust(p, 200); const m = await p.evaluate(sel => { const k = document.querySelector(sel); if (!k || k.getAttribute('aria-expanded') !== 'true') return ''; const id = k.getAttribute('aria-controls'); const mn = (id && document.getElementById(id)) || document.querySelector('#menu, #ocMenu'); return mn && mn.getClientRects().length && getComputedStyle(mn).visibility !== 'hidden' && getComputedStyle(mn).opacity !== '0' ? '' : 'dicht'; }, MENU); ok(m !== 'dicht', 'het menu is dicht, maar de knop zegt nog "uitgeklapt" (aria-expanded)'); }
+      const KLOK = ['check-in'].includes(t.id);   // een klok: niets te downloaden, geen bestand
+      ok(knoppen.length > 0 || KLOK || t.id === 'dossier' || t.id === 'cockpit', 'geen enkele downloadknop gevonden'); samen[t.id] = { knoppen:knoppen.length, velden:gevuld, gif };
       // 6b. nu ook de cijfervelden, zoekvelden en korte velden: aanvalstekst erin, kijken, herladen
       { let hh = await velden(p), nn = await hh.evaluate(a => a.length), extra = 0; for (let i = 0; i < Math.min(nn, 10); i++) { hh = await velden(p); const v = (await hh.getProperty(String(i))).asElement(); if (!v) break; try { await v.fill(FORMULE + PAY, { timeout:2000 }); await v.dispatchEvent('change'); extra++; } catch (e) {} await rust(p, 80); }
         await p.keyboard.press('Tab').catch(() => {}); await rust(p, 700); await veilig(p, `aanvalstekst in alle ${extra} velden, ook de cijfervelden`); const e0 = E.length; await p.reload({ waitUntil:'networkidle' }); await rust(p, 700); await veilig(p, 'aanvalstekst in de cijfervelden, na herladen'); await leeft(p, 'aanvalstekst in de cijfervelden, na herladen'); ok(E.length === e0, `fout na aanvalstekst in de cijfervelden: ${E[e0]}`); }
@@ -150,7 +160,7 @@ const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 
             await rust(p, soort === 'reusachtige tekst' ? 1500 : 300); ok(E.length === e0, `vijandig bestand (${soort}): fout op de pagina: ${E[e0]}`); await veilig(p, `vijandig bestand (${soort})`); await leeft(p, `vijandig bestand (${soort})`);
             await p.reload({ waitUntil:'networkidle' }).catch(() => {}); await rust(p, 500); ok(E.length === e0, `vijandig bestand (${soort}), na herladen: ${E[e0]}`); await leeft(p, `vijandig bestand (${soort}), na herladen`); await veilig(p, `vijandig bestand (${soort}), na herladen`); }
           await wisAlles(p); await p.goto(B + t.path, { waitUntil:'networkidle' }); await rust(p, 300); await openBestand(p, f); await rust(p, 500); } }
-      else if (t.id !== 'cockpit') ok(false, 'bestand bewaren geeft geen bestand');
+      else if (t.id !== 'cockpit' && t.id !== 'check-in') ok(false, 'bestand bewaren geeft geen bestand');
       ok(!E.length, `fout op de pagina: ${E.slice(0, 2).join(' | ')}`); ok(!CONS.length, `fout in de console: ${CONS.slice(0, 2).join(' | ')}`); ok(!BUITEN.length, `verzoek naar een ander adres: ${BUITEN.slice(0, 2).join(' ')}`);
       samen[t.id].opslag = await p.evaluate(() => { const o = {}; Object.keys(localStorage).forEach(k => { o[k] = localStorage.getItem(k); }); return o; });
     } catch (e) { ok(false, 'de doorloop brak af: ' + String(e).slice(0, 160)); }
@@ -176,8 +186,11 @@ const zip = (f, naam) => { try { return cp.execFileSync('python3', ['-I', '-c', 
       Object.entries(alles).forEach(([k, v]) => { try { const j = JSON.parse(v); localStorage.setItem(k, j && typeof j === 'object' && !/^oc\.(welkom|project)$/.test(k) ? JSON.stringify(om(j)) : v); } catch (e) { localStorage.setItem(k, v); } }); }, { alles, LANG, PAY });
     for (const t of tools) { nu = 'lang woord/' + t.id; await p.goto(B + t.path, { waitUntil:'networkidle', timeout:30000 }).catch(() => {}); await rust(p, 700);
       const r = await p.evaluate(() => ({ sw:document.documentElement.scrollWidth, w:innerWidth, er:/x{60}/.test(document.body.innerText + [...document.querySelectorAll('input,textarea')].map(e => e.value).join(' ')) }));
-      ok(r.sw <= r.w + 1, `een lang woord maakt de pagina breder dan het scherm (${r.sw} px op ${r.w})`); if (!r.er && process.env.ALLES) console.log('  let op ' + t.id + ': het lange woord staat niet op het scherm'); }
+      let waar = ''; if (r.sw > r.w + 1) waar = await p.evaluate(() => { const W = innerWidth, sw = () => document.documentElement.scrollWidth; const pad = []; let cur = document.body;
+        for (let d = 0; d < 14; d++) { let sch = null; for (const k of [...cur.children]) { const oud = k.style.display; k.style.setProperty('display', 'none', 'important'); const na = sw(); k.style.display = oud; if (na <= W + 1) { sch = k; break; } } if (!sch) break; pad.push(sch.tagName.toLowerCase() + (sch.id ? '#' + sch.id : '') + '.' + String(sch.className.baseVal !== undefined ? sch.className.baseVal : sch.className).split(' ').slice(0, 2).join('.')); cur = sch; } return pad.slice(-4).join(' > '); });
+      ok(r.sw <= r.w + 1, `een lang woord maakt de pagina breder dan het scherm (${r.sw} px op ${r.w}), door: ${waar}`); if (!r.er && process.env.ALLES) console.log('  let op ' + t.id + ': het lange woord staat niet op het scherm'); }
     ok(!E.length, `fout met lange woorden: ${E[0]}`); await c.close(); }
   await b.close(); if (process.env.HOU) console.log('bestanden in ' + TMP); else try { fs.rmSync(TMP, { recursive:true, force:true }); } catch (e) {}
+  if (samen.__uitleg) console.log('  geen bestand, wel uitleg: ' + samen.__uitleg.join(' | '));
   console.log('  termen op de knoppen: ' + [...(samen.__termen || [])].join(', '));
   console.log(`\n${tools.length} tools, ${n} controles, fouten: ${fout.length}`); fout.forEach(f => console.log('  - ' + f)); process.exit(fout.length ? 1 : 0); })();

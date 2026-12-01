@@ -154,7 +154,23 @@
       'header[data-oc-kop] .oc-kop-acties [data-oc-klad][data-oc-groep] { display:none !important; }' +
       '.oc-exp > [hidden], .oc-exp[data-oc-uit], .oc-exp > [data-oc-uit] { display:none !important; }' +
       'html[data-oc-geen-klad] [data-oc-klad], html[data-oc-geen-klad] [data-oc-proxy] { display:none !important; }' +
-      '@media print { .oc-exp { display:none !important; } }';
+      '@media print { .oc-exp { display:none !important; } }' +
+      // De melding onderaan in elke tool ("Voorbeeld geladen", "Ongedaan"): licht en ruim, zoals de melding van de app (v17.56).
+      // Eén plek voor alle tools: de tools zelf hadden elk een donkere, smalle versie.
+      '.toast, .oc-toast { left:1rem !important; right:1rem !important; margin-inline:auto !important; width:fit-content !important; max-width:min(30rem, calc(100% - 2rem)) !important;' +
+      ' transform:translateY(calc(100% + 8rem)) !important; align-items:center !important; gap:0.75rem !important; background:#fff !important; color:#334155 !important;' +
+      ' border:1px solid #e2e8f0 !important; border-radius:16px !important; padding:0.625rem 0.625rem 0.625rem 0.875rem !important; font-size:0.9375rem !important; line-height:1.4 !important;' +
+      ' box-shadow:0 12px 32px rgba(15,23,42,0.14), 0 2px 6px rgba(15,23,42,0.06) !important; box-sizing:border-box !important; }' +
+      '.toast.show, .oc-toast.show { transform:translateY(0) !important; }' +
+      '.toast::before, .oc-toast::before { content:""; flex:0 0 auto; width:2rem; height:2rem; border-radius:10px; background:#ecfdf5 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23059669%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") center / 18px 18px no-repeat; }' +
+      '.toast > span, .oc-toast > span { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; color:#1e293b !important; font-weight:500; }' +
+      '.toast button, .oc-toast button { flex:0 0 auto; color:#047857 !important; background:#ecfdf5 !important; border:1px solid #a7f3d0 !important; border-radius:12px !important; min-height:44px !important; padding:0 0.875rem !important; font-weight:600 !important; font-size:0.875rem !important; white-space:nowrap; }' +
+      '.toast button:hover, .oc-toast button:hover { background:#d1fae5 !important; }' +
+      '.toast button kbd, .oc-toast button kbd, .toast button small, .oc-toast button small { color:#047857 !important; background:none !important; border:0 !important; opacity:0.75; font-weight:500; }' +
+      '@media (max-width:420px) { .toast, .oc-toast { left:0.75rem !important; right:0.75rem !important; width:auto !important; max-width:none !important; } }' +
+      // op een gsm is er geen toetsenbord: de hint (Ctrl+Z) in de knop neemt daar alleen plaats in
+      '@media (max-width:520px) { .toast button > span, .toast button > small, .toast button > kbd, .oc-toast button > span, .oc-toast button > small, .oc-toast button > kbd { display:none !important; } }' +
+      '@media print { .toast, .oc-toast { display:none !important; } }';
     document.head.appendChild(st);
   }
   // Verbergt de tool deze rij of een knop erin (attribuut, klasse of stijl)? We kijken zonder onze eigen opmaak, en zetten dan data-oc-uit:
