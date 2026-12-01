@@ -188,6 +188,8 @@
   function volgRij(p) { if (gevolgd.indexOf(p) >= 0 || !rijKijker) return; gevolgd.push(p); try { rijKijker.observe(p, { attributes:true, attributeFilter:['class', 'style', 'hidden'], subtree:true }); } catch (e) {} }
   function werkBij() {
     stijl();
+    // v17.61: de pagina heet Disclaimer en privacy (disclaimer eerst); de link onderaan elke tool zegt hetzelfde
+    [].forEach.call(document.querySelectorAll('.oc-voorw a[href^="/privacy"]'), function (l) { if (l.textContent !== 'Disclaimer en privacy') l.textContent = 'Disclaimer en privacy'; });
     [].forEach.call(document.querySelectorAll(MENU), function (b) { var r = regel(naam(b)); if (r) zetIcoon(b, r[1]); });
     [].forEach.call(document.querySelectorAll('header[data-oc-kop] .oc-kop-acties :is(.menu, .ocm, [role="menu"])'), function (m) { if (m.closest('[data-oc-m]') && !m.hasAttribute('data-oc-m')) return; try { groepeer(m); } catch (e) {} });
     var rijen = [];
