@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const BASE = process.env.BASE || 'http://127.0.0.1:8970', b = await chromium.launch(); let fout = 0;
   const ok = (c, m) => { if (!c) { console.log('FOUT ' + m); fout++; } else console.log('ok   ' + m); };
-  for (const [w, h, naam] of [[1366, 900, 'laptop'], [820, 1180, 'tablet'], [390, 844, 'gsm']]) {
+  for (const [w, h, naam] of [[880, 900, 'laptop'], [820, 1180, 'tablet'], [390, 844, 'gsm']]) {
     const c = await b.newContext({ viewport:{ width:w, height:h }, serviceWorkers:'block' }), p = await c.newPage();
     p.on('pageerror', e => ok(false, naam + ': paginafout ' + e.message));
     await p.addInitScript(() => { try { localStorage.setItem('oc-app.welkom-weg', '1'); } catch {} });

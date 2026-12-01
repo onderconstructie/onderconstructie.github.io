@@ -1,7 +1,7 @@
 // Stand-up als eigen kort plan (v17.23): naast Leid een vergadering op de tab Vergaderen, twee stappen (Rondje, Takenbord). Wisselen kan altijd: het zijn twee kaarten.
 const { chromium } = require('playwright'); const B = process.env.BASE || 'http://127.0.0.1:8970', S = process.env.SHOTS || '.';
 (async () => { const b = await chromium.launch(); const fout = []; const ok = (v, t) => { console.log((v ? '  ok  ' : '  FOUT ') + t); if (!v) fout.push(t); };
-  for (const [w, vp] of [['laptop', { width:1440, height:900 }], ['gsm', { width:390, height:844 }]]) {
+  for (const [w, vp] of [['laptop', { width:860, height:900 }], ['gsm', { width:390, height:844 }]]) {
     const c = await b.newContext({ viewport:vp, serviceWorkers:'block' }); const p = await c.newPage(); const er = []; p.on('pageerror', e => er.push(String(e).slice(0, 140)));
     await p.addInitScript(() => localStorage.setItem('oc-app.welkom-weg', '1')); await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(400);
     await p.click('.tab[data-tab="vergaderen"]'); await p.waitForTimeout(600);

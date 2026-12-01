@@ -9,7 +9,7 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
     await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(800);
     // Projecten: alleen Stappenplan en Per onderwerp; een bewaarde keuze 'fase' wordt Stappenplan
     await p.click('.tab[data-tab="projecten"]'); await p.waitForTimeout(500);
-    ok(!(await p.isVisible('#viewsw')) && await p.isVisible('#plan-keuze .path') && await p.isVisible('#groups .group') && !(await p.$('#home #cycle')), 'Projecten: geen schakelaar en geen kring; de plannen staan boven de onderwerpen');
+    ok(!(await p.isVisible('#viewsw')) && ((await p.isVisible('#plan-keuze .path') && await p.isVisible('#groups .group')) || (await p.isVisible('#tz .tz-r[data-tz^="p:"]') && await p.isVisible('#tz .tz-r[data-tz^="g:"]'))) && !(await p.$('#home #cycle')), 'Projecten: geen schakelaar en geen kring; de plannen staan boven de onderwerpen');
     const volg = await p.evaluate(() => document.querySelector('#plan-keuze').getBoundingClientRect().bottom <= document.querySelector('#groups .group').getBoundingClientRect().top); ok(volg, 'de onderwerpen staan onder de plannen');
     await p.screenshot({ path:S + '/projecten-' + vp.width + '.png' });
     // de knop naast zoeken opent Alle tools per fase

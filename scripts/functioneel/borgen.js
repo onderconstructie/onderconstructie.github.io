@@ -2,7 +2,7 @@
 // en in het Meetplan de vraag wat je doet als het terugzakt. Kort: 6 stappen, uitgebreid: 11, Borgen komt na Weerstand en voor de Retro.
 const { chromium } = require('playwright'); const B = process.env.BASE || 'http://127.0.0.1:8970', S = process.env.SHOTS || '.';
 (async () => { const b = await chromium.launch(); const fout = []; const ok = (v, t) => { console.log((v ? '  ok  ' : '  FOUT ') + t); if (!v) fout.push(t); };
-  const c = await b.newContext({ viewport:{ width:1440, height:900 }, serviceWorkers:'block' }); const p = await c.newPage(); const js = []; p.on('pageerror', e => js.push(e.message));
+  const c = await b.newContext({ viewport:{ width:860, height:900 }, serviceWorkers:'block' }); const p = await c.newPage(); const js = []; p.on('pageerror', e => js.push(e.message));
   await p.addInitScript(() => localStorage.setItem('oc-app.welkom-weg', '1')); await p.goto(B + '/', { waitUntil:'networkidle' }); await p.waitForTimeout(500);
   await p.evaluate(() => { const k = [...document.querySelectorAll('button')].find(e => /^\s*Veranderen\s*$/.test(e.textContent)); k.click(); }); await p.waitForTimeout(500);
   const lijst = async r => { await p.evaluate(r => { store.set('route', Object.assign(store.get('route', {}) || {}, { verandering:r })); const s = new Set(store.get('paths-open', [])); s.add('verandering'); store.set('paths-open', [...s]); renderPaths(); }, r); await p.waitForTimeout(300);

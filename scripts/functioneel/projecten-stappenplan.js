@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'); const B = 'http://127.0.0.1:' + (process.env.PORT || 9221);
 const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') + m); if (!c) fout.push(m); };
 (async () => { const b = await chromium.launch();
-  for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) { const gsm = vp.width < 500; const c = await b.newContext({ viewport: vp, hasTouch: gsm, isMobile: gsm, serviceWorkers: 'block', locale: 'nl-BE' }); const p = await c.newPage(); const E = []; p.on('pageerror', e => E.push(String(e).slice(0, 200)));
+  for (const vp of [{ width: 390, height: 844 }, { width: 860, height: 900 }]) { const gsm = vp.width < 500; const c = await b.newContext({ viewport: vp, hasTouch: gsm, isMobile: gsm, serviceWorkers: 'block', locale: 'nl-BE' }); const p = await c.newPage(); const E = []; p.on('pageerror', e => E.push(String(e).slice(0, 200)));
     await p.addInitScript(() => { if (!localStorage.getItem('oc-app.welkom-weg')) localStorage.setItem('oc-app.welkom-weg', '1'); }); await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
     await p.click('.tab[data-tab="projecten"]'); await p.waitForTimeout(700);
     const kaarten = () => p.evaluate(() => [...document.querySelectorAll('#plan-keuze .path')].map(x => ({ t: x.querySelector('.path-title').textContent, open: x.classList.contains('open'), knop: (x.querySelector('.path-next') || {}).textContent ? x.querySelector('.path-next').textContent.replace(/\s+/g, ' ').trim() : '', stappen: [...x.querySelectorAll('.steps .step')].filter(s => s.offsetParent).length })));

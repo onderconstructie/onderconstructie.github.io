@@ -13,15 +13,16 @@ async function meet(b, w) { const c = await b.newContext({ viewport:{ width:w, h
   await c.close(); return { uit, PE }; }
 (async () => { const b = await chromium.launch();
   for (const w of [1366, 1024, 1600]) { const { uit, PE } = await meet(b, w);
-    for (const t of TABS) { const g = uit[t]; const rijen = {}; g.forEach(x => (rijen[x.top] = rijen[x.top] || []).push(x));
+    // v17.68: op een breed scherm staan Projecten, Veranderen en Vergaderen in twee zones (zie tabs-twee-zones.js); alleen het Zakmes houdt zijn groepen als kaarten
+    ok(w < 900 || ['projecten', 'verandering', 'vergaderen'].every(t => uit[t].length === 0), `${w} px: Projecten, Veranderen en Vergaderen tonen geen losse groepskaarten meer`);
+    for (const t of ['zakmes']) { const g = uit[t]; const rijen = {}; g.forEach(x => (rijen[x.top] = rijen[x.top] || []).push(x));
       ok(g.length >= 3 && g.every(x => x.raster === 'grid' && x.noteH <= (w >= 1260 ? 22 : 40) && !x.knip && !x.naamKnip && x.breed <= w), `${w} px ${t}: de tools staan in een raster, de ondertitel op ${w >= 1260 ? 'één regel' : 'hoogstens twee regels'}, niets afgeknipt` + (g.some(x => x.knip) ? ' (afgeknipt: ' + g.filter(x => x.knip).map(x => x.id).join(', ') + ')' : ''));
       ok(Object.values(rijen).every(r => new Set(r.map(x => x.lijst)).size === 1), `${w} px ${t}: in elke rij begint het lijstje op dezelfde hoogte (${Object.values(rijen).map(r => r.map(x => x.lijst).join('/')).join(' | ')})`);
       ok(g.every(x => x.kolommen * x.rijen >= x.tools && x.rijen === Math.ceil(x.tools / x.kolommen)), `${w} px ${t}: elke tool staat op een eigen plek in het raster`); }
     // v17.51: geen groep over de volle breedte; het aantal bepaalt de indeling (3 naast elkaar, 4 als twee op twee, 5 als twee en drie)
     const vorm = t => { const r = {}; uit[t].forEach(x => { r[x.top] = (r[x.top] || 0) + 1; }); return Object.keys(r).sort((a, b) => a - b).map(k => r[k]).join('+'); };
     ok(TABS.every(t => uit[t].every(x => x.deel <= 55)), `${w} px: geen enkele groep neemt de volle breedte (breedste: ${Math.max(...TABS.flatMap(t => uit[t].map(x => x.deel)))} % van de rij)`);
-    ok(vorm('projecten') === '3' && vorm('verandering') === '3' && vorm('zakmes') === '2+2' && vorm('vergaderen') === '2+3', `${w} px: Projecten ${vorm('projecten')}, Verandering ${vorm('verandering')}, Zakmes ${vorm('zakmes')}, Vergaderen ${vorm('vergaderen')}`);
-    ok(uit.vergaderen.slice(2).map(x => x.id).join(',') === uit.vergaderen.slice(2).sort((a, b) => a.links - b.links).map(x => x.id).join(',') && new Set(uit.vergaderen.slice(2).map(x => x.top)).size === 1, `${w} px: Vastleggen, Afsluiten en Met een knipoog staan naast elkaar`);
+    ok(vorm('zakmes') === '2+2', `${w} px: Zakmes ${vorm('zakmes')}`);
     ok(!PE.length, w + ' px: geen paginafouten' + (PE.length ? ': ' + PE[0] : '')); }
   // gsm: zoals het was (alleen de pictogrammen op een rij, de ondertitel mag op twee regels)
   const { uit } = await meet(b, 390); ok(uit.verandering.every(x => x.raster === 'flex' && x.breed <= 390), 'gsm: de dichte groep is niet veranderd');

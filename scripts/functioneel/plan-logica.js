@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
 const fout = []; let n = 0; const ok = (c, m) => { n++; console.log((c ? '  ok   ' : '  FOUT ') + m); if (!c) fout.push(m); };
 
 (async () => { const b = await chromium.launch(); const PE = [];
-  const c = await b.newContext({ viewport:{ width:1280, height:900 }, serviceWorkers:'block', locale:'nl-BE', timezoneId:'Europe/Brussels', reducedMotion:'reduce' });
+  const c = await b.newContext({ viewport:{ width:860, height:900 }, serviceWorkers:'block', locale:'nl-BE', timezoneId:'Europe/Brussels', reducedMotion:'reduce' });
   const p = await c.newPage(); p.on('pageerror', e => PE.push(p.url().replace(B, '') + ': ' + String(e).slice(0, 160))); p.on('dialog', d => d.accept());
   const wacht = ms => p.waitForTimeout(ms);
   const frame = re => p.frames().find(f => re.test(f.url()));
