@@ -50,5 +50,5 @@ const TOESTAND = {
     if (!zoom) for (const [v, open] of [['Alle tools', () => openAlle()], ['Waarom', () => document.querySelector('#waarom-open').click()]]) { await p.evaluate(() => setTab('start')); await p.evaluate('(' + open.toString() + ')()'); await p.waitForTimeout(450); const r = await p.evaluate(PROBE); if (r.length) bev[v] = r; await p.keyboard.press('Escape'); await p.waitForTimeout(250); }
     ok(!Object.keys(bev).length && !js.length, `${tn}, ${w}x${h}${zoom ? ', letters ' + zoom + '%' : ''}: niets breekt`, Object.keys(bev).length ? bev : js); await c.close(); };
   for (const tn of ['leeg', 'vol']) for (const [w, h] of VP) await ronde(tn, w, h);
-  for (const [w, h] of [[390, 844], [900, 800], [1366, 768]]) await ronde('vol', w, h, 125);
+  for (const [w, h] of [[320, 640], [390, 844], [900, 800], [1366, 768]]) await ronde('vol', w, h, 125);
   console.log(`\n${n} controles, fouten: ${fout.length}`); await b.close(); process.exit(fout.length ? 1 : 0); })();
