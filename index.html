@@ -1165,7 +1165,7 @@ body.searching #home[data-tab="start"] .main:has(> #start:not(.compact):not([hid
   .tz-plan svg { width:18px; height:18px; }
   .tz-st, .tz-tl { list-style:none; margin:0.875rem -0.5rem 0; padding:0; }
   .tz-st { display:flex; flex-direction:column; flex:1 1 auto; }
-  .tz-st li { flex:1 1 0; min-height:46px; max-height:72px; display:flex; } .tz-st li > button { align-self:center; }
+  .tz-st li { flex:1 1 0; max-height:4.5rem; display:flex; }   /* v17.71: geen vaste minimumhoogte meer: met grotere letters (zoom) schoven de stappen over elkaar; een flex-item wordt nooit kleiner dan zijn inhoud */ .tz-st li > button { align-self:center; }
   .tz-tl { display:grid; grid-template-columns:minmax(0,1fr); gap:0 1rem; align-content:start; }
   .tz-st li { position:relative; }
   .tz-st button, .tz-tl button { display:flex; align-items:center; gap:0.75rem; width:100%; min-height:44px; padding:0.3125rem 0.5rem; border:0; border-radius:12px; background:none; font:inherit; text-align:left; color:var(--slate-900, #0f172a); cursor:pointer; position:relative; }
@@ -1213,6 +1213,24 @@ body.searching #home[data-tab="start"] .main:has(> #start:not(.compact):not([hid
   .sn-tegels .fav-tile.sn-laatst { border-color:#10b981; box-shadow:inset 0 0 0 1px #10b981; background:#f3fcf8; }
   .sn-tegels .fav-tile:focus-visible { outline:2px solid #047857; outline-offset:2px; }
 }
+/* v17.71: de opmaak breekt niet meer bij sommige schermen of toestanden */
+/* "Wat wil je doen?" is overal even groot op een breed scherm: vroeger hing de grootte af van de hoogte van het venster en van of er favorieten waren (20, 34 of 40 px) */
+@media (min-width:900px) { #home[data-tab="start"] .main > #start:not(.compact) #start-h { font-size:2.125rem !important; line-height:1.1 !important; letter-spacing:-0.03em !important; } }
+/* smalle laptop en iPad liggend (900 tot 1100 px): de lijst links krijgt meer plaats, de kopjes breken niet, het aantal staat rechts in het vak */
+@media (min-width:900px) and (max-width:1099.98px) {
+  body:not(.searching) #home.tz-aan .tz:not([hidden]) { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:1.25rem; }
+  .tz-kop small, .tz-r .tz-c { display:none; }
+  .tz-kop { white-space:nowrap; }
+  .tz-r { gap:0.75rem; padding:0.625rem 0.875rem; }
+  .tz-t b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
+/* "Alle stappen" lag op een smalle gsm (of met grotere letters) over de knop "Ga verder". Past het niet naast elkaar, dan zet het script .sh-smal:
+   het wordt een rond inklapknopje, het woord blijft voor de schermlezer */
+#home #stiles.sh-smal .sh-alle { width:44px; min-height:44px !important; height:44px; padding:0 !important; justify-content:center; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1px #a7f3d0; }
+#home #stiles.sh-smal .sh-alle > span { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (max-width:359.98px) { .ft-link { white-space:nowrap; padding:0 0.25rem !important; gap:0.3125rem; } }   /* "Je gegevens" brak over twee regels */
+/* heel smalle gsm: de naam in de kop past naast de knoppen en schuift er niet meer onder */
+@media (max-width:419.98px) { .site-title { font-size:clamp(0.9375rem, calc((100vw - 200px) / 8.8), 1.4375rem) !important; min-width:0; } .site-title .hd-home { display:inline-block; max-width:100%; } }
 @keyframes sh-lit { 0%, 100% { fill-opacity:0.7; r:4.2px; } 50% { fill-opacity:0.32; r:3.2px; } }
 @media (prefers-reduced-motion:no-preference) { .sh-net .sh-lit { animation:sh-lit 4.8s ease-in-out infinite; } }
 /* v17.62: de twee kruisjes staan op dezelfde plek in hun vak (rechtsboven, 8 px van de rand) en zien er hetzelfde uit: een zacht rondje */
@@ -3586,7 +3604,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.70</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.71</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6557,8 +6575,9 @@ function rkLijn() {
   const sleutel = h.dataset.start + '|' + innerWidth + '|' + innerHeight;
   if (typeof rkDoel !== 'undefined' && rkDoel === h.dataset.start) rkLijn.doel = { k:sleutel, h:rk.offsetHeight };
   const doel = rkLijn.doel && rkLijn.doel.k === sleutel ? rkLijn.doel.h : 0, rijen = st.querySelectorAll('.stile.sr').length;
+  // v17.71: hoogstens 40 px lucht boven "Of kies iets anders". Bij een lang plan (15 stappen) gaapte daar een gat van 200 px; nu loopt het vak rechts gewoon verder door.
   const extra = Math.max(0, Math.min(doel - st.offsetHeight, 280)), perRij = rijen ? Math.min(extra / rijen, 24) : 0;
-  if (extra > 0.5) { st.style.setProperty('--sh-lucht', (extra - perRij * rijen) + 'px'); st.style.setProperty('min-height', st.offsetHeight + perRij * rijen + 'px'); }
+  if (extra > 0.5) { st.style.setProperty('--sh-lucht', Math.min(40, extra - perRij * rijen) + 'px'); st.style.setProperty('min-height', st.offsetHeight + perRij * rijen + 'px'); }
   rk.style.setProperty('min-height', Math.max(0, top(st) + st.offsetHeight - top(h)) + 'px');
   // v17.67: een pijltje op de rand van het vak wijst naar het doel dat je links koos; bij de grote kaart is de rand dikker, zoals de kaart zelf
   const gekozen = document.querySelector('#stiles .stile.kijkt') || h;
@@ -6567,6 +6586,10 @@ function rkLijn() {
   if (document.querySelector('#stiles .st-net') && typeof kaartNet === 'function') kaartNet(true);   // de rijen kregen een andere hoogte: het netwerk in de aangewezen rij opnieuw passen
 }
 try { document.fonts.ready.then(() => { rkLijn(); netPas(); }); addEventListener('load', () => rkLijn()); } catch {}
+// v17.71: past "Alle stappen" niet naast de knop op de grote kaart (smalle gsm, grotere letters), dan wordt het een rond knopje
+function shAllePas() { const st = $('stiles'), k = $('sh-alle'), c = st && st.querySelector('.sh-knop'); if (!st || !k || !c) return; st.classList.remove('sh-smal'); if (!k.getClientRects().length || !c.getClientRects().length) return;
+  const a = c.getBoundingClientRect(), b = k.getBoundingClientRect(); if (a.right > b.left - 8 && a.bottom > b.top && a.top < b.bottom) st.classList.add('sh-smal'); }
+try { const shP = () => requestAnimationFrame(() => { try { shAllePas(); } catch {} }); addEventListener('resize', shP); document.fonts.ready.then(shP); new MutationObserver(shP).observe($('stiles'), { childList:true }); shP(); } catch {}
 // v17.68: komt er iets bij boven of naast de doelen (een favoriet, "Laatst gebruikt"), of kom je terug op Start, dan wordt opnieuw uitgelijnd.
 // Vroeger gebeurde dat pas bij de volgende aanwijzing: het vak met de stappen stond dan even scheef.
 try { let rkRo = 0; const rkOpnieuw = () => { cancelAnimationFrame(rkRo); rkRo = requestAnimationFrame(() => { try { rkLijn(); netPas(); } catch {} }); };
