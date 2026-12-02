@@ -45,6 +45,7 @@ Ze draaien met Node en Playwright tegen een lokale kopie van de hele site (app e
 | `melding-tools.js` | De melding onderaan in de tools zelf (v17.58, stijl in /app/oc-menu.js): in tien tools op gsm en laptop licht met donkere tekst, binnen het scherm, knop Ongedaan groot genoeg en werkend. Communicatieplan: na het voorbeeld opent Stappen op stap 1 en kun je er typen. |
 | `meelopen.js` | Een overgenomen kopie loopt mee met haar bron (/app/oc-share.js): hernoemen en afvinken lopen mee, je eigen wijziging blijft, gewist in de bron geeft één signaal, bij twijfel gebeurt er niets; echte tools: Vinkje naar Takenbord, Retro naar Vinkje, Projectopdracht naar Tijdlijn, prio uit Project Radar. |
 | `brug-en-loopt-mee.js` | De vraag na de Projectopdracht (ja, nee, later, terugdraaien, per project), de extra stappen in de korte en de uitgebreide route, en de strook Loopt mee. |
+| `waarom-zo.js` | "Waarom zo?" onderaan in Hoe werkt dit? (v17.73, proef in Eerst alleen): de draad met drie knopen en het woord erbij, wat de tool niet doet, één regel bron, Prioriteren bij Werkt samen met; op 320, 390, 820 en 1366 px niets buiten het scherm; geen inline handlers; zonder JavaScript leesbaar. |
 | `kompas.js` | Kompas: nagebootste metingen van de sensor (Android en iPhone), de korte weg over het noorden, de melding zonder sensor, geen verkeer naar buiten. |
 
 Elk script eindigt met een telling. `proces.js`, `projectkeuze.js`, `ideeenkaart.js`, `brug-en-loopt-mee.js`, `blok-verandering.js`, `kantelpunt.js` en `kantelpunt-model.js` moeten op `fouten: 0` uitkomen.
