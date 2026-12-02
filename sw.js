@@ -18,7 +18,7 @@ const VERSION = 'oc-app-v17.73';   // in de app getoond als v16.50
 const STATIC = 'oc-static-1';
 
 const SHELL = [
-  '/', '/tools.json', '/app/oc-share.js', '/app/oc-menu.js', '/app/manifest.webmanifest', '/app/icon.svg',
+  '/', '/tools.json', '/app/oc-share.js', '/app/oc-menu.js', '/app/oc-waarom.js', '/app/manifest.webmanifest', '/app/icon.svg',
   '/app/icon-180.png', '/app/icon-192.png', '/app/icon-512.png', '/app/icon-maskable.png', '/fonts/fonts.css', '/fonts/caveat-latin-600.woff'
 ];
 // Losse pagina's die ook offline moeten werken: privacy en de overzichtspagina's.

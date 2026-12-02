@@ -220,3 +220,5 @@
   function start() { try { rijKijker = new MutationObserver(straks); } catch (e) {} werkBij(); try { new MutationObserver(straks).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'disabled'] }); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+/* v17.73: het kaartje "Waarom zo?" in "Hoe werkt dit?" komt voor elke tool uit één lijst (/app/oc-waarom.js). */
+(function () { try { if (window.__ocWaarom || !document.querySelector('details.explain')) { if (document.readyState !== 'loading') return; } var s = document.createElement('script'); s.src = '/app/oc-waarom.js'; s.defer = true; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
