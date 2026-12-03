@@ -8,6 +8,8 @@ Elke tool toont onderaan in "Hoe werkt dit?" hoe stevig ze onderbouwd is.
 
 Bewijs komt alleen uit publicaties met peer review, bij voorkeur meta-analyses. Geen websites, blogs of rapporten als bewijs. Bij twijfel het lagere niveau. Eigen schalen, gewichten en drempels staan altijd bij "Wat de tool niet doet".
 
+De lijst staat in `app/oc-waarom.js`. Op 3 december 2026 volgde een diepgaande audit: per bron de samenvatting naast het kaartje gelegd, nagekeken op intrekkingen en correcties, en gezocht naar nieuwer bewijs. Daarna werden 14 kaartjes nauwkeuriger, twee bronnen vervangen door een nieuwere versie, en staat geen enkel kaartje nog op niveau 3: geen meta-analyse gaat over precies wat een tool doet, in een gewone werkcontext.
+
 De lijst staat in `app/oc-waarom.js`. Ze kwam uit een panel en een tweede, strengere controle door drie onafhankelijke controleurs en een scheidsrechter (december 2026). Elke DOI is nagekeken in Crossref (titel, auteurs, jaar, tijdschrift). Een nieuwe bron komt pas op een kaartje als ze hier staat.
 
 ## Per tool
@@ -27,7 +29,7 @@ De lijst staat in `app/oc-waarom.js`. Ze kwam uit een panel en een tweede, stren
 | RACI-matrix | 2 | Achtergrond: een meta-analyse over minder moeite doen in groep (Karau en Williams, 1993). | https://doi.org/10.1037/0022-3514.65.4.681 |
 | Communicatieplan | 2 | Achtergrond: een overzicht van 60 jaar onderzoek naar reacties op verandering (Oreg e.a., 2011). | https://doi.org/10.1177/0021886310396550 |
 | Weerstand | 2 | Achtergrond: een overzicht van 60 jaar onderzoek naar reacties op verandering (Oreg e.a., 2011). | https://doi.org/10.1177/0021886310396550 |
-| Gedragsverandering | 2 | Achtergrond: een systematische review van aanpakken op maat bij zorgverleners (Baker e.a., 2015). | https://doi.org/10.1002/14651858.CD005470.pub3 |
+| Gedragsverandering | 2 | Achtergrond: een systematische review van aanpakken op maat bij zorgverleners (McHugh e.a., 2026). | https://doi.org/10.1002/14651858.CD005470.pub4 |
 | Risicomatrix | 2 | Achtergrond: een studie naar hoe beoordelaars risico's scoren (Ball en Watt, 2013). | https://doi.org/10.1111/risa.12057 |
 | Kantelpunt | 1 | Geïnspireerd door het drempelmodel voor collectief gedrag (Granovetter, 1978). | https://doi.org/10.1086/226707 |
 | Prioriteren | 2 | Achtergrond: een overzicht van studies naar tijdsschattingen (Halkjelsvik en Jørgensen, 2012). | https://doi.org/10.1037/a0025996 |
@@ -40,13 +42,13 @@ De lijst staat in `app/oc-waarom.js`. Ze kwam uit een panel en een tweede, stren
 | Eerst alleen | 2 | Achtergrond: een meta-analyse van studies naar brainstormen in groep (Mullen e.a., 1991). | https://doi.org/10.1207/s15324834basp1201_1 |
 | Retro | 2 | Achtergrond: een meta-analyse van nabesprekingen (Tannenbaum en Cerasoli, 2013). | https://doi.org/10.1177/0018720812448394 |
 | Samen beslissen | 2 | Achtergrond: een meta-analyse van proeven naar meegaandheid in groepen (Bond en Smith, 1996). | https://doi.org/10.1037/0033-2909.119.1.111 |
-| Leerpuntenlog | 2 | Achtergrond: een meta-analyse van studies naar concrete voornemens (Gollwitzer en Sheeran, 2006). | https://doi.org/10.1016/S0065-2601(06)38002-1 |
+| Leerpuntenlog | 2 | Achtergrond: een meta-analyse van 642 proeven met als-dan-plannen (Sheeran e.a., 2025). | https://doi.org/10.1080/10463283.2024.2334563 |
 | Check-out | 2 | Achtergrond: een meta-analyse van studies naar ophalen uit het geheugen (Rowland, 2014). | https://doi.org/10.1037/a0037559 |
 | Project Realisme Monitor | 2 | Achtergrond: een overzicht van studies naar tijdsschattingen (Halkjelsvik en Jørgensen, 2012). | https://doi.org/10.1037/a0025996 |
 | Beslissingslog | 2 | Achtergrond: een klassieke studie naar wijsheid achteraf (Fischhoff, 1975). | https://doi.org/10.1037/0096-1523.1.3.288 |
 | Focus | 2 | Achtergrond: een meta-analyse van korte werkpauzes (Albulescu e.a., 2022). | https://doi.org/10.1371/journal.pone.0272460 |
 | Looplicht | 2 | Achtergrond: een overzicht van onderzoek naar voetgangers in het donker (Tyrrell e.a., 2016). | https://doi.org/10.1111/cxo.12447 |
-| Citaten | 3 | Achtergrond: een meta-analyse van gespreid jezelf overhoren (Latimier e.a., 2021). | https://doi.org/10.1007/s10648-020-09572-8 |
+| Citaten | 2 | Achtergrond: een meta-analyse van gespreid jezelf overhoren (Latimier e.a., 2021). | https://doi.org/10.1007/s10648-020-09572-8 |
 | Hier & Nu | 2 | Achtergrond: een meta-analyse van korte aandachtsoefeningen (Schumer e.a., 2018). | https://doi.org/10.1037/ccp0000324 |
 | Adem | 2 | Achtergrond: een meta-analyse van ademoefeningen en stress (Fincham e.a., 2023). | https://doi.org/10.1038/s41598-022-27247-y |
 | Hartmeditatie | 2 | Achtergrond: een meta-analyse van meditatie met vriendelijke wensen (Galante e.a., 2014). | https://doi.org/10.1037/a0037249 |
@@ -58,7 +60,7 @@ Zonder bron (niveau 1, geen empirische claim): Project Radar, Cockpit, Ideeënka
 ## Volledige verwijzingen
 
 1. Albulescu, P., Macsinga, I., Rusu, A., Sulea, C., Bodnaru, A., & Tulbure, B. T. (2022). "Give me a break!" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. *PLoS ONE*, 17(8), e0272460. DOI 10.1371/journal.pone.0272460. Kaartje: Focus.
-2. Baker, R., Camosso-Stefinovic, J., Gillies, C., Shaw, E. J., Cheater, F., Flottorp, S., Robertson, N., Wensing, M., Fiander, M., Eccles, M. P., Godycki-Cwirko, M., van Lieshout, J., & Jäger, C. (2015). Tailored interventions to address determinants of practice. *Cochrane Database of Systematic Reviews*, 2015(4), CD005470. DOI 10.1002/14651858.CD005470.pub3. Kaartje: Gedragsverandering.
+2. McHugh, S., Riordan, F., O'Mahony, A., e.a. (2026). Tailored interventions to address determinants of practice. *Cochrane Database of Systematic Reviews*, CD005470.pub4. https://doi.org/10.1002/14651858.CD005470.pub4 (vervangt de versie van Baker e.a., 2015). Een aanpak op maat leidt waarschijnlijk tot een lichte verbetering van de praktijk van zorgverleners (matige zekerheid).
 3. Ball, D. J., & Watt, J. (2013). Further thoughts on the utility of risk matrices. *Risk Analysis*, 33(11), 2068-2078. DOI 10.1111/risa.12057. Kaartje: Risicomatrix.
 4. Bond, R., & Smith, P. B. (1996). Culture and conformity: A meta-analysis of studies using Asch's (1952b, 1956) line judgment task. *Psychological Bulletin*, 119(1), 111-137. DOI 10.1037/0033-2909.119.1.111. Kaartje: Samen beslissen.
 5. Bordia, P., Restubog, S. L. D., Jimmieson, N. L., & Irmer, B. E. (2011). Haunted by the past: Effects of poor change management history on employee attitudes and turnover. *Group & Organization Management*, 36(2), 191-222. DOI 10.1177/1059601110392990. Kaartje: Veranderklimaat.
@@ -71,7 +73,7 @@ Zonder bron (niveau 1, geen empirische claim): Project Radar, Cockpit, Ideeënka
 12. Flyvbjerg, B., Holm, M. S., & Buhl, S. (2002). Underestimating costs in public works projects: Error or lie? *Journal of the American Planning Association*, 68(3), 279-295. DOI 10.1080/01944360208976273. Kaartje: Projectbudget.
 13. Galante, J., Galante, I., Bekkers, M.-J., & Gallacher, J. (2014). Effect of kindness-based meditation on health and well-being: A systematic review and meta-analysis. *Journal of Consulting and Clinical Psychology*, 82(6), 1101-1114. DOI 10.1037/a0037249. Kaartje: Hartmeditatie.
 14. Ghazinoory, S., Abdi, M., & Azadegan-Mehr, M. (2011). SWOT methodology: A state-of-the-art review for the past, a framework for the future. *Journal of Business Economics and Management*, 12(1), 24-48. DOI 10.3846/16111699.2011.555358. Kaartje: SWOT-analyse.
-15. Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. *Advances in Experimental Social Psychology*, 38, 69-119. DOI 10.1016/S0065-2601(06)38002-1. Kaartje: Leerpuntenlog.
+15. Sheeran, P., Listrom, O., & Gollwitzer, P. M. (2025). The when and how of planning: Meta-analysis of the scope and components of implementation intentions in 642 tests. *European Review of Social Psychology*, 36(1), 162-194. https://doi.org/10.1080/10463283.2024.2334563 (vervangt het boekhoofdstuk van Gollwitzer en Sheeran, 2006). Als-dan-plannen verbeterden uitkomsten; de effecten waren groter met een echte als-dan-vorm.
 16. Granovetter, M. (1978). Threshold models of collective behavior. *American Journal of Sociology*, 83(6), 1420-1443. DOI 10.1086/226707. Kaartje: Kantelpunt (achtergrond voor een model).
 17. Halkjelsvik, T., & Jørgensen, M. (2012). From origami to software development: A review of studies on judgment-based predictions of performance time. *Psychological Bulletin*, 138(2), 238-271. DOI 10.1037/a0025996. Kaartjes: Sprintplanning, Prioriteren, Project Realisme Monitor.
 18. Hwang, M. I. (2014). Disentangling the effect of top management support and training on systems implementation success: A meta-analysis. *Communications of the Association for Information Systems*, 35(1), artikel 2. DOI 10.17705/1CAIS.03502. Kaartje: Sponsorschap.
