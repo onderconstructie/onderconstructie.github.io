@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path');
   const tools = JSON.parse(await (await fetch(BASE + '/tools.json')).text());
   ok(tools.every(t => W[t.path]), 'elke tool uit tools.json staat in de lijst (' + Object.keys(W).length + ')');
   ok(Object.values(W).every(w => !/[—–]/.test(w.i + w.g + w.b) && (w.i + ' ' + w.g).split(' ').length <= 46 && /^[A-Z]/.test(w.g)), 'geen gedachtenstreepjes, hoogstens 46 woorden, grens met hoofdletter');
-  ok(Object.values(W).every(w => w.n !== 1 || !w.b), 'eigen keuze heeft nooit een bron');
+  ok(Object.values(W).every(w => w.n === 1 || (w.b && /^https:\/\//.test(w.u || ''))), 'niveau 2 en 3 hebben altijd een bron met een link');
   let zonder = [], met = 0;
   for (const t of tools) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const fouten = [];
@@ -31,7 +31,7 @@ const fs = require('fs'), path = require('path');
     met++; const w = W[t.path], tag = t.title + ': ';
     ok(r.aantal === 1 && r.aan === w.n && r.label === LABEL[w.n], tag + 'één kaartje, ' + w.n + ' knopen aan, "' + LABEL[w.n] + '"');
     ok(r.tekst.includes(w.i) && r.tekst.includes(w.g) && r.bron === (w.b ? 1 : 0), tag + 'kerninzicht, grens en bron zoals in de lijst');
-    ok(r.links.every(h => /^\/[a-z0-9\-\/]+\/$/.test(h)) && r.links.length === (w.l || []).length, tag + 'links alleen naar eigen tools');
+    ok(r.links.every(h => /^\/[a-z0-9\-\/]+\/$/.test(h) || /^https:\/\/(doi\.org|[a-z0-9.-]+)\//.test(h)) && r.links.length === (w.l || []).length + (w.u ? 1 : 0), tag + 'links alleen naar eigen tools en naar de bron');
     ok(!r.handlers && !r.breed && !fouten.length, tag + 'veilig, niet te breed, geen fouten' + (fouten[0] ? ' (' + fouten[0] + ')' : ''));
   }
   console.log('tools met kaartje: ' + met + '; zonder "Hoe werkt dit?": ' + zonder.join(', '));
@@ -41,7 +41,7 @@ const fs = require('fs'), path = require('path');
     await p.goto(BASE + '/eerst-alleen/#hoe-werkt-dit'); await p.waitForTimeout(700);
     const r = await p.evaluate(() => { const k = document.querySelector('.oc-w'), q = k.getBoundingClientRect();
       return { t: k.textContent, binnen: !!k.closest('.oc-u-doe'), in: q.left >= 0 && q.right <= innerWidth + 0.5, breed: document.documentElement.scrollWidth > innerWidth }; });
-    ok(r.binnen && /evenveel mensen die meteen samen brainstormen/.test(r.t) && /Achtergrond: onderzoek naar brainstormen in groep \(Diehl en Stroebe, 1987\)/.test(r.t) && !/dezelfde mensen/.test(r.t), w + ' px: Eerst alleen toont de tekst van het panel, in Hoe werkt dit?');
+    ok(r.binnen && /evenveel mensen die meteen samen brainstormen/.test(r.t) && /Achtergrond: een meta-analyse van studies naar brainstormen in groep \(Mullen e\.a\., 1991\)/.test(r.t) && !/dezelfde mensen/.test(r.t), w + ' px: Eerst alleen toont de tekst van het panel, in Hoe werkt dit?');
     ok(r.in && !r.breed, w + ' px: niets buiten het scherm');
     if (process.env.SHOTS) await (await p.$('details.explain')).screenshot({ path: process.env.SHOTS + '/waarom-' + w + '.png' });
     await p.close();
