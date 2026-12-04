@@ -2276,7 +2276,17 @@ const OP_VELD = { name:'Naam', waarom:'Waarom', opleveren:'Wat we opleveren', do
 const OP_KNELT = { tijd:'tijd', geld:'geld', inhoud:'inhoud' };
 // Het kader waarbinnen de stuurgroep beslist: het budget en wat we eerst toegeven als het knelt (zelfde woorden als de Projectopdracht).
 const OP_KNELT_ZIN = { tijd:'we mogen later klaar zijn', geld:'we mogen meer uitgeven', inhoud:'we doen minder' };
-const opKader = o => [o.budget.trim() && 'Budget: ' + kort(o.budget, 60), OP_KNELT_ZIN[o.knelt] && 'Als het knelt: ' + OP_KNELT_ZIN[o.knelt]].filter(Boolean);
+// v17.78: staat er voor dit project een raming in het Projectbudget, dan toont de nota die naast het budget uit de opdracht.
+// Het bedrag komt van de tool zelf (oc.share.projectbudget): hier wordt niets nagerekend. Zo ziet de stuurgroep beide cijfers.
+function budgetRaming(naam) {
+  try {
+    const d = rauw('oc.share.projectbudget', !!(M && M.vb)); if (!obj(d)) return '';
+    const l = arr(d.lists).find(x => obj(x) && pk(x.name) === pk(naam)); if (!l) return '';
+    const t = arr(l.items).find(x => obj(x) && x.type === 'totaal'); if (!t || !String(t.note || '').trim()) return '';
+    return 'Raming in het Projectbudget: ' + str(t.note, 40).trim() + ' (' + lc(str(t.text, 60).trim()) + ')';
+  } catch { return ''; }
+}
+const opKader = o => [o.budget.trim() && 'Budget: ' + kort(o.budget, 60), budgetRaming(o.name), OP_KNELT_ZIN[o.knelt] && 'Als het knelt: ' + OP_KNELT_ZIN[o.knelt]].filter(Boolean);
 const opVelden = o => opGewijzigd(o).flatMap(id => OP_SEC[id].filter((k, ix) => JSON.stringify(arr(o.teken.kopie[id])[ix]) !== JSON.stringify(opWaarde(o, k))));
 function opWijzigingen(o) {
   const uit = [], q = t => `‘${kort(t, 50)}’`;
@@ -3530,7 +3540,7 @@ $('menu').addEventListener('click', e => {
 });
 
 /* ---------- Altijd actueel: wat je in een andere tool wijzigt, staat meteen in de nota ---------- */
-const BRONSLEUTELS = new Set(TOOLS.map(t => t.key).concat(['oc.share.project-realisme', 'oc.project']));
+const BRONSLEUTELS = new Set(TOOLS.map(t => t.key).concat(['oc.share.project-realisme', 'oc.share.projectbudget', 'oc.project']));
 window.addEventListener('storage', e => {
   if (e.key === KEY) { state = load(); render(); return; }
   if (e.key === null || BRONSLEUTELS.has(e.key)) afgeleidSoon();
