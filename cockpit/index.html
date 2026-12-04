@@ -2427,6 +2427,7 @@ document.addEventListener('click', async e => {
 /* Een ander tabblad wijzigde de Cockpit: opnieuw inlezen */
 addEventListener('storage', e => {
   if (e.key === KEY || e.key === null) { st = load(); render(); return; }
+  if (e.key === KANBAN_KEY && bord().kolommen.some(k => k.blokken.some(b => b.widget && b.tool === 'kanban'))) { clearTimeout(widgetTimer); widgetTimer = setTimeout(render, 150); return; }
   if (e.key && e.key.startsWith('oc.share.') && bord().kolommen.some(k => k.blokken.some(b => b.widget && 'oc.share.' + b.tool === e.key))) { clearTimeout(widgetTimer); widgetTimer = setTimeout(render, 150); }
 });
 let widgetTimer = null;
@@ -2442,7 +2443,23 @@ function zelfde(naam, p) { return !!p && (zacht(naam) === zacht(p) || zacht(Stri
 function hoort(l, p) { return !!l && (zelfde(l.name, p) || (typeof l.project === 'string' && !!l.project && zelfde(l.project, p) && !/^kerncijfers$/i.test(String(l.name || '').trim()))); }
 function zacht(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }
 function deelt(t) { return !!(t && Array.isArray(t.storage) && t.storage.includes('oc.share.' + t.id)); }
+/* v17.76: het Takenbord legt een overgenomen kaart (terecht) niet opnieuw klaar voor andere tools, maar ze is wel werk.
+   Voor het Takenbord leest het bord daarom de kaarten zelf: alles wat nog niet klaar is, met wie en wanneer. */
+const KANBAN_KEY = 'sprintflow_kanban_v5';
+function kanbanLijst(p, vast) {
+  let d = null; try { d = JSON.parse(localStorage.getItem(KANBAN_KEY)); } catch (e) {}
+  const P = d && Array.isArray(d.projects) ? d.projects.filter(x => x && !x.voorbeeld && Array.isArray(x.cards)) : [];
+  const pr = (p && P.find(x => zelfde(x.name, p))) || (!vast && !p && P.length === 1 ? P[0] : null);
+  if (!pr) return { lijst:null, aantal:P.length };
+  const naam = id => { const m = (pr.team || []).find(x => x && x.id === id); return m ? String(m.name || '').trim() : ''; };
+  const K = pr.cards.filter(c => c && String(c.title || '').trim());
+  const items = K.filter(c => c.status !== 'klaar').map(c => ({ type:'actie', text:String(c.title).trim(),
+    who:[...new Set([c.ownerId].concat(Array.isArray(c.participants) ? c.participants : []).map(naam).filter(Boolean))].join('; ') || undefined,
+    when:/^\d{4}-\d{2}-\d{2}$/.test(String(c.dueDate || '')) ? c.dueDate : undefined }));
+  return { lijst:{ name:pr.name, items, klaar:K.length - items.length }, aantal:P.length };
+}
 function widgetLijst(b) {
+  if (b.tool === 'kanban') { let p = b.project; if (!p) { try { const x = JSON.parse(localStorage.getItem('oc.project')); p = x && x.name; } catch (e) {} } const k = kanbanLijst(p, !!b.project); return { lijst:k.lijst, updated:null, p, aantal:k.aantal }; }
   let d = null; try { d = JSON.parse(localStorage.getItem('oc.share.' + b.tool)); } catch (e) {}
   const L = d && Array.isArray(d.lists) ? d.lists.filter(l => l && Array.isArray(l.items)) : [];
   let p = b.project; if (!p) { try { const x = JSON.parse(localStorage.getItem('oc.project')); p = x && x.name; } catch (e) {} }
@@ -2470,13 +2487,13 @@ function widgetHTML(b) {
   const bb = beeldVan(b);
   if (bb) { const t = toolVan(b.tool); return `<div class="wg wg-beeld"><button type="button" class="wg-beeld-k" data-groot aria-label="${esc('Toon ' + (t ? t.title : 'de tekening') + ' groot')}"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(bb.svg)}" alt="${esc((t ? t.title : 'Tekening') + ': ' + bb.naam)}" loading="lazy"></button><p class="wg-wanneer">${esc(geleden(bb.updated))}</p></div>`; }
   const { lijst, updated, p } = widgetLijst(b), G = !!b.groot, MAX = G ? 12 : 4;
-  if (!lijst || !lijst.items.length) return `<div class="wg wg-leeg">${p ? 'Nog niets voor ' + esc(p) + ' in deze tool.' : 'Kies een project, of open de tool om te beginnen.'}</div>`;
+  if (!lijst || (!lijst.items.length && !lijst.klaar)) return `<div class="wg wg-leeg">${p ? 'Nog niets voor ' + esc(p) + ' in deze tool.' : 'Kies een project, of open de tool om te beginnen.'}</div>`;
   const it = lijst.items, van = type => it.filter(x => x.type === type);
   let lijf = '';
   // de kern van een tool: haar eigen soort eerst (de Projectopdracht toont haar doelen, niet haar mijlpalen)
   // Sprintplanning legt taken en een mijlpaal "Einde sprint" klaar: de kern van een sprint zijn haar taken
-  const VOORKEUR = { sprint:'taak', opdracht:'doel', tijdlijn:'mijlpaal', kanban:'actie', risico:'risico', stakeholders:'betrokkene', beslissingen:'besluit', leerpunten:'leerpunt', pestle:'omgevingsfactor', agenda:'agendapunt' };
-  const kies = it.some(x => x.type === VOORKEUR[b.tool]) ? VOORKEUR[b.tool] : ['risico', 'mijlpaal', 'actie', 'taak', 'betrokkene'].find(t => it.some(x => x.type === t)) || it[0].type;
+  const VOORKEUR = { sprint:'taak', opdracht:'doel', tijdlijn:'mijlpaal', kanban:'actie', projectbudget:'kost', risico:'risico', stakeholders:'betrokkene', beslissingen:'besluit', leerpunten:'leerpunt', pestle:'omgevingsfactor', agenda:'agendapunt' };
+  const kies = it.some(x => x.type === VOORKEUR[b.tool]) ? VOORKEUR[b.tool] : ['risico', 'mijlpaal', 'actie', 'taak', 'betrokkene'].find(t => it.some(x => x.type === t)) || (it[0] ? it[0].type : 'actie');
   const risicos = van('risico');
   if (kies === 'risico' && !risicos.some(r => /kans \d\/5 · impact \d\/5/.test(r.note || ''))) {
     // Zonder kans en impact (SWOT, PESTLE, Projectopdracht…) is een lege matrix zinloos: toon de lijst zoals de tool ze klaarlegt.
@@ -2500,11 +2517,15 @@ function widgetHTML(b) {
     const open = M.filter(m => !/gehaald/i.test(m.note || '')).slice(0, G ? 10 : 3);
     lijf = `<div class="wg-balk" role="img" aria-label="${gehaald} van ${M.length} mijlpalen gehaald"><span style="width:${Math.round(gehaald / M.length * 100)}%"></span></div><p class="wg-getal"><b>${gehaald}</b> van ${M.length} mijlpalen gehaald</p>
       <ol class="wg-tijd">${open.map(m => { const d = dagenTot(m.when), laat = d != null && d < 0; return `<li class="${laat ? 'laat' : ''}"><span class="wg-datum">${m.when ? datumKort(m.when) : 'geen datum'}</span><span class="wg-t">${esc(m.text)}${/verschoven/i.test(m.note || '') ? ' <em>verschoven</em>' : ''}${laat ? ' <em>te laat</em>' : ''}</span></li>`; }).join('')}</ol>`;   // te laat ook in woorden, niet alleen in het rood (hertest b)
+  } else if (kies === 'kost') {
+    // Projectbudget: het totaal zoals de tool het uitrekent, en de grootste kosten over de looptijd
+    const T = van('totaal')[0], K = van('kost');
+    lijf = `${T ? `<p class="wg-getal"><b>${esc(T.note || '')}</b> ${esc(String(T.text || '').replace(/^Totaal/, 'totaal'))}</p>` : ''}<ul class="wg-lijst wg-acties">${K.slice(0, MAX).map(k => `<li><span class="wg-t">${esc(k.text)}</span><span class="wg-datum">${esc(k.note || '')}</span></li>`).join('')}</ul>${meerRegel(K.length, MAX, 'meer')}`;
   } else if (kies === 'actie' || kies === 'taak') {
     const A = van('actie').concat(van('taak'));
     const laat = A.filter(a => { const d = dagenTot(a.when); return d != null && d < 0; }).length;
     const volg = A.slice().sort((a, b) => String(a.when || '9').localeCompare(String(b.when || '9'))).slice(0, MAX);
-    lijf = `<p class="wg-getal"><b>${A.length}</b> open${laat ? ` <span class="wg-laat">${laat} te laat</span>` : ''}</p>
+    lijf = `<p class="wg-getal"><b>${A.length}</b> open${lijst.klaar ? ` · ${lijst.klaar} klaar` : ''}${laat ? ` <span class="wg-laat">${laat} te laat</span>` : ''}</p>
       <ul class="wg-lijst wg-acties">${volg.map(a => { const d = dagenTot(a.when); return `<li><span class="wg-t">${esc(a.text)}</span>${a.when ? `<span class="wg-datum${d != null && d < 0 ? ' laat' : ''}">${datumKort(a.when)}</span>` : ''}${a.who ? `<span class="wg-wie">${esc(a.who)}</span>` : ''}</li>`; }).join('')}</ul>${meerRegel(A.length, MAX, 'meer')}`;
   } else if (kies === 'betrokkene') {
     const B = van('betrokkene');
@@ -2522,7 +2543,7 @@ function widgetHTML(b) {
 const FASEN = [['plan', 'Plannen'], ['do', 'Doen'], ['check', 'Opvolgen'], ['act', 'Bijsturen']];
 function huidigProject() { try { const x = JSON.parse(localStorage.getItem('oc.project')); return x && typeof x.name === 'string' && x.name.trim() ? x.name.trim() : ''; } catch (e) { return ''; } }
 function toolsMetData(p) {
-  return TOOLS.filter(t => deelt(t)).filter(t => { try { const d = JSON.parse(localStorage.getItem('oc.share.' + t.id)); return d && Array.isArray(d.lists) && d.lists.some(l => l && hoort(l, p) && Array.isArray(l.items) && l.items.length); } catch (e) { return false; } });
+  return TOOLS.filter(t => deelt(t)).filter(t => { try { if (t.id === 'kanban') { const k = kanbanLijst(p, true).lijst; return !!(k && (k.items.length || k.klaar)); } const d = JSON.parse(localStorage.getItem('oc.share.' + t.id)); return d && Array.isArray(d.lists) && d.lists.some(l => l && hoort(l, p) && Array.isArray(l.items) && l.items.length); } catch (e) { return false; } });
 }
 /* Welke stappenplannen ben je begonnen (de app bewaart dat in oc-app.paths-started)? Hun tools horen op je bord, ook zonder gegevens. */
 function stappenplannen() { try { const x = JSON.parse(localStorage.getItem('oc-app.paths-started')); return Array.isArray(x) ? x.filter(s => typeof s === 'string') : []; } catch (e) { return []; } }

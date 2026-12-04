@@ -2162,7 +2162,15 @@ function ocUndoable(restore) {
 }
 
 // Budget legt nog niets klaar voor andere tools.
-function ocPublish() {}
+/* v17.76: de kern van de raming ligt klaar voor de Cockpit (oc.share.projectbudget): het totaal en de kosten over de looptijd,
+   met de bedragen zoals de tool ze zelf uitrekent. Soorten 'totaal' en 'kost' kent geen enkele "Overnemen uit": niemand neemt ze over. */
+function ocPublish() {
+  const L = state.lists.filter(l => l && !l.voorbeeld && l.items.length);
+  if (!L.length) { try { if (localStorage.getItem('oc.share.' + OC_ID) != null) ocShare.clear(OC_ID); } catch {} return; }
+  ocShare.publish(OC_ID, 'Projectbudget', L.map(l => ({ name:l.name, project:String(l.name || '').trim(),
+    items:[{ type:'totaal', text:'Totaal over ' + jarenTekst(l.jaren), note:euro(som(l).totaal) }]
+      .concat(l.items.slice().sort((a, b) => waardeVan(b, l) - waardeVan(a, l)).map(i => ({ type:'kost', text:i.name, note:euro(waardeVan(i, l)) }))) })));
+}
 /* v17.43: wat je oplevert (Projectopdracht, Productboom) kun je overnemen als kostenposten, zonder bedrag: dat vul je zelf in.
    Nooit vanzelf: niet elk deel kost geld. De knop staat er alleen als er iets klaarstaat. */
 const ocAlPosten = () => { try { return cur().items.map(i => i.name); } catch { return []; } };
