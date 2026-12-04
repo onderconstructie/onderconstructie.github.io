@@ -2444,11 +2444,13 @@ function gapText(g) {
 
 /* ---------- Signalen ---------- */
 // Pas signalen tonen als je aan een thema begonnen bent: een vers thema krijgt nog geen rij waarschuwingen.
+// v17.77: een bron telt pas als bewijs wanneer er iets in staat. Een lege regel ("Bron toevoegen" en niets invullen) is geen bewijs.
+const bew = g => g.evidence.filter(e => String(e.note || '').trim());
 const begun = g => !!(g.asis.text.trim() || g.tobe.text.trim() || String(g.asis.value).trim() || String(g.tobe.value).trim() || g.evidence.length || g.whys.some(w => w.trim()) || g.actions.length || g.impact || g.feas);
 function gapSignals(g) {
   const s = [];
   if (!begun(g)) return s;
-  const ev = g.evidence;
+  const ev = bew(g);
   if (!ev.length) s.push({ id:'aanname', text:'Nog niet bewezen: toets eerst of dit klopt' });
   else {
     const kinds = new Set(ev.map(e => e.type));
@@ -2466,7 +2468,7 @@ function gapSignals(g) {
 }
 function analysisSignals(a) {
   if (!a.gaps.length) return [];
-  const all = a.gaps.flatMap(g => g.evidence.map(e => e.type));
+  const all = a.gaps.flatMap(g => bew(g).map(e => e.type));
   const s = [];
   if (!all.includes('stakeholders')) s.push({ id:'stake', text:'Wie de gevolgen draagt, is nog niet gehoord', soft:false });
   if (!all.includes('onderzoek')) s.push({ id:'onderzoek', text:'Pakte iemand anders dit al aan? Zoek een studie of een voorbeeld elders.', soft:true });
@@ -2491,14 +2493,14 @@ function renderTabs() {
 
 function evDots(g) {
   return '<span class="ev-dots" title="Bewijs per soort bron">' + TYPES.map(t => {
-    const has = g.evidence.some(e => e.type === t.id);
+    const has = bew(g).some(e => e.type === t.id);
     return `<i style="${escA(has ? `background:${t.color}` : '')}" title="${esc(t.name)}${escA(has ? '' : ': geen')}"></i>`;
   }).join('') + '</span>';
 }
 
 function headInner(g) {
   const gt = gapText(g), sig = gapSignals(g), q = QUADS[quadOf(g)];
-  const aanname = !g.evidence.length ? '<span class="label-aanname">nog niet bewezen</span>' : '';
+  const aanname = !bew(g).length ? '<span class="label-aanname">nog niet bewezen</span>' : '';
   return `${ICON.chev}
     <span>
       <span class="gap-title${escA(g.theme.trim() ? '' : ' empty')}">${esc(g.theme.trim() || 'Thema zonder naam')}</span>
@@ -2583,7 +2585,7 @@ function gapHTML(g) {
         <input class="field" data-f="theme" aria-label="Thema" value="${esc(g.theme)}" placeholder="Bv. Doorlooptijd aanvragen" maxlength="80"></div>
       <div class="sec two">
         <div class="state-box">
-          <div class="state-title">Huidige situatie <span data-aanname>${g.evidence.length ? '' : '<span class="label-aanname">nog niet bewezen</span>'}</span></div>
+          <div class="state-title">Huidige situatie <span data-aanname>${bew(g).length ? '' : '<span class="label-aanname">nog niet bewezen</span>'}</span></div>
           <textarea class="field" data-f="asis.text" aria-label="Huidige situatie" rows="2" placeholder="Waar staan we nu? Zo feitelijk mogelijk." maxlength="600">${esc(g.asis.text)}</textarea>
           <span class="mini">Meetbaar maken (optioneel)</span>
           <div class="row3">
@@ -2658,7 +2660,7 @@ function refreshGap(id) {
   const c = el.querySelector('[data-chips]'); if (c) c.innerHTML = chipsHTML(g);
   const b = el.querySelector('[data-gapbox]'); if (b) b.innerHTML = gapBoxHTML(g);
   const q = el.querySelector('[data-quad]'); if (q) q.textContent = QUADS[quadOf(g)].name;
-  const an = el.querySelector('[data-aanname]'); if (an) an.innerHTML = g.evidence.length ? '' : '<span class="label-aanname">nog niet bewezen</span>';
+  const an = el.querySelector('[data-aanname]'); if (an) an.innerHTML = bew(g).length ? '' : '<span class="label-aanname">nog niet bewezen</span>';
   el.querySelectorAll('[data-act-id]').forEach(row => {
     const a = g.actions.find(x => x.id === row.dataset.actId); if (!a) return;
     row.querySelector('[data-af="who"]').classList.toggle('missing', !!(a.text.trim() && !a.who.trim()));
@@ -2691,7 +2693,7 @@ function kloofkaart(a, big) {
   const fs = big ? 13 : 13, e = esc;
   const rows = ranked(a).map((g, i) => {
     const gt = gapText(g), q = quadOf(g);
-    const dots = TYPES.map(t => { const has = g.evidence.some(x => x.type === t.id);
+    const dots = TYPES.map(t => { const has = bew(g).some(x => x.type === t.id);
       return `<span title="${escA(e(t.name))}${escA(has ? '' : ': geen')}" style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${escA(has ? t.color : 'transparent')};border:1px solid ${escA(has ? t.color : '#cbd5e1')};box-sizing:border-box"></span>`; }).join('');
     let bar;
     if (gt) {
@@ -2728,8 +2730,8 @@ function kloofkaart(a, big) {
 function renderAside() {
   const a = cur(), n = a.gaps.length;
   const sig = a.gaps.reduce((s, g) => s + gapSignals(g).length, 0);
-  const assumptions = a.gaps.filter(g => !g.evidence.length).length;
-  const cov = TYPES.map(t => ({ t, k: a.gaps.filter(g => g.evidence.some(e => e.type === t.id)).length }));
+  const assumptions = a.gaps.filter(g => !bew(g).length).length;
+  const cov = TYPES.map(t => ({ t, k: a.gaps.filter(g => bew(g).some(e => e.type === t.id)).length }));
   const rank = ranked(a);
   $('aside').innerHTML = `<div class="card">
     <div class="ov-title">Overzicht</div>
@@ -3018,12 +3020,12 @@ function asMarkdown() {
   ranked(a).forEach((g, i) => {
     const gt = gapText(g);
     md += `## ${i + 1}. ${g.theme || 'Thema zonder naam'} (${QUADS[quadOf(g)].name})\n\n`;
-    md += `**Huidige situatie**${g.evidence.length ? '' : ' _(nog niet bewezen)_'}: ${g.asis.text || '(nog leeg)'}`;
+    md += `**Huidige situatie**${bew(g).length ? '' : ' _(nog niet bewezen)_'}: ${g.asis.text || '(nog leeg)'}`;
     if (g.asis.indicator || g.asis.value) md += ` (${[g.asis.indicator, [g.asis.value, g.asis.unit].filter(Boolean).join(' ')].filter(Boolean).join(': ')})`;
     md += `\n\n**Gewenste situatie**: ${g.tobe.text || '(nog leeg)'}`;
     if (g.tobe.value) md += ` (doel ${g.tobe.value}${g.asis.unit ? ' ' + g.asis.unit : ''}${g.tobe.by ? ', tegen ' + fmtDate(g.tobe.by) : ''})`;
     md += `\n\n**Verschil**: ${gt ? `${gt.line}, ${gt.delta} (${gt.dir})` : 'kwalitatief'}\n\n`;
-    md += `**Bewijs**:\n${g.evidence.length ? g.evidence.map(e => `- ${evLine(e)}`).join('\n') : '- Geen: dit is nog niet bewezen'}\n\n`;
+    md += `**Bewijs**:\n${bew(g).length ? bew(g).map(e => `- ${evLine(e)}`).join('\n') : '- Geen: dit is nog niet bewezen'}\n\n`;
     const whys = g.whys.filter(w => w.trim());
     md += `**Waarom**:\n${whys.length ? whys.map((w, k) => `${k + 1}. ${w}`).join('\n') : '- Nog niet onderzocht'}\n\n`;
     md += `**Wat is nodig**:\n${g.actions.length ? g.actions.map(x => `- ${x.text || '(nog leeg)'}${x.who ? ` (${x.who}` : ' (wie?'}${x.by ? `, tegen ${fmtDate(x.by)})` : ')'}${x.done ? ', klaar' : ''}`).join('\n') : '- Nog geen acties'}\n\n`;
@@ -3040,7 +3042,7 @@ function asCSV() {
   const rows = ranked(cur()).map((g, i) => {
     const gt = gapText(g), whys = g.whys.filter(w => w.trim());
     return [i + 1, g.theme, g.asis.text, g.asis.indicator, g.asis.value, g.asis.unit, g.tobe.text, g.tobe.value, g.tobe.by,
-      gt ? gt.delta : 'kwalitatief', g.evidence.map(evLine).join(' | '), g.evidence.length, g.evidence.length ? 'nee' : 'ja',
+      gt ? gt.delta : 'kwalitatief', bew(g).map(evLine).join(' | '), bew(g).length, bew(g).length ? 'nee' : 'ja',
       whys[whys.length - 1] || '', whys.join(' > '), g.actions.map(a => `${a.done ? '(klaar) ' : ''}${a.text}${a.who ? ' (' + a.who + ')' : ''}${a.by ? ' tegen ' + a.by : ''}`).join(' | '),
       g.impact || '', g.feas || '', QUADS[quadOf(g)].name, gapSignals(g).map(s => s.text).join(' | ')];
   });
@@ -3057,7 +3059,7 @@ function buildExport() {
     pill:(bg, fg) => `display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:${bg};color:${fg}`,
   };
   const qc = { eerst:['#d1fae5','#047857'], plannen:['#e2e8f0','#334155'], snel:['#f1f5f9','#475569'], liggen:['#ffffff','#64748b'], nog:['#f8fafc','#64748b'] };
-  const n = a.gaps.length, sig = a.gaps.reduce((s, g) => s + gapSignals(g).length, 0), assum = a.gaps.filter(g => !g.evidence.length).length;
+  const n = a.gaps.length, sig = a.gaps.reduce((s, g) => s + gapSignals(g).length, 0), assum = a.gaps.filter(g => !bew(g).length).length;
   let html = '';
   if (a.question) html += `<div data-oc-keep style="font-size:16px;line-height:1.45;color:#1e293b;border-left:3px solid #10b981;padding:2px 0 2px 12px;margin-bottom:18px">${e(a.question)}</div>`;
   // kloofkaart
@@ -3067,7 +3069,7 @@ function buildExport() {
     <div><div style="${escA(S.h)}">Overzicht</div>
       <div style="font-size:13px;color:#334155;line-height:1.7">${n} ${n === 1 ? 'verschil' : 'verschillen'} · ${sig} ${sig === 1 ? 'aandachtspunt' : 'aandachtspunten'} · ${assum} nog niet bewezen</div>
       <div style="${escA(S.h)};margin-top:10px">Hoeveel bewijs heb je?</div>
-      ${TYPES.map(t => { const k = a.gaps.filter(g => g.evidence.some(x => x.type === t.id)).length;
+      ${TYPES.map(t => { const k = a.gaps.filter(g => bew(g).some(x => x.type === t.id)).length;
         return `<div style="display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:12px;color:#475569;margin:3px 0">
           <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${escA(t.color)};margin-right:6px"></span>${t.name}</span>
           <span style="height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden"><span style="display:block;height:6px;width:${escA(n ? k / n * 100 : 0)}%;background:${escA(t.color)}"></span></span>
@@ -3087,7 +3089,7 @@ function buildExport() {
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px">
-          <div style="${escA(S.h)}">Huidige situatie ${g.evidence.length ? '' : '<span style="color:#d97706;border:1px dashed #f59e0b;border-radius:4px;padding:0 5px;margin-left:4px">nog niet bewezen</span>'}</div>
+          <div style="${escA(S.h)}">Huidige situatie ${bew(g).length ? '' : '<span style="color:#d97706;border:1px dashed #f59e0b;border-radius:4px;padding:0 5px;margin-left:4px">nog niet bewezen</span>'}</div>
           <p style="${escA(S.p)}">${e(g.asis.text || 'Nog niet ingevuld')}</p>
           ${g.asis.indicator || g.asis.value ? `<p style="${escA(S.p)};color:#64748b;font-size:12px;margin-top:4px">${e(g.asis.indicator)}${g.asis.value ? `: <b style="color:#1e293b">${e(g.asis.value)} ${e(g.asis.unit)}</b>` : ''}</p>` : ''}
         </div>
@@ -3100,7 +3102,7 @@ function buildExport() {
       <p style="${escA(S.p)};margin-top:10px"><b>Verschil:</b> ${gt ? `${e(gt.line)} · ${e(gt.delta)} <span style="color:#64748b">(${e(gt.dir)})</span>` : '<span style="color:#64748b">kwalitatief</span>'}</p>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:12px">
         <div><div style="${escA(S.h)}">Bewijs</div>
-          ${g.evidence.length ? g.evidence.map(x => { const t = typeOf(x.type); return `<div style="font-size:12px;line-height:1.45;color:#334155;margin-bottom:5px;padding-left:8px;border-left:3px solid ${escA(t.color)}"><b>${t.name}</b> <span style="color:#64748b">(${e(x.strength)})</span>${x.note ? `<br>${e(x.note)}` : ''}</div>`; }).join('')
+          ${bew(g).length ? bew(g).map(x => { const t = typeOf(x.type); return `<div style="font-size:12px;line-height:1.45;color:#334155;margin-bottom:5px;padding-left:8px;border-left:3px solid ${escA(t.color)}"><b>${t.name}</b> <span style="color:#64748b">(${e(x.strength)})</span>${x.note ? `<br>${e(x.note)}` : ''}</div>`; }).join('')
             : '<div style="font-size:12px;color:#b45309">Geen bron: dit is nog niet bewezen</div>'}
         </div>
         <div><div style="${escA(S.h)}">Waarom</div>

@@ -2260,7 +2260,10 @@ function results(k) {
   });
   const tot = {};
   k.opties.forEach(o => { tot[o.id] = k.kenmerken.reduce((n, x) => n + avg[x.id][o.id].m, 0); });
-  const rank = k.opties.slice().sort((a, b) => tot[b.id] - tot[a.id] > EPS ? 1 : tot[a.id] - tot[b.id] > EPS ? -1 : 0);
+  // v17.77: bij exact gelijke totalen staat bovenaan wie wint op het afgesproken kenmerk. Vroeger bleef de volgorde van invoeren staan:
+  // de tekst zei "daar wint B", maar de rangorde (ook in de export) toonde A op plaats 1.
+  const kbR = tieK(k), kbS = o => (kbR && avg[kbR.id] && avg[kbR.id][o.id] ? avg[kbR.id][o.id].m : 0);
+  const rank = k.opties.slice().sort((a, b) => tot[b.id] - tot[a.id] > EPS ? 1 : tot[a.id] - tot[b.id] > EPS ? -1 : kbS(b) - kbS(a) > EPS ? 1 : kbS(a) - kbS(b) > EPS ? -1 : 0);
   const top = rank[0], max = 5 * k.kenmerken.length;
   const group = rank.filter(o => tot[top.id] - tot[o.id] < 1 - EPS);        // binnen 1 punt van de hoogste
   const tied = rank.filter(o => tot[top.id] - tot[o.id] < EPS);             // exact gelijk

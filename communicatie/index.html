@@ -4034,29 +4034,40 @@ function bestChannel(g, prefer) {
   if (prefer === 'written') return ch.find(c => !PERSONAL.has(c)) || 'mail';
   return ch[0] || 'teamoverleg';
 }
+/* v17.77: een voorgesteld moment voor meer groepen tegelijk loopt via een kanaal dat je zelf koos. Vaste regel: het gewone kanaal
+   (mail, teamoverleg…) als elke groep dat koos of als niemand iets koos; anders het kanaal dat de meeste van die groepen kozen
+   (bij gelijke stand: het eerst gekozen). Externen krijgen nooit een intern kanaal. Vroeger stond er altijd mail of website,
+   ook als je alleen Affiche koos. */
+function kanaalVoor(groepen, gewoon) {
+  const G = groepen.filter(g => g.channels.length), ext = groepen.some(isExt), mag = c => !(ext && INTERNAL.has(c));
+  if (!G.length || (mag(gewoon) && G.every(g => g.channels.includes(gewoon)))) return gewoon;
+  const tel = new Map(); G.forEach(g => g.channels.filter(mag).forEach(c => tel.set(c, (tel.get(c) || 0) + 1)));
+  let best = null; tel.forEach((n, c) => { if (best === null || n > tel.get(best)) best = c; });
+  return best || gewoon;
+}
 const mk = (date, groups, channel, sender, msg) => ({ id:uid(), date: date ? workday(date) : date, groups, channel, sender, msg, done:false });
 function quickMoments(kind) {
   const L = baseDate(), gs = state.groups, out = [], short = t => String(t || '').trim().replace(/\s+/g, ' ');   // nooit afkappen
   const leads = gs.filter(g => g.lead), teams = gs.filter(g => !g.lead);
   if (kind === 'aankondiging') {
     if (leads.length) out.push(mk(addDays(L, -35), leads.map(g => g.id), 'gesprek', 'sponsor', 'Vooraf: wat komt er, en jullie rol erin'));
-    out.push(mk(addDays(L, -28), [], gs.some(heavy) ? 'infosessie' : 'mail', state.coreSender || 'sponsor', short(state.core) || 'Aankondiging: wat verandert er en waarom'));
+    out.push(mk(addDays(L, -28), [], kanaalVoor(gs, gs.some(heavy) ? 'infosessie' : 'mail'), state.coreSender || 'sponsor', short(state.core) || 'Aankondiging: wat verandert er en waarom'));
   }
   if (kind === 'uitleg') {
     leads.forEach(g => out.push(mk(addDays(L, -21), [g.id], bestChannel(g, 'personal'), senderOf(g), short(g.msg) || 'Wat betekent het voor jou')));
     teams.forEach(g => out.push(mk(addDays(L, -14), [g.id], bestChannel(g, 'personal'), senderOf(g), short(g.msg) || 'Wat betekent het voor jou')));
     gs.filter(g => intens(g) === 'sterk').forEach(g => out.push(mk(addDays(L, -7), [g.id], 'gesprek', senderOf(g), 'Vragen en zorgen bespreken')));
   }
-  if (kind === 'voor') out.push(mk(addDays(L, -2), [], 'mail', 'team', 'Praktisch: wat verandert er vanaf de start'));
+  if (kind === 'voor') out.push(mk(addDays(L, -2), [], kanaalVoor(gs, 'mail'), 'team', 'Praktisch: wat verandert er vanaf de start'));
   // Interne kanalen (teamoverleg, rondgang) zijn niets voor externen: die krijgen een eigen moment via mail of website.
   const ext = gs.filter(isExt), int = gs.filter(g => !isExt(g)), split = ext.length && int.length;
   if (kind === 'na') {
-    if (!ext.length || int.length) out.push(mk(addDays(L, 7), split ? int.map(g => g.id) : [], gs.some(heavy) ? 'rondgang' : 'teamoverleg', 'leiding', 'Hoe loopt het? Vragen ophalen'));
-    if (ext.length) out.push(mk(addDays(L, 7), split ? ext.map(g => g.id) : [], 'mail', 'team', 'Hoe loopt het? Laat weten waar je op botst'));
+    if (!ext.length || int.length) out.push(mk(addDays(L, 7), split ? int.map(g => g.id) : [], kanaalVoor(split ? int : gs, gs.some(heavy) ? 'rondgang' : 'teamoverleg'), 'leiding', 'Hoe loopt het? Vragen ophalen'));
+    if (ext.length) out.push(mk(addDays(L, 7), split ? ext.map(g => g.id) : [], kanaalVoor(ext, 'mail'), 'team', 'Hoe loopt het? Laat weten waar je op botst'));
   }
   if (kind === 'maand') {
-    if (!ext.length || int.length) out.push(mk(addDays(L, 30), split ? int.map(g => g.id) : [], 'teamoverleg', 'team', 'Opvolgen: wat werkt, wat moet beter'));
-    if (ext.length) out.push(mk(addDays(L, 30), split ? ext.map(g => g.id) : [], 'website', 'team', 'Stand van zaken en antwoorden op veelgestelde vragen'));
+    if (!ext.length || int.length) out.push(mk(addDays(L, 30), split ? int.map(g => g.id) : [], kanaalVoor(split ? int : gs, 'teamoverleg'), 'team', 'Opvolgen: wat werkt, wat moet beter'));
+    if (ext.length) out.push(mk(addDays(L, 30), split ? ext.map(g => g.id) : [], kanaalVoor(ext, 'website'), 'team', 'Stand van zaken en antwoorden op veelgestelde vragen'));
   }
   if (kind === 'leeg') out.push(mk(state.launch || '', [], 'mail', '', ''));
   return out;
