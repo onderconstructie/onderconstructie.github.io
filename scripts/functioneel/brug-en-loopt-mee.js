@@ -202,7 +202,8 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   ok(!(await stappen(p, 'proces')).includes('Cockpit'), 'proces: Cockpit is geen stap');
   await p.click('#paths .path[data-path="proces"] .mee-k[data-id="beslissingen"]'); await p.waitForTimeout(1500);
   ok(await p.evaluate(() => current) === 'beslissingen', 'tik in de strook opent het Beslissingslog', await p.evaluate(() => current));
-  ok(await p.evaluate(() => document.getElementById('pathbar').hidden), 'geen stappenbalk in een tool uit de strook');
+  // v17.86: een tool uit de strook van een lopend plan houdt een smalle balk met de weg terug (voordien: geen balk, en je was het plan kwijt)
+  ok(await p.evaluate(() => { const b = document.getElementById('pathbar'); return startedPaths().includes('proces') ? !b.hidden && !!b.querySelector('.pb-mee-terug') && !b.querySelector('.pb-dots') : b.hidden; }), 'een tool uit de strook: geen gewone stappenbalk; loopt het plan, dan de smalle balk met "Terug naar je stap"');
   ok(JSON.stringify(await gestart()) === '["proces"]', 'een tool uit de strook start geen ander plan', await gestart());
   // verandering en verhaal
   await p.evaluate(() => { store.set('paths-started', ['proces', 'verandering', 'verhaal']); store.set('paths-open', ['proces', 'verandering', 'verhaal']); showHome(); renderPaths(); }); await p.waitForTimeout(300);

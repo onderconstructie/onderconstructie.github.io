@@ -20,6 +20,11 @@ const { chromium } = require('playwright');
       ok(await p.locator('#at-q').isVisible() && !(await p.locator('#at-zk').isVisible()), 'laptop: het zoekveld staat meteen in de kop');
       ok(await p.evaluate(() => { const q = document.getElementById('at-q').getBoundingClientRect(), d = document.getElementById('at').getBoundingClientRect(); return q.left > d.left + d.width / 2 && q.top < d.top + 80; }), 'laptop: rechtsboven in het venster');
     }
+    // v17.86: echt typen, toets per toets (fill slaat de toetsen over: zo bleef verborgen dat de lijst de letters afpakte en het veld leeg bleef)
+    await p.locator('#at-q').click(); await p.keyboard.type('ris'); await p.waitForTimeout(250);
+    ok(await p.evaluate(() => document.activeElement.id === 'at-q' && document.getElementById('at-q').value === 'ris' && document.querySelectorAll('#at-lijst .at-row').length < 20), 'typen in het zoekveld: de letters komen in het veld, de focus blijft er, de lijst filtert');
+    await p.keyboard.press('End'); await p.keyboard.type('x'); await p.keyboard.press('Backspace'); ok(await p.evaluate(() => document.activeElement.id === 'at-q' && document.getElementById('at-q').value === 'ris'), 'End en Backspace blijven van het veld');
+    await p.keyboard.press('ArrowDown'); ok(await p.evaluate(() => document.activeElement.classList.contains('at-row')), 'pijl omlaag gaat van het veld naar de eerste tool');
     await p.locator('#at-q').fill('risico'); await p.waitForTimeout(250);
     const namen = await p.locator('.at-row .at-t').allInnerTexts(), start = await p.evaluate(() => searchTools('risico').map(t => t.title).sort());
     ok(namen.length > 0 && namen.length < alle && JSON.stringify(namen.map(x => x.trim()).sort()) === JSON.stringify(start), naam + ': zoekt hetzelfde als op Start (' + namen.length + ' tools)');

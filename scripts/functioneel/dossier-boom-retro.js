@@ -30,6 +30,7 @@ const { chromium } = require('playwright');
     ok(/Goed/.test(t) && /Beter/.test(t) && /Meeste stemmen/.test(n) && /Te veel mail/.test(n) && /Vaste plek voor beslissingen/.test(n) && /Sara/.test(n), w + ': schakelaar aan: kolommen, kaartjes en acties van de nieuwste retro staan in de nota');
     ok(n.indexOf('Meeste stemmen') < n.indexOf('Vroeg getest') && !/Oude retro/.test(n) && !/Vreemde retro/.test(n), w + ': meeste stemmen eerst; geen oudere retro, geen ander project');
     await p.reload(); await p.waitForTimeout(1200); ok(/Meeste stemmen/.test(await nota(p)), w + ': na herladen staat de Retro nog in de nota');
+    { const o = await p.evaluate(() => [...document.querySelectorAll('select[data-keuze="retro"] option')].map(x => x.textContent.trim()).filter(x => x && !/Niet opnemen/.test(x))); ok(o.length >= 2 && new Set(o).size === o.length && o.every(x => / · \d/.test(x)), w + ': twee retro\'s van hetzelfde project staan met hun datum in de keuzelijst (' + o.join(' | ') + ')'); }
     ok(await p.evaluate(() => !window.__xss && !document.querySelector('main img[src="x"]')), w + ': code in een deel blijft tekst');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), w + ': de pagina wordt niet breder dan het scherm');
     ok(!p.F.length, w + ': geen fouten' + (p.F[0] ? ' (' + p.F[0] + ')' : '')); await p.context().close();

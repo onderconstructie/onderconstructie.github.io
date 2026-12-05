@@ -2501,7 +2501,7 @@ function retroLees(d) {
     const kol = RT_KOL[r.format] || RT_KOL.hrp, C = arr(r.cards).filter(obj).map(c => ({ col:[0, 1, 2].includes(+c.col) ? +c.col : 0, text:str(c.text, 300).replace(/\s+/g, ' ').trim(), votes:Math.max(0, +c.votes || 0) })).filter(c => c.text);
     const A = arr(r.actions).concat(arr(r.carried)).filter(obj).map(a => ({ text:str(a.text, 300).replace(/\s+/g, ' ').trim(), who:str(a.who, 80).trim(), when:okDate(a.when) ? a.when : '', done:a.done === true })).filter(a => a.text);
     const proj = typeof r.project === 'string' ? r.project : str(r.name, 200).trim().replace(/\s+\d{1,2}\/\d{1,2}\/\d{4}$/, '');
-    return { id:itemId(r, i), name:str(proj, 80).replace(/\s+/g, ' ').trim(), voorbeeld:r.voorbeeld === true, date:okDate(r.date) ? r.date : '',
+    return { id:itemId(r, i), name:str(proj, 80).replace(/\s+/g, ' ').trim(), voorbeeld:r.voorbeeld === true, date:okDate(r.date) ? r.date : '', label:(str(proj, 60).replace(/\s+/g, ' ').trim() || 'Retro') + (okDate(r.date) ? ' · ' + fmtDate(r.date) : ''),   /* v17.86: twee retro's van één project zijn in de keuzelijst uit elkaar te houden */
       data:{ date:okDate(r.date) ? r.date : '', kol:kol.map((t, k) => ({ t, cards:C.filter(c => c.col === k).sort((a, b) => b.votes - a.votes) })), n:C.length, acties:A }, inhoud:C.length + A.length > 0 };
   }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 }
@@ -3184,7 +3184,7 @@ let toelOpen = false;
 function bronHTML(s) {
   return s.tools.filter(id => M.bron[id].item).map(id => {
     const t = TOOL[id], b = M.bron[id], opties = b.met;
-    const sel = opties.length > 1 || b.hoe === 'keuze' ? `<select class="bron-sel" data-keuze="${id}" aria-label="Welke lijst uit ${esc(t.naam)}?">${opties.map(x => `<option value="${esc(x.id)}"${x.id === b.item.id ? ' selected' : ''}>${esc(kort(x.name || 'Naamloos', 40))}</option>`).join('')}<option value="-">Niet opnemen</option></select>` : '';
+    const sel = opties.length > 1 || b.hoe === 'keuze' ? `<select class="bron-sel" data-keuze="${id}" aria-label="Welke lijst uit ${esc(t.naam)}?">${opties.map(x => `<option value="${esc(x.id)}"${x.id === b.item.id ? ' selected' : ''}>${esc(kort(x.label || x.name || 'Naamloos', 48))}</option>`).join('')}<option value="-">Niet opnemen</option></select>` : '';
     return `<span class="bron-i">Uit <a href="${esc(link(t))}">${esc(t.naam)}${ICON.ext}</a>${sel}</span>`;
   }).join('');
 }
@@ -3265,7 +3265,7 @@ function renderOntbreekt() {
     const OPT = new Set(SECS.filter(x => x.opt || x.erbij).flatMap(x => x.tools)), kern = mis.filter(t => !OPT.has(t.id)), extra = mis.filter(t => OPT.has(t.id));
     const li = t => {
       const b = M.bron[t.id], k = M.lees[t.id].kapot;
-      const sel = !k && b.met.length && !d.voorbeeld ? `<select class="bron-sel" data-keuze="${t.id}" aria-label="Een lijst uit ${esc(t.naam)} kiezen"><option value="">${b.hoe === 'nee' ? 'Weggelaten. Toch een lijst kiezen?' : 'Of kies een lijst uit deze tool'}</option>${b.met.map(x => `<option value="${esc(x.id)}">${esc(kort(x.name || 'Naamloos', 40))}</option>`).join('')}</select>` : '';
+      const sel = !k && b.met.length && !d.voorbeeld ? `<select class="bron-sel" data-keuze="${t.id}" aria-label="Een lijst uit ${esc(t.naam)} kiezen"><option value="">${b.hoe === 'nee' ? 'Weggelaten. Toch een lijst kiezen?' : 'Of kies een lijst uit deze tool'}</option>${b.met.map(x => `<option value="${esc(x.id)}">${esc(kort(x.label || x.name || 'Naamloos', 48))}</option>`).join('')}</select>` : '';
       return `<li><a class="mis-a" href="${esc(link(t))}"><span>${esc(t.naam)}${k ? '<small>niet te lezen</small>' : ''}</span>${ICON.pijl}</a>${sel}</li>`; };
     h += `<p class="zij-sub">${d.voorbeeld ? 'In het voorbeeld ontbreekt niets.' : `Deze tools hebben nog niets voor ‘${esc(naam)}’. Ze staan niet in de nota.`}</p>${kern.length ? `<ul class="mis">${kern.map(li).join('')}</ul>` : ''}${extra.length ? `<p class="mis-extra" id="mis-x">${kern.length ? 'Kan er ook bij' : 'Kan er nog bij'}</p><ul class="mis" aria-labelledby="mis-x">${extra.map(li).join('')}</ul>` : ''}`;
   }

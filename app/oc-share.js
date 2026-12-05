@@ -211,7 +211,7 @@ window.ocShare = (() => {
       .ocs-btn{font:inherit;font-size:.9375rem;font-weight:600;padding:.625rem 1rem;min-height:44px;border-radius:10px;border:0;cursor:pointer}
       .ocs-hint{margin-right:auto;font-size:.8125rem;line-height:1.3;color:#64748b}
       .ocs-cancel{background:#ecfdf5;color:#047857;box-shadow:inset 0 0 0 1px #a7f3d0}.ocs-cancel:hover{background:#d1fae5}
-      .ocs-ok{background:#0c8660;color:#fff}.ocs-ok:hover{background:#047857}
+      .ocs-ok{background:#0c8660;color:#fff}.ocs-ok:hover{background:#047857}.ocs-oke{background:#0c8660;color:#fff}.ocs-oke:hover{background:#047857}
       .ocs-ok:disabled{background:#cbd5e1;color:#334155;cursor:default}
       .ocs-back :focus-visible{outline:2px solid #047857;outline-offset:2px}
       .ocs-vz{margin-top:1rem;padding:.75rem;border-radius:12px;background:#ecfdf5;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;font-size:.9375rem;line-height:1.4}
@@ -591,7 +591,7 @@ window.ocShare = (() => {
   }
   function meldVanzelf(tool, items) {
     const bron = [...new Set(items.map(i => i.source || bronNaam(i.bronId)))].join(', ').replace(/, ([^,]*)$/, ' en $1');
-    melding(`Vanzelf overgenomen uit ${bron}.`, 9000, { hoog:true, knop:'Niet meer vanzelf', doe:m => { zetVanzelf(tool, false);
+    melding(`Vanzelf overgenomen uit ${bron}.`, 9000, { hoog:true, stil:true, knop:'Niet meer vanzelf', doe:m => { zetVanzelf(tool, false);
       m.querySelector('span').textContent = 'Deze tool neemt niet meer vanzelf over. Weer aanzetten kan onder ‘Overnemen uit andere tools’.'; } });
   }
   // Eén rustige melding onderaan, in de stijl van de tools. Ze neemt de focus niet over.
@@ -605,7 +605,7 @@ window.ocShare = (() => {
         m.style.cssText = 'position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px));z-index:9999;max-width:min(92vw,560px);box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.375rem .625rem;padding:.625rem .625rem .625rem .75rem;background:#fff;color:#1e293b;border:1px solid #a7f3d0;border-radius:18px;box-shadow:0 14px 34px -8px rgba(15,23,42,.22), 0 2px 6px rgba(15,23,42,.06);font:500 .9375rem/1.45 "DM Sans",system-ui,sans-serif';
         document.body.appendChild(m); }
       m.style.bottom = 'calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px))';
-      m.innerHTML = `<span style="flex:1 1 12rem;min-width:0;display:flex;align-items:center;gap:.625rem">${o && o.knop ? `<span class="ocs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500 12 14l4.500-4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>` : ''}<span style="flex:1 1 auto;min-width:0;overflow-wrap:break-word">${esc(tekst)}</span></span>${o && o.knop ? `<button type="button" class="ocs-btn ocs-ok" data-m="knop" style="flex:none">${esc(o.knop)}</button>` : ''}<button type="button" class="ocs-btn ${o && o.knop ? 'ocs-stil' : 'ocs-cancel'}" data-m="ok" style="flex:none">Oké</button>`;
+      m.innerHTML = `<span style="flex:1 1 12rem;min-width:0;display:flex;align-items:center;gap:.625rem">${o && o.knop ? `<span class="ocs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500 12 14l4.500-4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>` : ''}<span style="flex:1 1 auto;min-width:0;overflow-wrap:break-word">${esc(tekst)}</span></span>${o && o.knop ? `<button type="button" class="ocs-btn ${o.stil ? 'ocs-stil' : 'ocs-ok'}" data-m="knop" style="flex:none">${esc(o.knop)}</button>` : ''}<button type="button" class="ocs-btn ${o && o.knop ? (o.stil ? 'ocs-oke' : 'ocs-stil') : 'ocs-cancel'}" data-m="ok" style="flex:none">Oké</button>`;   // o.stil (v17.86): de tweede knop zet iets uit, dus is Oké de opvallende
       m.querySelector('[data-m="ok"]').onclick = () => m.remove();
       const k = m.querySelector('[data-m="knop"]'); if (k) k.onclick = () => { k.remove(); o.doe(m); clearTimeout(m._t); m._t = setTimeout(() => m.remove(), 8000); };
       clearTimeout(m._t); m._t = setTimeout(() => m.remove(), ms || 8000);
