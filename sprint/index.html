@@ -3374,7 +3374,7 @@ function norm(s) {
   s.name = typeof s.name === 'string' ? s.name.slice(0, 80) : 'Sprint';
   s.days = num(s.days, 10, 0, 60);
   s.buffer = num(s.buffer, 20, 0, 90);
-  s.team = Array.isArray(s.team) ? s.team.filter(m => m && typeof m === 'object').map(m => ({ id:m.id || uid(), name:String(m.name || '').slice(0, 60), days:num(m.days, s.days, 0, s.days), pct:num(m.pct, 100, 0, 100), ...kpTijd(m) })) : [];
+  s.team = Array.isArray(s.team) ? s.team.filter(m => m && typeof m === 'object').map(m => ({ id:m.id || uid(), name:String(m.name || '').slice(0, 60), days:num(m.days, s.days, 0, s.days), pct:num(m.pct, 100, 0, 100), ...(typeof m.wens === 'number' && m.wens > 0 && m.wens <= 60 ? { wens:m.wens } : {}), ...kpTijd(m) })) : [];
   s.stories = Array.isArray(s.stories) ? s.stories.filter(x => x && typeof x.title === 'string').map(x => ({ id:x.id || uid(), title:x.title.slice(0, 160), note:String(x.note || '').slice(0, 300), est:estOk(x.est), rounds:+x.rounds || 0, ...(x.src ? { src:String(x.src).slice(0, 120) } : {}),
     ...(typeof x.who === 'string' && x.who.trim() ? { who:x.who.trim().slice(0, 60) } : {}), ...(typeof x.when === 'string' && x.when.trim() ? { when:x.when.trim().slice(0, 40) } : {}),
     ...(typeof x.van === 'string' && x.van ? { van:x.van.slice(0, 40) } : {}), ...(typeof x.pos === 'number' && isFinite(x.pos) ? { pos:x.pos } : {}), ...kpTijd(x) })) : [];
@@ -3573,8 +3573,9 @@ function renderStories(f) {
     html += storyRow(x, f, i);
   });
   // v17.87: zonder één schatting is "Alles past" een bewering die de tool niet kan onderbouwen
-  if (f.line < 0 && s.stories.length && !f.used) html += `<li class="line"><b>${ICON.flag}Nog niets geschat</b><span>Geef elke story een schatting. Dan zie je wat in de sprint past.</span></li>`;
-  else if (f.line < 0) html += `<li class="line ok"><b>${ICON.check}Alles past</b><span>${fmtU(f.used)} van ${fmtU(f.cap)} halve dagen${f.rest > 0 ? ` · nog ${esc(hd(f.rest))} vrij (${esc(dagen(f.rest))})` : ''}</span></li>`;
+  const ong = s.stories.filter(x => x.est == null).length;   // zonder schatting weet de tool niet of het past
+  if (f.line < 0 && s.stories.length && ong === s.stories.length) html += `<li class="line"><b>${ICON.flag}Nog niets geschat</b><span>Geef elke story een schatting. Dan zie je wat in de sprint past.</span></li>`;
+  else if (f.line < 0) html += `<li class="line ok"><b>${ICON.check}${ong ? 'Wat geschat is, past' : 'Alles past'}</b><span>${ong ? `${ong} ${ong === 1 ? 'story is' : 'stories zijn'} nog niet geschat · ` : ''}${fmtU(f.used)} van ${fmtU(f.cap)} halve dagen${f.rest > 0 ? ` · nog ${esc(hd(f.rest))} vrij (${esc(dagen(f.rest))})` : ''}</span></li>`;
   $('stories').innerHTML = html;
 }
 
@@ -3624,7 +3625,12 @@ $('sp-days').addEventListener('input', () => {
 $('sp-days').addEventListener('change', () => {
   const s = cur(), old = spDaysVoor; let n = 0; spDaysVoor = null;
   s.team.forEach(m => {
-    const nw = old !== null && m.days === old ? s.days : m.days > s.days ? s.days : m.days;
+    // v17.87: wie door een kortere sprint dagen verloor, krijgt ze terug als de sprint weer langer wordt (m.wens: wat je zelf invulde).
+    // Zo wist "even 5 typen en terug naar 10" het verlof van je team niet meer.
+    const wens = typeof m.wens === 'number' ? m.wens : null;
+    if (wens === null && m.days > s.days && !(old !== null && m.days === old)) m.wens = m.days;
+    const nw = wens !== null ? Math.min(wens, s.days) : old !== null && m.days === old ? s.days : m.days > s.days ? s.days : m.days;
+    if (wens !== null && wens <= s.days) delete m.wens;
     if (nw !== m.days) { m.days = nw; n++; const el = document.querySelector(`.tm[data-id="${CSS.escape(m.id)}"] .tm-days`); if (el) el.value = nl(nw); }
   });
   if (n) { save(); refresh(); }
@@ -3647,7 +3653,7 @@ $('team').addEventListener('input', e => {
   const m = cur().team.find(x => x.id === li.dataset.id); if (!m) return;
   if (e.target.classList.contains('tm-name')) { m.name = e.target.value.slice(0, 60); li.querySelector('.tm-del').setAttribute('aria-label', 'Verwijder ' + (m.name || 'teamlid')); }
   else { const v = numIn(e.target.value); if (!isFinite(v)) return;
-    if (e.target.classList.contains('tm-days')) m.days = clamp(Math.round(v * 2) / 2, 0, cur().days);
+    if (e.target.classList.contains('tm-days')) { m.days = clamp(Math.round(v * 2) / 2, 0, cur().days); delete m.wens; }
     else m.pct = clamp(Math.round(v), 0, 100); }
   save(); refresh();
 });

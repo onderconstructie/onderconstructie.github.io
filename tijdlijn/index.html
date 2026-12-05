@@ -2305,6 +2305,8 @@ const vanDagNr = n => new Date(n * 864e5).toISOString().slice(0, 10);
 const fmtLang = s => okDate(s) ? new Date(s + 'T12:00:00').toLocaleDateString('nl-BE', { day:'numeric', month:'long', year:'numeric' }) : '';
 const fmtKort = s => okDate(s) ? new Date(s + 'T12:00:00').toLocaleDateString('nl-BE', { day:'numeric', month:'short', year:'numeric' }) : '';
 const fmtDag = s => okDate(s) ? new Date(s + 'T12:00:00').toLocaleDateString('nl-BE', { day:'numeric', month:'short' }) : '';
+// v17.87: met het jaar erbij als het niet dit jaar is ("31 dec 2031"): anders lijkt een verre mijlpaal dichtbij
+const fmtDagJ = s => okDate(s) ? fmtDag(s) + (s.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + s.slice(0, 4) : '') : '';
 const meer = (n, een, veel) => `${n} ${n === 1 ? een : veel}`;
 // Vergelijken zoals de kiezer: zonder hoofdletters, dubbele spaties of leestekens aan de rand.
 const ocNorm = v => String(v || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^[\s.,;:!?·-]+|[\s.,;:!?·-]+$/g, '');
@@ -2444,7 +2446,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) ocRe
 document.addEventListener('click', e => { if (e.target.closest('#oc-imp, #oc-imp-start')) ocOvernemen(); });
 async function ocOvernemen() {
   const picked = await ocShare.pick({ types:TYPES, self:OC_ID, title:'Mijlpalen overnemen',
-    intro:'Kies mijlpalen uit andere tools. Ze komen op deze tijdlijn, met hun datum.', have:ocAl() });
+    intro:'Kies mijlpalen uit andere tools. Ze komen op deze tijdlijn. Heeft een mijlpaal al een datum, dan komt die mee.', have:ocAl() });
   if (!picked.length) return;
   const l = cur(), have = new Set(l.items.map(i => ocNorm(i.text))), restore = snapshot();
   let al = 0; try { al = ocShare.sources(TYPES, OC_ID).reduce((n, s) => n + s.items.filter(it => have.has(ocNorm(it.text))).length, 0); } catch {}
@@ -2745,7 +2747,7 @@ function schemaHTML(l, ex, perRij) {
     const it = x.it, k = klasse(it), tag = ex ? 'div' : 'button';
     const st = it.status === 'gehaald' ? 'Gehaald' : it.status === 'verschoven' ? 'Verschoven' : isLaat(it) ? 'Datum voorbij' : '';
     const aria = ex ? '' : ` type="button" role="listitem" data-open="${escA(it.id)}" aria-label="${escA(`${it.text}, ${fmtLang(it.date)}${it.orig ? ', eerst ' + fmtLang(it.orig) : ''}, ${(isLaat(it) && it.status === 'gepland') ? 'datum voorbij' : STATUS[it.status].toLowerCase()}. Toon in de lijst.`)}"`;
-    return `<${tag} class="sch-it ${escA(k)}${x.voor ? ' voor' : ''}"${aria}><span class="sch-d">${it.orig ? `<s>${esc(fmtDag(it.orig))}</s>` : ''}${esc(fmtDag(it.date))}</span><span class="sch-p" aria-hidden="true"></span><span class="sch-n">${esc(it.text)}</span>${st ? `<span class="sch-s">${st}</span>` : ''}</${tag}>`;
+    return `<${tag} class="sch-it ${escA(k)}${x.voor ? ' voor' : ''}"${aria}><span class="sch-d">${it.orig ? `<s>${esc(fmtDag(it.orig))}</s>` : ''}${esc(fmtDagJ(it.date))}</span><span class="sch-p" aria-hidden="true"></span><span class="sch-n">${esc(it.text)}</span>${st ? `<span class="sch-s">${st}</span>` : ''}</${tag}>`;
   };
   if (!perRij) return `<div class="sch" role="list">${reeks.map(stuk).join('')}</div>`;
   // rijen van hoogstens perRij mijlpalen; een jaartal of vandaag blijft bij de mijlpaal erna
@@ -2773,7 +2775,7 @@ function maandenHTML(l, ex, W) {
     const k = klasse(it), a = it.begin ? pos(it.begin) : null, b = pos(it.date), tag = ex ? 'div' : 'button';
     const st = it.status === 'gehaald' ? 'gehaald' : (isLaat(it) && it.status === 'gepland') ? 'datum voorbij' : STATUS[it.status].toLowerCase();
     const aria = ex ? '' : ` type="button" data-open="${escA(it.id)}" aria-label="${escA(`${it.text}, ${it.begin ? 'van ' + fmtLang(it.begin) + ' tot ' : ''}${fmtLang(it.date)}, ${st}. Toon in de lijst.`)}"`;
-    return `<${tag} class="mnd-n ${escA(k)}"${aria}><b>${esc(it.text)}</b><small>${esc(fmtDag(it.date))}${it.status === 'gehaald' ? ' · gehaald' : isLaat(it) ? ' · datum voorbij' : it.status === 'verschoven' ? ' · verschoven' : ''}</small></${tag}><div class="mnd-b ${escA(k)}" style="background-size:${200 / n}% 100%" aria-hidden="true">${a != null ? `<i style="left:${a}%;width:${Math.max(0, b - a)}%"></i>` : ''}<u style="left:${b}%"></u></div>`;
+    return `<${tag} class="mnd-n ${escA(k)}"${aria}><b>${esc(it.text)}</b><small>${esc(fmtDagJ(it.date))}${it.status === 'gehaald' ? ' · gehaald' : isLaat(it) ? ' · datum voorbij' : it.status === 'verschoven' ? ' · verschoven' : ''}</small></${tag}><div class="mnd-b ${escA(k)}" style="background-size:${200 / n}% 100%" aria-hidden="true">${a != null ? `<i style="left:${a}%;width:${Math.max(0, b - a)}%"></i>` : ''}<u style="left:${b}%"></u></div>`;
   };
   const zonder = l.items.length - its.length;
   return `<div class="mnd" style="grid-template-columns:${naamW}px ${kol * n}px;width:${breed}px" data-m0="${m0}" data-kol="${kol}" role="${ex ? 'presentation' : 'list'}">
