@@ -22,10 +22,22 @@ function inhoud(buf) { let i = buf.lastIndexOf(Buffer.from('PK\x05\x06', 'latin1
   ok(/stap 7 van 7/.test(await held(p)) && /Ga verder/.test(await held(p)), 'op de laatste stap, voor Klaar: Start zegt stap 7 van 7, Ga verder');
   await p.locator('#stiles .stile.sh').click(); await p.waitForTimeout(2200);
   await p.locator('.pb-klaar:visible').first().click(); await p.waitForTimeout(900);
-  let h = await held(p); ok(/Je project · rond/.test(h) && /Bekijk/.test(h) && !/Ga verder/.test(h) && !/stap 7 van 7/.test(h), 'na Klaar: Start zegt "Je project · rond" met Bekijk (' + h.slice(0, 40) + ')');
+  let h = await held(p); ok(/Je project · rond/.test(h) && /Projectdossier/.test(h) && /Je werk van alle stappen samen/.test(h) && /Open dossier/.test(h) && !/Ga verder/.test(h) && !/stap 7 van 7/.test(h) && !/Retro/.test(h), 'na Klaar: Start zegt "Je project · rond" en toont het Projectdossier met Open dossier (' + h.slice(0, 40) + ')');
+  // v17.81: de kaart opent het dossier, zonder planbalk; daarna staat de kaart er nog
+  await p.waitForTimeout(6500); await p.locator('#stiles .stile.sh').click(); await p.waitForTimeout(2200);
+  ok(await p.evaluate(() => document.documentElement.classList.contains('in-tool') && current === 'dossier' && !document.querySelector('.pb-where')), 'de kaart opent het Projectdossier, zonder planbalk');
+  await p.evaluate(() => showHome()); await p.waitForTimeout(500); ok(/Je project · rond/.test(await held(p)) && await p.locator('#sh-alle').count() === 1, 'terug op Start: nog altijd rond, met Alle stappen ernaast');
   await p.reload(); await p.waitForTimeout(1500); ok(/Je project · rond/.test(await held(p)), 'na herladen blijft het plan rond');
   await p.evaluate(() => { const s = stepsOf('project'); ocVolgPlan('project', s[s.length - 2].t.id); }); await p.waitForTimeout(2000); await p.evaluate(() => showHome()); await p.waitForTimeout(500);
   h = await held(p); ok(/stap 6 van 7/.test(h) && /Ga verder/.test(h), 'een stap terug: het plan loopt weer (' + h.slice(0, 40) + ')');
+  ok(!p.F.length, 'geen fouten in de app' + (p.F[0] ? ' (' + p.F[0] + ')' : ''));
+  // v17.81, breed scherm: kaart en route rechts zeggen allebei rond, niet "stap 7 van 7, Ga verder"
+  p = await nieuw({ viewport: { width: 1366, height: 800 } }); await p.goto(BASE + '/'); await p.waitForTimeout(1500);
+  await p.evaluate(() => { zetProject('Digitaal premieloket'); renderProject(); const s = stepsOf('project'); ocVolgPlan('project', s[s.length - 1].t.id); }); await p.waitForTimeout(2500);
+  await p.locator('.pb-klaar:visible').first().click(); await p.waitForTimeout(1200);
+  h = await held(p); const rk = await p.evaluate(() => document.querySelector('#rk-h').parentElement.innerText.replace(/\s+/g, ' '));
+  ok(/Je project · rond/.test(h) && /Projectdossier/.test(h) && /Je bent rond\./.test(rk) && /Open dossier/.test(rk) && !/stap 7 van 7/.test(rk) && !/Ga verder/.test(rk) && /Je plan/.test(rk), 'breed scherm: kaart en route zeggen rond, met Open dossier en Je plan ernaast (' + rk.slice(0, 60) + ')');
+  await p.waitForTimeout(6500); await p.locator('[data-rk-go]').click(); await p.waitForTimeout(2200); ok(await p.evaluate(() => current === 'dossier' && document.documentElement.classList.contains('in-tool')), 'breed scherm: de knop rechts opent het Projectdossier');
   ok(!p.F.length, 'geen fouten in de app' + (p.F[0] ? ' (' + p.F[0] + ')' : ''));
   // 2
   p = await nieuw(); await p.goto(BASE + '/'); await p.waitForTimeout(1500);
