@@ -36,7 +36,7 @@ function inhoud(buf) { let i = buf.lastIndexOf(Buffer.from('PK\x05\x06', 'latin1
   await p.evaluate(() => { zetProject('Digitaal premieloket'); renderProject(); const s = stepsOf('project'); ocVolgPlan('project', s[s.length - 1].t.id); }); await p.waitForTimeout(2500);
   await p.locator('.pb-klaar:visible').first().click(); await p.waitForTimeout(1200);
   h = await held(p); const rk = await p.evaluate(() => document.querySelector('#rk-h').parentElement.innerText.replace(/\s+/g, ' '));
-  ok(/Je project · rond/.test(h) && /Projectdossier/.test(h) && /Je bent rond\./.test(rk) && /Open dossier/.test(rk) && !/stap 7 van 7/.test(rk) && !/Ga verder/.test(rk) && /Je plan/.test(rk), 'breed scherm: kaart en route zeggen rond, met Open dossier en Je plan ernaast (' + rk.slice(0, 60) + ')');
+  ok(/Je project · rond/.test(h) && /Projectdossier/.test(h) && /Je bent rond\./.test(rk) && /Open dossier/.test(rk) && !/stap 7 van 7/.test(rk) && !/Ga verder/.test(rk) && /(Kort|Uitgebreid) plan/.test(rk), 'breed scherm: kaart en route zeggen rond, met Open dossier en Je plan ernaast (' + rk.slice(0, 60) + ')');
   await p.waitForTimeout(6500); await p.locator('[data-rk-go]').click(); await p.waitForTimeout(2200); ok(await p.evaluate(() => current === 'dossier' && document.documentElement.classList.contains('in-tool')), 'breed scherm: de knop rechts opent het Projectdossier');
   ok(!p.F.length, 'geen fouten in de app' + (p.F[0] ? ' (' + p.F[0] + ')' : ''));
   // 2
