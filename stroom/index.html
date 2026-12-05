@@ -2739,10 +2739,18 @@ function asMermaid(f) {
   edges(f).forEach(e => out.push(`  ${id(e.from)} -->${e.label ? '|' + q(e.label) + '|' : ''} ${id(e.to)}`));
   return out.join('\n');
 }
+/* v17.80: het tekstdocument zegt "De inhoud staat hieronder als tekst", maar een tekening bevat geen leesbare tekst.
+   Dit blok zet de inhoud erbij als gewone regels: nul hoog, dus onzichtbaar in de pdf en de afbeelding, wel gelezen voor het tekstdocument. */
+const alsTekstBlok = regels => regels.length ? `<div data-oc-tekst style="height:0;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif">${regels.map(r => `<p style="margin:0;${r.k ? 'font-weight:700;font-size:18px' : 'font-size:14px'}">${esc(r.t)}</p>`).join('')}</div>` : '';
+function stroomRegels(f) {
+  const SOORT = { start:'Begin', stap:'Stap', keuze:'Keuze', einde:'Einde' }, rol = n => { const l = f.lanes.find(x => x.id === n.lane); return l && String(l.name || '').trim() ? ' (' + l.name.trim() + ')' : ''; };
+  const N = f.nodes.filter(n => SOORT[n.type] && String(n.text || '').trim()), R = f.lanes.filter(l => String(l.name || '').trim());
+  return (R.length ? [{ t:'Rollen', k:true }, { t:R.map(l => l.name.trim()).join(', ') }] : []).concat(N.length ? [{ t:'Stappen', k:true }] : [], N.map(n => ({ t:SOORT[n.type] + ': ' + n.text.trim() + rol(n) })));
+}
 function buildExport() {
   const f = cur(), svg = tekening(f, { forExport:true });
   const node = document.createElement('div');
-  node.innerHTML = `<div style="display:flex;justify-content:center">${svg}</div>`;
+  node.innerHTML = `<div style="display:flex;justify-content:center">${svg}</div>${alsTekstBlok(stroomRegels(f))}`;
   const s = node.querySelector('svg'); s.style.maxWidth = '100%'; s.style.height = 'auto';
   const k = t => f.nodes.filter(n => n.type === t).length, ns = k('stap'), nk = k('keuze');
   let project = ''; try { const p = JSON.parse(localStorage.getItem('oc.project')); project = !f.voorbeeld && p && typeof p.name === 'string' ? p.name.trim().slice(0, 80) : ''; } catch {}

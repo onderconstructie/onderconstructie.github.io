@@ -3620,7 +3620,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.79</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.80</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -4609,6 +4609,7 @@ function projWissel(name) {
   store.set('projects', [name, ...store.get('projects', []).filter(n => n !== name)].slice(0, 8));
   dropPre(); renderRecent(); renderPaths(); vervaag();
   appToast(`Project: ${name}. De tools openen nu dit project.`);
+  planNaWissel();
 }
 /* Hertest f: is v de naam van een ander bestaand project, of een vroegere naam ervan? Dan een melding, anders ''.
    Bestaande projecten: de lijst van de app (oc-app.projects), de projecten die de tools klaarleggen (oc-app.projecten-tools)
@@ -4661,10 +4662,11 @@ function projOpslaan(name, hernoem) {
   if (hernoem) appToast(`Je project heet nu ${name}. De tools nemen de nieuwe naam over.`);
   else if (was && was !== name) appToast(`Project: ${name}. De tools openen nu dit project.`);
   else if (name !== was) appToast(`Project: ${name}`);
+  if (hernoem) planWacht = null; else planNaWissel();
 }
 function projGeen() {
   try { localStorage.removeItem(PROJ_KEY); } catch {}
-  renderRecent(); renderPaths(); appToast('Geen actief project meer');
+  planWacht = null; renderRecent(); renderPaths(); appToast('Geen actief project meer');
   requestAnimationFrame(() => { const k = $('proj-open'); if (k) k.focus(); });
 }
 // De laatste projecten (zonder het actieve) als chips onder de kop: één tik wisselt
@@ -6221,6 +6223,10 @@ const planPos = trId => { const N = projNamen(); for (const p of (N.length ? N :
 const planPosElders = trId => { const N = projNamen(); return Object.keys(planPosAlle()).some(p => !N.includes(p) && p !== projNu() && planPosVan(p, trId)); };
 // Begonnen aan dit plan, in dit project (de tegel zegt dan Verder). Een plan dat je in een ander project begon, begint hier opnieuw: "Begin".
 const bezigHier = (trId, steps) => startedPaths().includes(trId) && (!planPosElders(trId) || !!planPos(trId) || steps.some(s => s.done));
+// v17.80: "Klaar" op de laatste stap maakt het plan rond voor dit project. Start zegt dan "rond" in plaats van "stap 7 van 7, Ga verder".
+// Ga je terug naar een andere stap, dan loopt het plan gewoon weer (planPosZet schrijft de plek opnieuw, zonder rond).
+const planRond = trId => { const v = (planPosAlle()[projNu()] || {})[trId]; return !!(v && v.rond); };
+function planRondZet(trId) { const a = planPosAlle(), p = projNu(), v = (a[p] || {})[trId]; if (!v || typeof v !== 'object') return; a[p] = Object.assign({}, a[p], { [trId]:Object.assign({}, v, { rond:true }) }); store.set('plan-pos', a); }
 function planPosZet(trId, s) { const a = planPosAlle(), p = projNu(), v = (a[p] || {})[trId]; if (v && v.s === stapSleutel(s) && planPos(trId)) return; a[p] = Object.assign({}, a[p], { [trId]:{ s:stapSleutel(s), t:Date.now() } }); store.set('plan-pos', a); }
 function volgendeStap(trId, steps) {
   const k = planPos(trId), i = k ? steps.findIndex(s => stapSleutel(s) === k) : -1;
@@ -6350,9 +6356,11 @@ function startedZet(lijst) {
 }
 // v17.79: begin je een tweede plan terwijl er een project open staat, dan zegt één regel bij welk project het hoort, met "Ander project" ernaast.
 // Geen extra vraag en geen extra scherm: wie niets doet, werkt gewoon verder.
+let planWacht = null;   // v17.80: na "Ander project" begint het plan vanzelf in het project dat je daarna kiest (binnen twee minuten)
+function planNaWissel() { const w = planWacht; planWacht = null; if (!w || Date.now() > w.tot || !projNu() || projNu() === w.van || !TRAJECTEN.some(t => t.id === w.id)) return; const eerste = stepsOf(w.id)[0]; if (eerste) setTimeout(() => ocVolgPlan(w.id, eerste.t.id), 350); }
 function planBijProject(id, st) {
   const nu = projNu(), tr = TRAJECTEN.find(x => x.id === id); if (!nu || !tr || PLAN_LOS.includes(id) || !st.some(x => !PLAN_LOS.includes(x))) return;
-  setTimeout(() => { try { appToast(`${tr.title}: dit plan hoort bij ${nu}.`, () => { startedZet(startedPaths().filter(x => x !== id)); if (pathCtx === id) { pathCtx = null; store.set('path-ctx', null); viaPad = false; }
+  setTimeout(() => { try { appToast(`${tr.title}: dit plan hoort bij ${nu}.`, () => { planWacht = { id, van:nu, tot:Date.now() + 120000 }; startedZet(startedPaths().filter(x => x !== id)); if (pathCtx === id) { pathCtx = null; store.set('path-ctx', null); viaPad = false; }
     showHome(); renderPaths(); if (typeof renderStart === 'function') renderStart(); const k = $('proj-open'); if (k) { k.scrollIntoView({ block:'center' }); k.click(); } }, 'Ander project'); } catch {} }, 600);
 }
 function markStarted(id) { const st = startedPaths(); if (st.includes(id)) return; planBijProject(id, st); store.set('rs-open-weg', store.get('rs-open-weg', []).filter(x => x !== id)); startedZet([...st, id]); const o = new Set(store.get('paths-open', [])); o.add(id); store.set('paths-open', [...o]); }   // een nieuw plan staat op Start meteen open: je ziet de stappen en de keuze Kort of Uitgebreid
@@ -6465,7 +6473,7 @@ document.addEventListener('click', e => {
 }, true);
 // Laatste stap van een stappenplan: Klaar brengt je terug naar Start, met een korte bevestiging
 // v17.78: het einde van het projectplan wijst naar wat je nu in handen hebt: het Projectdossier, dat je werk uit de stappen samenbrengt.
-document.addEventListener('click', e => { const k = e.target.closest('[data-pb-klaar]'); if (!k) return; const naam = k.dataset.pbKlaar; showHome();
+document.addEventListener('click', e => { const k = e.target.closest('[data-pb-klaar]'); if (!k) return; const naam = k.dataset.pbKlaar; if (k.dataset.pbRond) planRondZet(k.dataset.pbRond); showHome();
   if (k.dataset.pbRond === 'project' && byId.dossier) appToast(`${naam}: je bent rond. Je werk staat samen in je Projectdossier.`, () => openTool('dossier'), 'Open dossier');
   else appToast(`${naam}: je bent rond. Alles blijft bewaard.`); });
 /* Een losse tool wijst naar haar plan ("Stap 1 van Start een project"): open ze als stap van dat plan, met de balk en Volgende. */
@@ -6611,11 +6619,11 @@ function heldVan(all) {
 function heldHTML(st, all) {
   const steps = stepsOf(st.path, all), first = steps[0]; if (!first) return '';
   // v17.65: de kaart gaat verder waar je in het plan was (zie plekIn); zo staat wat je bezig was op één plek, in de grote kaart
-  const begun = bezigHier(st.path, steps), next = begun ? plekIn(st.path, steps) : null, go = next || first, nu = next ? steps.indexOf(next) : -1;
+  const begun = bezigHier(st.path, steps), next = begun ? plekIn(st.path, steps) : null, rond = begun && planRond(st.path), go = next || first, nu = next ? steps.indexOf(next) : -1;
   const wat = 'Je ' + String(st.kort || st.title).replace(/^Een /, '').toLowerCase();
-  const kick = begun ? `<span class="sh-kick"><span>${esc(wat)}<span class="sh-n"> · ${next ? `stap ${nu + 1} van ${steps.length}` : 'alle stappen begonnen'}</span></span></span>` : '';
+  const kick = begun ? `<span class="sh-kick"><span>${esc(wat)}<span class="sh-n"> · ${rond ? 'rond' : next ? `stap ${nu + 1} van ${steps.length}` : 'alle stappen begonnen'}</span></span></span>` : '';
   const draad = `<span class="sh-draad" aria-hidden="true">${steps.map((x, i) => `<i class="${x.done ? 'af' : i === nu ? 'nu' : ''}"></i>`).join('<s></s>')}${begun ? '' : `<em>${steps.length} stappen</em>`}</span>`;
-  return `<div class="sh-wrap"><button type="button" class="stile sh${begun ? ' bezig' : ''}" data-id="${esc(go.t.id)}"${zoekAttr(go.t)} data-ctx="${st.path}" data-start="${st.path}">${SH_NET}<span class="icon">${st.logo ? bare(st.logo) : iconHTML(first.t.icon)}</span><span class="st-body">${kick}<b>${esc(begun ? go.t.title : st.title)}</b><span class="sh-sub">${esc(begun ? (go.t.sub || '') : st.sub)}</span>${draad}<small class="st-cta sh-knop"><span class="st-woord">${begun ? (next ? 'Ga verder' : 'Bekijk') : 'Begin'}</span>${PIJL_CTA}</small></span></button>${begun ? '<button type="button" class="sh-alle" id="sh-alle" aria-expanded="false" aria-controls="paths-wrap"><span>Alle stappen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' : ''}</div>`;
+  return `<div class="sh-wrap"><button type="button" class="stile sh${begun ? ' bezig' : ''}" data-id="${esc(go.t.id)}"${zoekAttr(go.t)} data-ctx="${st.path}" data-start="${st.path}">${SH_NET}<span class="icon">${st.logo ? bare(st.logo) : iconHTML(first.t.icon)}</span><span class="st-body">${kick}<b>${esc(begun ? go.t.title : st.title)}</b><span class="sh-sub">${esc(begun ? (go.t.sub || '') : st.sub)}</span>${draad}<small class="st-cta sh-knop"><span class="st-woord">${begun ? (next && !rond ? 'Ga verder' : 'Bekijk') : 'Begin'}</span>${PIJL_CTA}</small></span></button>${begun ? '<button type="button" class="sh-alle" id="sh-alle" aria-expanded="false" aria-controls="paths-wrap"><span>Alle stappen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' : ''}</div>`;
 }
 // Staat dezelfde stap al groot in de kaart, dan hoeft "Verder waar je was" ze op een gsm niet nog eens te tonen.
 /* v17.62 Breed scherm: het vak met de stappen begint op dezelfde hoogte als de grote kaart links, niet ter hoogte van de titel "Wat wil je doen?". */

@@ -2950,6 +2950,15 @@ function svgFull(p, cap = Infinity) {
     ...shell, arrow(xs[0] + COL + 5, cx - rx - 4), arrow(cx + rx + 4, xs[2] - 5),
     ...VK.map(box), '</svg>'].join('');
 }
+/* v17.80: het tekstdocument zegt "De inhoud staat hieronder als tekst", maar een tekening bevat geen leesbare tekst.
+   Dit blok zet de inhoud erbij als gewone regels: nul hoog, dus onzichtbaar in de pdf en de afbeelding, wel gelezen voor het tekstdocument. */
+const alsTekstBlok = regels => regels.length ? `<div data-oc-tekst style="height:0;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif">${regels.map(r => `<p style="margin:0;${r.k ? 'font-weight:700;font-size:18px' : 'font-size:14px'}">${esc(r.t)}</p>`).join('')}</div>` : '';
+function schildpadRegels(p) {
+  const uit = [];
+  VAKKEN.forEach(v => { const I = (p.vak[v.k] || []).filter(it => String(it.text || '').trim()); if (!I.length) return; uit.push({ t:v.t, k:true });
+    I.forEach(it => uit.push({ t:[it.text.trim(), kpiTxt(v.k, it), v.k === 'regels' && it.ref, it.note].map(x => String(x || '').trim()).filter(Boolean).join(' · ') })); });
+  return uit;
+}
 function buildExport(fit) {
   const p = cur(), fl = flagged(p), node = document.createElement('div');
   if (isBpmn(p)) {   // de BPMN-weergave: alleen de tekening
@@ -2983,6 +2992,7 @@ function buildExport(fit) {
   const s = node.querySelector('svg'); s.style.maxWidth = '100%'; s.style.height = 'auto';
   if (fit) { const w = +s.getAttribute('width'), h = +s.getAttribute('height'), maxH = 610; if (h * Math.min(1, 1040 / w) > maxH) s.style.width = Math.round(maxH * w / h) + 'px'; }
   const proj = p.voorbeeld ? '' : ocProject('');
+  if (!cut) node.insertAdjacentHTML('beforeend', alsTekstBlok(schildpadRegels(p)));   // staan alle items al als lijst achteraan (cut), dan niet nog eens
   return { node, title:'Schildpaddiagram', subtitle: proj && proj !== title(p) ? `${proj} · ${title(p)}` : title(p) };
 }
 function fileBase() {

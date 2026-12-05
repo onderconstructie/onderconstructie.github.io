@@ -2407,10 +2407,20 @@ function asList(u) {
   if (lk.length) { L.push('', 'Waarschijnlijke oorzaken'); lk.forEach(c => { L.push(`- ${c.text}${c.uit === 'ja' ? ' (klopt)' : c.uit === 'nee' ? ' (klopt niet)' : ''}${c.toets ? ': nagaan door ' + c.toets : ''}`); (c.waarom || []).filter(x => x.trim()).forEach(x => L.push(`    waarom? ${x.trim()}`)); }); }
   return L.join('\n');
 }
+/* v17.80: het tekstdocument zegt "De inhoud staat hieronder als tekst", maar een tekening bevat geen leesbare tekst.
+   Dit blok zet de inhoud erbij als gewone regels: nul hoog, dus onzichtbaar in de pdf en de afbeelding, wel gelezen voor het tekstdocument. */
+const alsTekstBlok = regels => regels.length ? `<div data-oc-tekst style="height:0;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif">${regels.map(r => `<p style="margin:0;${r.k ? 'font-weight:700;font-size:18px' : 'font-size:14px'}">${esc(r.t)}</p>`).join('')}</div>` : '';
+function visgraatRegels(u) {
+  const uit = [], C = u.causes.filter(c => String(c.text || '').trim());
+  const lijn = (c, diep) => { uit.push({ t:(diep ? '– '.repeat(diep) : '') + c.text.trim() + (c.likely ? ' (waarschijnlijk)' : '') }); C.filter(x => x.parent === c.id).forEach(x => lijn(x, diep + 1)); };
+  u.cats.forEach(cat => { const top = C.filter(c => c.cat === cat.id && !c.parent); if (!top.length) return; uit.push({ t:cat.name, k:true }); top.forEach(c => lijn(c, 0)); });
+  return uit;
+}
 function buildExport() {
   const u = cur(), node = document.createElement('div');
   const lk = u.causes.filter(c => c.likely && c.text.trim());
   node.innerHTML = `<div style="display:flex;justify-content:center">${svgOf(u)}</div>${lk.length ? `<div style="font-family:'DM Sans',system-ui,sans-serif;margin-top:22px"><div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-bottom:8px">Waarschijnlijke oorzaken</div>${lk.map(c => `<div style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#1e293b"><b>${esc(c.text)}</b>${(c.waarom || []).filter(x => x.trim()).map(x => `<span style="color:#475569"> › ${esc(x.trim())}</span>`).join('')}${c.toets ? `<span style="color:#475569"> · nagaan: ${esc(c.toets)}</span>` : ''}${c.uit ? ` <span style="display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;${c.uit === 'ja' ? 'background:#d1fae5;color:#047857' : 'background:#f1f5f9;color:#64748b'}">${c.uit === 'ja' ? 'klopt' : 'klopt niet'}</span>` : ''}</div>`).join('')}</div>` : ''}`;
+  node.insertAdjacentHTML('beforeend', alsTekstBlok(visgraatRegels(u)));
   const s = node.querySelector('svg'); s.style.maxWidth = '100%'; s.style.height = 'auto';
   const p = u.voorbeeld ? '' : ocProject('');
   return { node, title:'Visgraatdiagram', subtitle: p && p !== title(u) ? `${p} · ${title(u)}` : title(u) };

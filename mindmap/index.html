@@ -3019,9 +3019,12 @@ function forExport(m) {
   }
   return { ...m, nodes: out };
 }
+/* v17.80: het tekstdocument zegt "De inhoud staat hieronder als tekst", maar een tekening bevat geen leesbare tekst.
+   Dit blok zet de inhoud erbij als gewone regels: nul hoog, dus onzichtbaar in de pdf en de afbeelding, wel gelezen voor het tekstdocument. */
+const alsTekstBlok = regels => regels.length ? `<div data-oc-tekst style="height:0;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif">${regels.map(r => `<p style="margin:0;${r.k ? 'font-weight:700;font-size:18px' : 'font-size:14px'}">${esc(r.t)}</p>`).join('')}</div>` : '';
 function buildExport() {
   const m = forExport(cur()), node = document.createElement('div');
-  node.innerHTML = `<div style="display:flex;justify-content:center">${svgOf(m)}</div>`;
+  node.innerHTML = `<div style="display:flex;justify-content:center">${svgOf(m)}</div>${alsTekstBlok(cur().nodes.slice(1).filter(n => String(n.text || '').trim()).map(n => ({ t:(n.level > 1 ? '– '.repeat(n.level - 1) : '') + n.text.trim(), k:n.level === 1 })))}`;
   const s = node.querySelector('svg'); s.style.maxWidth = '100%'; s.style.height = 'auto';
   const p = m.voorbeeld ? '' : ocProject(''), k = m.nodes.length - 1, dicht = m.nodes.some((n, i) => n.collapsed && hasKids(m.nodes, i));
   return { node, title: title(m), subtitle: [p && p !== title(m) ? p : '', `${k} ${k === 1 ? 'idee' : 'ideeën'}`, dicht ? 'sommige takken ingeklapt' : ''].filter(Boolean).join(' · ') };
