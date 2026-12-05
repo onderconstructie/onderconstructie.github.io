@@ -2820,7 +2820,7 @@ const SECS = [
   { id:'vraag',     titel:'Wat vragen we aan de stuurgroep?', tools:[] },
   { id:'oog',       titel:'In één oogopslag',          tools:['radar', 'meetplan'] },
   { id:'opdracht',  titel:'Opdracht',                  tools:['opdracht'] },
-  { id:'boom',      titel:'Wat leveren we op',         tools:['boom'] },
+  { id:'boom',      titel:'Wat leveren we op',         tools:['boom'], erbij:true },   // erbij: staat in de nota zodra ze er is, maar ontbreekt ze, dan is dat geen gemis (niet elk project heeft een productboom)
   { id:'mijlpalen', titel:'Mijlpalen',                 tools:['tijdlijn'] },
   { id:'risico',    titel:"Risico's",                  tools:['risico'] },
   { id:'besluit',   titel:'Besluiten',                 tools:['besluit'] },
@@ -3262,7 +3262,7 @@ function renderOntbreekt() {
   else if (!mis.length) h += `<p class="zij-sub">Bekijk bovenaan of die lijsten bij je project horen.</p>`;
   else {
     // Eerst de tools waar elke nota op steunt, daarna wat er ook bij kan.
-    const OPT = new Set(SECS.filter(x => x.opt).flatMap(x => x.tools)), kern = mis.filter(t => !OPT.has(t.id)), extra = mis.filter(t => OPT.has(t.id));
+    const OPT = new Set(SECS.filter(x => x.opt || x.erbij).flatMap(x => x.tools)), kern = mis.filter(t => !OPT.has(t.id)), extra = mis.filter(t => OPT.has(t.id));
     const li = t => {
       const b = M.bron[t.id], k = M.lees[t.id].kapot;
       const sel = !k && b.met.length && !d.voorbeeld ? `<select class="bron-sel" data-keuze="${t.id}" aria-label="Een lijst uit ${esc(t.naam)} kiezen"><option value="">${b.hoe === 'nee' ? 'Weggelaten. Toch een lijst kiezen?' : 'Of kies een lijst uit deze tool'}</option>${b.met.map(x => `<option value="${esc(x.id)}">${esc(kort(x.name || 'Naamloos', 40))}</option>`).join('')}</select>` : '';
