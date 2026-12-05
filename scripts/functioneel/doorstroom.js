@@ -73,7 +73,7 @@ const NB = 'Nieuwe bib';
   ok(!(await melding(p)), 'Sponsorcheck (je werkte er al): wat er al klaarlag, blijft stil');
   await zet(p, { 'oc.share.stakeholders':{ id:'stakeholders', tool:'Betrokkenenradar', updated:2, lists:[{ name:NB, project:NB, items:[{ type:'betrokkene', text:'Buurtcomité' }, { type:'betrokkene', text:'Personeel van de bib' }] }, { name:'Zwembad', project:'Zwembad', items:[{ type:'betrokkene', text:'Zwemclub' }, { type:'betrokkene', text:'Redders' }] }] } });
   await open(p, '/sponsor/'); m = await melding(p);
-  ok(/^Uit Betrokkenenradar kun je 1 betrokkene overnemen\./.test(m), 'Sponsorcheck: wat later bijkomt in dit project, wordt gemeld; een ander project niet (' + m.slice(0, 60) + ')');
+  ok(/^Uit Betrokkenenradar kun je 1 nieuwe betrokkene overnemen\./.test(m), 'Sponsorcheck: wat later bijkomt in dit project, wordt gemeld; een ander project niet (' + m.slice(0, 60) + ')');
   await zet(p, { 'oc.vanzelf':'0', 'oc.share.stakeholders':{ id:'stakeholders', tool:'Betrokkenenradar', updated:3, lists:[{ name:NB, project:NB, items:[{ type:'betrokkene', text:'Buurtcomité' }, { type:'betrokkene', text:'Personeel van de bib' }, { type:'betrokkene', text:'Scholen' }] }] } });
   await open(p, '/sponsor/');
   ok(!(await melding(p)), 'uitgezet in alle tools: ook geen aanbod');

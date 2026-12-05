@@ -159,7 +159,7 @@ window.ocShare = (() => {
     const score = (s, it) => [s.id === voorkeur ? 1 : 0, (it.note ? 2 : 0) + (it.who ? 1 : 0) + (it.when ? 1 : 0), s.items.length, s.updated || 0];
     const beter = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
     // Per project: dezelfde tekst in twee projecten is twee items (anders verdwijnt hij uit het ene project)
-    const best = new Map(), sl = (s, it) => (it.type === 'actie' ? 'taak' : it.type === 'omgevingsfactor' ? 'risico' : it.type) + '|' + norm(it.text) + '|' + (s.project == null ? '?' : norm(s.project));   // een taak en een actie (of een omgevingsfactor en een risico) met dezelfde tekst zijn één item
+    const best = new Map(), sl = (s, it) => (it.type === 'actie' ? 'taak' : it.type === 'omgevingsfactor' ? 'risico' : it.type) + '|' + (isTaak(it.type) ? kern(it.text) : norm(it.text)) + '|' + (s.project == null ? '?' : norm(s.project));   // een taak en een actie (of een omgevingsfactor en een risico) met dezelfde tekst zijn één item
     out.forEach(s => s.items.forEach(it => { const k = sl(s, it), sc = score(s, it), e = best.get(k); if (!e || beter(sc, e.sc)) best.set(k, { it, sc }); }));
     out.forEach(s => s.items.forEach(it => { const e = best.get(sl(s, it)).it; if (e !== it) { if (!e.who && it.who) e.who = it.who; if (!e.when && it.when) e.when = it.when; } }));
     return out.map(s => ({ ...s, items: s.items.filter(it => best.get(sl(s, it)).it === it) }))
@@ -167,6 +167,12 @@ window.ocShare = (() => {
   }
   // Vergelijken zonder hoofdletters, dubbele spaties of leestekens aan de rand
   function norm(v) { return String(v || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^[\s.,;:!?·-]+|[\s.,;:!?·-]+$/g, ''); }
+  // v17.83: dezelfde oplevering één keer. Een taak kan onderweg een voorvoegsel krijgen ("Mijlpaal: Product af: Handleiding"):
+  // voor het vergelijken van taken valt dat weg. De tekst zelf blijft zoals de bron hem schreef.
+  const isTaak = y => y === 'taak' || y === 'actie';
+  function kern(v) { let t = norm(v), w; do { w = t; t = t.replace(/^(mijlpaal|product af)\s*:\s*/, ''); } while (t !== w && t); return t || norm(v); }
+  // Staat het er al? De tekst zelf, of (voor een taak) dezelfde oplevering onder een andere naam
+  const alIn = have => { const H = new Set((have || []).map(norm)), K = new Set((have || []).map(kern)); return it => H.has(norm(it.text)) || (isTaak(it.type) && K.has(kern(it.text))); };
 
   let styled = false;
   function style() {
@@ -252,7 +258,7 @@ window.ocShare = (() => {
     // Vanzelf overnemen (zie vanzelf hieronder): de tool vroeg zelf om een overname, en de keuze ligt al klaar. Geen venster.
     if (wachtAuto && wachtAuto.tool === self && Date.now() < wachtAuto.tot) {
       const W = wachtAuto; wachtAuto = null;
-      const h = new Set((have || []).map(norm)), items = W.items.filter(it => types.includes(it.type) && !h.has(norm(it.text))).map(({ _k, ...it }) => it);
+      const h = alIn(have), items = W.items.filter(it => types.includes(it.type) && !h(it)).map(({ _k, ...it }) => it);
       try { const R = register(self) || { e:[], z:{} }; R.a = [...new Set((R.a || []).concat(W.items.map(x => x._k)))].slice(-2000); bewaarRegister(self, R); onthoud(self, items); } catch {}
       if (items.length) setTimeout(() => meldVanzelf(self, items), 80);
       return Promise.resolve(items);
@@ -263,9 +269,9 @@ window.ocShare = (() => {
       const A = actief(), P = [A.naam].concat(A.oud).filter(Boolean);
       const eigen = s => !!P.length && (s.project != null ? P.some(p => norm(p) === norm(s.project)) : P.some(p => past(s.list, p)));
       const src0 = sources(types, self, van), src = src0.filter(eigen).concat(src0.filter(s => !eigen(s))), terug = document.activeElement;
-      const heeft = new Set((have || []).map(norm));
+      const staatEr = alIn(have);
       const vanNaam = van && !src.some(s => s.id === van) ? van : '';
-      const vol = s => s.items.every(it => heeft.has(norm(it.text))), alles = src.length > 0 && src.every(vol);
+      const vol = s => s.items.every(staatEr), alles = src.length > 0 && src.every(vol);
       // Een lijst van een ander project draagt de naam van dat project, als die niet al in de lijstnaam staat
       const lijstVan = s => !eigen(s) && s.project && !past(s.list, s.project) ? s.list + ' · ' + s.project : s.list;
       const back = document.createElement('div');
@@ -278,7 +284,7 @@ window.ocShare = (() => {
           <div class="ocs-src"><div class="ocs-src-head"><b>${esc(s.tool)}</b><span>${esc(lijstVan(s))} · alles staat er al</span></div></div>` : `
           <div class="ocs-src"><div class="ocs-src-head"><b>${esc(s.tool)}</b><span>${esc(lijstVan(s))} · ${s.items.length}</span>
             <button class="ocs-all" type="button" data-all="${si}">alles</button></div>
-            ${s.items.map((it, ii) => { const al = heeft.has(norm(it.text)); return `<label class="ocs-item${al ? ' al' : ''}"><input type="checkbox" data-s="${si}" data-i="${ii}"${al ? ' disabled' : ''}>
+            ${s.items.map((it, ii) => { const al = staatEr(it); return `<label class="ocs-item${al ? ' al' : ''}"><input type="checkbox" data-s="${si}" data-i="${ii}"${al ? ' disabled' : ''}>
               <span>${esc(it.text)}${al ? '<em>staat er al</em>' : ''}${it.who || it.when || (notes !== false && it.note) ? `<small>${esc([it.who, datum(it.when), notes !== false && it.note].filter(Boolean).join(' · '))}</small>` : ''}</span></label>`; }).join('')}
           </div>`).join('') : ''}${!src.length ? `<p class="ocs-empty">Er zijn nog geen ${esc(what)} om over te nemen. Vul ze eerst in een andere tool van Onder Constructie in, dan verschijnen ze hier.</p>` : ''}
         </div>
@@ -529,7 +535,7 @@ window.ocShare = (() => {
     // Al overgenomen onder zijn vaste kenmerk (ref)? Dan is een andere tekst geen nieuw item: in een tool die vastlegt (signaal) blijft de kopie
     // bewust de oude tekst dragen, en zou de nieuwe tekst anders als een tweede item binnenkomen.
     const metRef = new Set(R.e.filter(e => e.r).map(e => e.v + '|' + e.r + '|' + norm(e.p || e.l)));
-    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !genomen.has(k.bronId + '|' + k.type + '|' + norm(k.text) + '|' + norm(k.project || k.list)) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + norm(k.project || k.list))));
+    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !alIn(have)(k) && !genomen.has(k.bronId + '|' + k.type + '|' + norm(k.text) + '|' + norm(k.project || k.list)) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + norm(k.project || k.list))));
     if (!nieuw.length) return 0;
     // Deel je deze tool via een gedeeld bestand, dan niets vanzelf: een voorstel met één knop. Anders kan je team dubbels krijgen
     // (bv. als de koppeling nog op je toestemming wacht en een collega hetzelfde al in het bestand zette).
@@ -565,12 +571,15 @@ window.ocShare = (() => {
     sources(types, tool).filter(eigen).forEach(s => s.items.forEach(it => { if (types.includes(it.type)) kand.push({ ...it, source:s.tool, bronId:s.id, _k:s.id + '|' + it.type + '|' + norm(it.text) + '|' + proj, _g:s.id + '|' + it.type + '|' + norm(it.text) + '|' + norm(s.project || s.list) }); }));
     const eerste = !R.c[proj]; R.c[proj] = 1;
     const metRef = new Set(R.e.filter(e => e.r).map(e => e.v + '|' + e.r + '|' + norm(e.p || e.l)));
-    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !genomen.has(k._g) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + k._g.split('|').pop())));
+    const open = kand.filter(k => !H.has(norm(k.text)) && !alIn(have)(k) && !genomen.has(k._g) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + k._g.split('|').pop())));
+    const nieuw = open.filter(k => !al.has(k._k));
     if (!nieuw.length) { if (eerste) bewaarRegister(tool, R); return 0; }
     R.a = [...new Set(R.a.concat(nieuw.map(x => x._k)))].slice(-2000); bewaarRegister(tool, R);
     if (eerste) { const w = lees(WERK) || {}, L = Array.isArray(w[tool]) ? w[tool] : []; if (L.some(x => x === '*' || P.some(p => norm(p) === norm(x)))) return 0; }   // je werkte hier al: wat er nu ligt, kende je
     const bron = [...new Set(nieuw.map(i => i.source || bronNaam(i.bronId)))], ty = [...new Set(nieuw.map(i => i.type))];
-    const wat = nieuw.length === 1 ? '1 ' + (ty[0] === 'data' ? 'item' : ty[0]) : nieuw.length + ' ' + (ty.length === 1 ? (MEER[ty[0]] || 'items') : 'items');
+    // v17.83: ligt er meer klaar dan wat er nieuw bijkwam, dan zegt de melding "nieuw": zo spreekt ze de knop (die alles telt) niet tegen
+    const HET = ['doel', 'risico', 'item', 'besluit', 'onderdeel', 'agendapunt', 'leerpunt', 'kerncijfer', 'signaal'], erbij = open.length > nieuw.length, een = ty[0] === 'data' ? 'item' : ty[0];
+    const wat = nieuw.length === 1 ? '1 ' + (erbij ? (HET.includes(een) ? 'nieuw ' : 'nieuwe ') : '') + een : nieuw.length + ' ' + (erbij ? 'nieuwe ' : '') + (ty.length === 1 ? (MEER[ty[0]] || 'items') : 'items');
     const waar = bron.length > 3 ? bron.length + ' tools' : bron.join(', ').replace(/, ([^,]*)$/, ' en $1');
     const k = knoppen.map(b => ({ b, n:nieuw.filter(i => String(b.dataset.ocTypes).split(',').includes(i.type)).length })).sort((x, y) => y.n - x.n)[0].b;
     melding(`Uit ${waar} kun je ${wat} overnemen.`, 12000, { knop:'Bekijk', doe:m => { m.remove(); k.click(); } });
