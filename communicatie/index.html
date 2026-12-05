@@ -3638,8 +3638,10 @@ function suggestIntens(g) {
   if (heavyProfile(p)) return { v:'sterk', why:'het Veranderprofiel schat deze verandering zwaar in' };
   if (g.goals.includes('willen')) return { v:'midden', why:'je wil dat ze erachter staan' };
   if (p.effort === 1) return { v:'licht', why:'het Veranderprofiel schat de inspanning beperkt in' };
-  return { v:'midden', why: p.effort ? 'volgens het Veranderprofiel' : 'een veilige middenweg' };
+  return { v:'midden', why: p.effort ? 'volgens het Veranderprofiel' : 'dit een veilige middenweg is' };
 }
+// v17.87: de reden als lopende zin: "Voorstel volgens de Betrokkenenradar: …" of "Voorstel, omdat …"
+const reden = w => /^volgens /.test(w) ? ' ' + esc(w) : ', omdat ' + esc(w);
 // Alleen gekende doelen tonen: een onbekend doel in oude of beschadigde gegevens gaf een paginafout (bestand-en-veiligheid, vergiftigd)
 const goalsOf = g => (Array.isArray(g.goals) ? g.goals : []).filter(x => GOALS.some(y => y.id === x));
 // Een onbekende intensiteit (oude of beschadigde gegevens) valt terug op het voorstel: INTENS[...] bestaat dan altijd (hertest: TypeError .n)
@@ -3910,7 +3912,7 @@ function stepGroepen() {
         <div class="seg" role="group" aria-label="Doel voor ${esc(g.name)}">${GOALS.map(x => `<button type="button" data-goal="${escA(g.id)}:${escA(x.id)}" aria-pressed="${escA(g.goals.includes(x.id))}">${x.label}<small>${x.sub}</small></button>`).join('')}</div></div>
       <div><span class="lbl">Hoe intensief?</span>
         <div class="seg" role="radiogroup" aria-label="Intensiteit voor ${esc(g.name)}">${Object.entries(INTENS).map(([k, x]) => `<button type="button" role="radio" data-intens="${escA(g.id)}:${escA(k)}" aria-checked="${escA(cur === k)}" class="${escA(!g.intens && s.v === k ? 'sugg' : '')}">${x.label}<small>${x.sub}</small></button>`).join('')}</div>
-        <p class="why">${g.intens && intens(g) === g.intens ? (g.intens !== s.v ? `Eigen keuze. Voorstel was ${INTENS[s.v].label.toLowerCase()}, omdat ${esc(s.why)}.` : 'Eigen keuze.') : `Voorstel, omdat ${esc(s.why)}. Kies een optie om te bevestigen of te wijzigen.`}</p></div>
+        <p class="why">${g.intens && intens(g) === g.intens ? (g.intens !== s.v ? `Eigen keuze. Voorstel was ${INTENS[s.v].label.toLowerCase()}${reden(s.why)}.` : 'Eigen keuze.') : `Voorstel${reden(s.why)}. Kies een optie om te bevestigen of te wijzigen.`}</p></div>
     </div>`;
   }).join('') : `<div class="empty"><b>Nog geen doelgroepen</b>Typ er een, kies een suggestie hierboven${ocShare.count(['betrokkene'], OC_ID) ? ', of neem ze over uit een andere tool' : ''}.</div>`;
   return add + cards;

@@ -690,7 +690,24 @@ window.ocShare = (() => {
     addEventListener('pagehide', () => { if (tik) kijk(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && tik) kijk(true); });
   }
 
-  return { publish, clear, pick, count, sources, refs, esc, volg, melding, meld, instel, vanzelf, onthoud, werk, aanbod };
+  /* v17.87: wat de knop "Overnemen uit andere tools" eronder zegt. Zelfde telling als het venster en de melding: eerst je eigen project
+     (wat er al staat en dezelfde oplevering onder een andere naam tellen niet mee). Ligt er alleen iets klaar in een ander project,
+     dan zegt de knop dat erbij. Elke tool tekent die knop zelf; dit zet er de juiste regel op. */
+  function knopTekst(types, self) {
+    const A = actief(), P = [A.naam].concat(A.oud).filter(Boolean);
+    const eigen = s => !P.length || (s.project != null ? P.some(p => norm(p) === norm(s.project)) : P.some(p => past(s.list, p)));
+    let have = []; try { have = (window.ocHave && window.ocHave(types)) || []; } catch {}
+    const al = alIn(have, self), src = sources(types, self);
+    const tel = L => { let n = 0; const ty = {}, tools = new Map(); L.forEach(s => s.items.forEach(it => { if (al(it)) return; n++; ty[it.type === 'actie' ? 'taak' : it.type] = 1; tools.set(s.tool, Math.max(tools.get(s.tool) || 0, s.updated || 0)); })); return { n, ty:Object.keys(ty), tools:[...tools].sort((a, b) => b[1] - a[1]).map(x => x[0]) }; };
+    const wat = r => r.ty.length === 1 && MEER[r.ty[0]] ? r.n + ' ' + (r.n === 1 ? r.ty[0] : MEER[r.ty[0]]) : r.n + (r.n === 1 ? ' punt' : ' punten');
+    const uit = nm => nm.length === 1 ? nm[0] : nm.length === 2 ? nm[0] + ' en ' + nm[1] : nm[0] + ', ' + nm[1] + ' en ' + (nm.length - 2) + ' andere';
+    const e = tel(src.filter(eigen)), a = tel(src.filter(s => !eigen(s)));
+    if (e.n) return wat(e) + ' uit ' + uit(e.tools);
+    if (a.n) return wat(a) + ' in een ander project';
+    return src.length ? 'Alles staat er al' : '';
+  }
+
+  return { publish, clear, pick, count, sources, refs, esc, volg, melding, meld, instel, vanzelf, onthoud, werk, aanbod, knopTekst };
 })();
 
 // Bij het laden, nog voor de tool haar gegevens leest: de kopieën van deze tool lopen mee met hun bron.
@@ -701,6 +718,12 @@ window.ocShare = (() => {
   try { const u = ocShare.volg(me.dataset.tool, opslag, me.dataset.af, me.dataset.volg);
     if (u.hernoemd.length || u.klaar.length || u.weg.length || u.gewijzigd.length || u.datum.length) ocShare.meld(u, me.dataset.tool); } catch (e) {}
   try { ocShare.werk(me.dataset.tool, opslag); } catch (e) {}
+  // v17.87: de regel onder de knop "Overnemen uit andere tools" (zie knopTekst). Na de eigen tekenronde van de tool; verandert er niets, dan schrijft dit niets.
+  { let wacht = 0; const zet = () => { wacht = 0; try { document.querySelectorAll('button.oc-import[data-oc-types] .oc-imp-t small').forEach(sm => { const b = sm.closest('button'); if (!b || b.hidden || !b.getClientRects().length) return;
+      const t = ocShare.knopTekst(String(b.dataset.ocTypes).split(',').map(x => x.trim()).filter(Boolean), me.dataset.tool); if (t && sm.textContent !== t) sm.textContent = t; }); } catch (e) {} };
+    const plan = () => { if (!wacht) wacht = setTimeout(zet, 120); };
+    try { new MutationObserver(plan).observe(document.documentElement, { childList:true, subtree:true }); } catch (e) {}
+    ['storage', 'focus', 'pageshow'].forEach(ev => addEventListener(ev, plan)); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', plan); else plan(); }
   // data-vanzelf="opdracht:mijlpaal,retro:actie" en data-vanzelf-knop="#oc-imp,#oc-imp-start": vanzelf overnemen op die paden
   const paden = String(me.dataset.vanzelf || '').split(',').map(x => x.trim().split(':')).filter(x => x.length === 2 && x[0] && x[1]).map(([v, y]) => ({ v, y }));
   if (paden.length) { ocShare.instel({ tool: me.dataset.tool, paden, knop: me.dataset.vanzelfKnop || '', opslag });

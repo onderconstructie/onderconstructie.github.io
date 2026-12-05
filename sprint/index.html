@@ -3572,7 +3572,9 @@ function renderStories(f) {
       : `<li class="line"><b>${ICON.flag}Hier is de sprint vol</b><span>${fmtU(f.used)} van ${fmtU(f.cap)} halve dagen${f.rest > 0 ? ` · nog ${esc(hd(f.rest))} vrij` : ''}</span><small>Hieronder: volgende sprint</small></li>`;
     html += storyRow(x, f, i);
   });
-  if (f.line < 0) html += `<li class="line ok"><b>${ICON.check}Alles past</b><span>${fmtU(f.used)} van ${fmtU(f.cap)} halve dagen${f.rest > 0 ? ` · nog ${esc(hd(f.rest))} vrij (${esc(dagen(f.rest))})` : ''}</span></li>`;
+  // v17.87: zonder één schatting is "Alles past" een bewering die de tool niet kan onderbouwen
+  if (f.line < 0 && s.stories.length && !f.used) html += `<li class="line"><b>${ICON.flag}Nog niets geschat</b><span>Geef elke story een schatting. Dan zie je wat in de sprint past.</span></li>`;
+  else if (f.line < 0) html += `<li class="line ok"><b>${ICON.check}Alles past</b><span>${fmtU(f.used)} van ${fmtU(f.cap)} halve dagen${f.rest > 0 ? ` · nog ${esc(hd(f.rest))} vrij (${esc(dagen(f.rest))})` : ''}</span></li>`;
   $('stories').innerHTML = html;
 }
 
