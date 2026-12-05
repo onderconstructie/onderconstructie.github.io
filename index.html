@@ -3640,7 +3640,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.90</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.91</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6301,10 +6301,18 @@ const routeVan = trId => isStaPlan(trId) ? 'kort' : ROUTE_KERN[trId] ? ((store.g
 const stapSleutel = s => s.t.id + (s.t.zoek || '');
 const stapLijst = (naam, trId) => (store.get(naam, {}) || {})[trId] || [];
 function stapZet(naam, trId, key, aan) { const o = Object.assign({}, store.get(naam, {})), set = new Set(o[trId] || []); aan ? set.add(key) : set.delete(key); o[trId] = [...set]; store.set(naam, o); }
-function inRoute(s, trId) {
+function inRoute(s, trId, route = routeVan(trId)) {
   const k = stapSleutel(s); if (stapLijst('stap-over', trId).includes(k)) return false;
-  if (s.t.brug) { if (routeVan(trId) === 'vol' || s.t.brug.eerst || stapLijst('stap-erbij', trId).includes(k)) return true; const e = brugEerst(trId); return !!(e && hasData(e)); }
-  return routeVan(trId) === 'vol' || kernVan(trId).includes(s.t.id) || stapLijst('stap-erbij', trId).includes(k);
+  if (s.t.brug) { if (route === 'vol' || s.t.brug.eerst || stapLijst('stap-erbij', trId).includes(k)) return true; const e = brugEerst(trId); return !!(e && hasData(e)); }
+  return route === 'vol' || kernVan(trId).includes(s.t.id) || stapLijst('stap-erbij', trId).includes(k);
+}
+/* v17.91: één telling voor "hoeveel stappen heeft deze route": precies de stappen die je krijgt als je ze kiest.
+   Dus met wat je erbij nam en zonder wat je oversloeg. Kies je Kort terwijl je in een stap buiten de kern staat, dan gaat die stap mee
+   (zie de tik op Kort): die telt hier al mee, zodat de knop niet "6 stappen" zegt en de lijst er daarna 7 toont. */
+function aantalRoute(trId, route) {
+  const S = trajectStappen(trId), nu = route === 'kort' && typeof current !== 'undefined' && current && !$('pathbar').hidden && $('pathbar').dataset.path === trId && routeVan(trId) !== 'kort' ? S.find(x => x.t.id === current) : null;
+  const mee = nu && !kernVan(trId).includes(nu.t.id) ? stapSleutel(nu) : null;
+  return S.filter(s => inRoute(s, trId, route) || stapSleutel(s) === mee).length;
 }
 const zoekAttr = t => t && t.zoek ? ` data-zoek="${esc(t.zoek)}"` : '';
 // "Begonnen" = de tool heeft iets bewaard op dit toestel. Klaargelegde gegevens (oc.share.*) tellen ook.
@@ -6450,7 +6458,7 @@ function askProjectName(then, tr) {
   const rBox = $('pn-route'), rKn = [...rBox.querySelectorAll('[data-pn-route]')], heeftRoute = !!ROUTE_KERN[tr]; let route = heeftRoute ? routeVan(tr) : null;
   const rToon = () => rKn.forEach(b => { const aan = b.dataset.pnRoute === route; b.classList.toggle('aan', aan); b.setAttribute('aria-pressed', String(aan)); });
   rBox.hidden = !heeftRoute;
-  if (heeftRoute) { $('pn-rk').textContent = `${kernAantal(tr)} stappen`; $('pn-rv').textContent = `${trajectStappen(tr).length} stappen`; rToon(); rKn.forEach(b => b.onclick = () => { route = b.dataset.pnRoute; rToon(); }); }
+  if (heeftRoute) { $('pn-rk').textContent = `${aantalRoute(tr, 'kort')} stappen`; $('pn-rv').textContent = `${aantalRoute(tr, 'vol')} stappen`; rToon(); rKn.forEach(b => b.onclick = () => { route = b.dataset.pnRoute; rToon(); }); }
   inp.value = ''; dlg.hidden = false; inp.focus();
   const done = save => {
     const name = save ? inp.value.trim().slice(0, 80) : '';
@@ -6838,8 +6846,8 @@ document.addEventListener('click', e => {
 // Schakelaar Kort of Uitgebreid, de stappen en "Ook handig". Eén bron voor het plan op Start en voor het venster in een tool.
 function planBinnen(tr, alle, steps, rest, next, kort, over, ookOpen) {
   return `${ROUTE_KERN[tr.id] ? `<div class="route-keuze" role="group" aria-label="Lengte van het stappenplan">
-        <button type="button" class="rk${kort ? ' aan' : ''}" data-route="kort" aria-pressed="${kort}">Kort<span>${kort ? steps.length : kernAantal(tr.id) + (brugVan(tr.id) === 'ja' && brugEerst(tr.id) ? 1 : 0)} stappen</span></button>
-        <button type="button" class="rk${kort ? '' : ' aan'}" data-route="vol" aria-pressed="${!kort}">Uitgebreid<span>${kort ? alle.length - alle.filter(s => over.includes(stapSleutel(s))).length : steps.length} stappen</span></button>
+        <button type="button" class="rk${kort ? ' aan' : ''}" data-route="kort" aria-pressed="${kort}">Kort<span>${kort ? steps.length : aantalRoute(tr.id, 'kort')} stappen</span></button>
+        <button type="button" class="rk${kort ? '' : ' aan'}" data-route="vol" aria-pressed="${!kort}">Uitgebreid<span>${kort ? aantalRoute(tr.id, 'vol') : steps.length} stappen</span></button>
       </div><p class="route-noot">Je werk blijft staan als je wisselt.</p>` : ''}
       ${meeHTML(tr.id)}
       <ol class="steps">${steps.map((s, i) => `<li class="step${s.done ? ' done' : ''}${s === next ? ' next' : ''}">
@@ -7850,7 +7858,7 @@ $('wz-keuzes').addEventListener('click', e => {
     const [vr, vb] = naamVraag(WZ.doel); i.placeholder = vb; document.querySelector('label[for="wz-naam"]').textContent = vr;
     // Kort of uitgebreid: dezelfde keuze als in de vraag op Start
     const kern = ROUTE_KERN[WZ.doel]; $('wz-route').hidden = !kern;
-    if (kern) { $('wz-rk').textContent = `${kernAantal(WZ.doel)} stappen`; $('wz-rv').textContent = `${trajectStappen(WZ.doel).length} stappen`; wzRoute(WZ.route); }
+    if (kern) { $('wz-rk').textContent = `${aantalRoute(WZ.doel, 'kort')} stappen`; $('wz-rv').textContent = `${aantalRoute(WZ.doel, 'vol')} stappen`; wzRoute(WZ.route); }
     wzToon(3, wzFijn() ? i : null);
   } else { wzKlaar(); wzToon(4); }
 });
