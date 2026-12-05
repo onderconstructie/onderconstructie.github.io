@@ -1671,7 +1671,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
         <li><b>Deel de nota.</b> Download ze als PDF of afbeelding, of kopieer ze als tekst voor een mail. Een PDF of een gekopieerde tekst telt als nota: de volgende nota toont bij Besluiten alleen wat erna beslist werd.</li>
       </ul>
       <p>Tip: stel een vraag waarop de stuurgroep ja of nee kan zeggen. Die krijgt sneller een antwoord dan een open vraag.</p>
-      <p>De inhoud komt uit de <a href="/opdracht/">Projectopdracht</a>, de <a href="/tijdlijn/">Tijdlijn</a>, <a href="/project-radar/">Project Radar</a>, het <a href="/meetplan/">Meetplan</a>, de <a href="/risico/">Risicomatrix</a>, het <a href="/beslissingen/">Beslissingslog</a>, het <a href="/kanban/">Takenbord</a>, de <a href="/raci/">RACI-matrix</a>, het <a href="/leerpunten/">Leerpuntenlog</a> en de <a href="/swot/">SWOT-analyse</a>. Pas je daar iets aan, dan toont het dossier het meteen.</p>
+      <p>De inhoud komt uit de <a href="/opdracht/">Projectopdracht</a>, de <a href="/tijdlijn/">Tijdlijn</a>, <a href="/project-radar/">Project Radar</a>, het <a href="/meetplan/">Meetplan</a>, de <a href="/risico/">Risicomatrix</a>, het <a href="/beslissingen/">Beslissingslog</a>, het <a href="/kanban/">Takenbord</a>, de <a href="/raci/">RACI-matrix</a>, het <a href="/leerpunten/">Leerpuntenlog</a>, de Productboom, de <a href="/retro/">Retro</a> en de <a href="/swot/">SWOT-analyse</a>. Pas je daar iets aan, dan toont het dossier het meteen.</p>
     </div>
   </details>
 <div class="oc-restart-row" id="oc-restart-row" hidden><button type="button" class="oc-restart" id="oc-restart-btn">Opnieuw beginnen</button></div>
@@ -2228,6 +2228,9 @@ const TOOLS = [
   { id:'kanban',    naam:'Takenbord',        pad:'../kanban/',            key:'sprintflow_kanban_v5', geenVan:true },
   { id:'raci',      naam:'RACI-matrix',      pad:'../raci/',              key:'raci.v1' },
   { id:'leerpunten', naam:'Leerpuntenlog',   pad:'../leerpunten/',        key:'leerpunten.v1' },
+  // v17.82: de twee stappen van het projectplan die nog ontbraken. De Productboom is een kaart in de Ideeënkaart.
+  { id:'boom',      naam:'Productboom',      pad:'../mindmap/?sjabloon=productboom', key:'mindmap.v1', geenVan:true },
+  { id:'retro',     naam:'Retro',            pad:'../retro/',             key:'retro.v1' },
   { id:'swot',      naam:'SWOT-analyse',     pad:'../swot/',              key:'swot.v1' },
   { id:'gap',       naam:'Gap-analyse',      pad:'../gap/',               key:'gap.v1' },
   { id:'prio',      naam:'Prioriteren',      pad:'../prioriteit/',        key:'prioriteit.v1' },
@@ -2477,6 +2480,31 @@ function lpLees(d) {
   });
 }
 
+/* Productboom: mindmap.v1 = { maps:[{ id, name, proj, sjabloon, vorm, nodes:[{ text, level, hint?, van? }], voorbeeld? }], current }.
+   Alleen de kaarten die een productboom zijn (zoals de app ze herkent). Vragen uit het sjabloon (hint) tellen niet mee.
+   Per deel van het eerste niveau: de naam en wat eronder staat. */
+function boomLees(d) {
+  if (!obj(d) || !Array.isArray(d.maps)) return null;
+  return d.maps.filter(obj).filter(m => m.sjabloon === 'productboom' || (m.vorm === 'boom' && m.name === 'Productboom')).map((m, i) => {
+    const N = arr(m.nodes).filter(obj).map(n => ({ text:str(n.text, 200).replace(/\s+/g, ' ').trim(), level:Math.max(0, Math.min(9, +n.level || 0)), hint:!!n.hint })), delen = [];
+    N.forEach((n, j) => { if (!j || !n.text || n.hint) return; if (n.level <= 1 || !delen.length) delen.push({ text:n.text, onder:[] }); else delen[delen.length - 1].onder.push(n.text); });
+    const proj = str(m.proj, 80).replace(/\s+/g, ' ').trim();
+    return { id:itemId(m, i), name:proj || str(m.name, 200), voorbeeld:m.voorbeeld === true, data:{ top:N[0] && !N[0].hint ? N[0].text : '', delen, n:delen.reduce((a, x) => a + 1 + x.onder.length, 0) }, inhoud:delen.length > 0 };
+  });
+}
+/* Retro: retro.v1 = { retros:[{ id, name, project, date, format, cards:[{ col, text, votes }], actions:[{ text, who, when, done }], carried:[...] }], current }.
+   De nieuwste retro van een project eerst: die komt in het dossier. Kaartjes met de meeste stemmen eerst. */
+const RT_KOL = { hrp:['Wat hielp', 'Wat remde', 'Wat proberen we'], gba:['Goed', 'Beter', 'Proberen'], nrg:['Energie', 'Moeite', 'Wat helpt'] };
+function retroLees(d) {
+  if (!obj(d) || !Array.isArray(d.retros)) return null;
+  return d.retros.filter(obj).map((r, i) => {
+    const kol = RT_KOL[r.format] || RT_KOL.hrp, C = arr(r.cards).filter(obj).map(c => ({ col:[0, 1, 2].includes(+c.col) ? +c.col : 0, text:str(c.text, 300).replace(/\s+/g, ' ').trim(), votes:Math.max(0, +c.votes || 0) })).filter(c => c.text);
+    const A = arr(r.actions).concat(arr(r.carried)).filter(obj).map(a => ({ text:str(a.text, 300).replace(/\s+/g, ' ').trim(), who:str(a.who, 80).trim(), when:okDate(a.when) ? a.when : '', done:a.done === true })).filter(a => a.text);
+    const proj = typeof r.project === 'string' ? r.project : str(r.name, 200).trim().replace(/\s+\d{1,2}\/\d{1,2}\/\d{4}$/, '');
+    return { id:itemId(r, i), name:str(proj, 80).replace(/\s+/g, ' ').trim(), voorbeeld:r.voorbeeld === true, date:okDate(r.date) ? r.date : '',
+      data:{ date:okDate(r.date) ? r.date : '', kol:kol.map((t, k) => ({ t, cards:C.filter(c => c.col === k).sort((a, b) => b.votes - a.votes) })), n:C.length, acties:A }, inhoud:C.length + A.length > 0 };
+  }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
 /* SWOT-analyse: swot.v1 = { lists:[{ id, name, items:[{ id, vak, text, groot }], links:[{ i, e }], acties:[{ kant, e, text, who, when }] }], current }.
    vak: s (sterkte), w (zwakte), o (kans), t (bedreiging). Een actie hoort bij een kans of bedreiging (e) en een kant (s of w):
    samen geven ze de strategie (SO, WO, ST of WT). Belangrijke punten (groot) eerst. */
@@ -2562,6 +2590,8 @@ const LEES = {
     return { id:itemId(m, i), name:str(m.name, 200), voorbeeld:m.voorbeeld === true, data:{ roles, tasks }, inhoud:tasks.length > 0 };
   }),
   leerpunten: lpLees,
+  boom: boomLees,
+  retro: retroLees,
   swot: d => arr(d && d.lists).filter(obj).map((l, i) => { const n = swNorm(l); return { id:itemId(l, i), name:str(l.name, 200), voorbeeld:l.voorbeeld === true, data:n, inhoud:n.n > 0 }; }),
   gap: d => arr(d && d.analyses).filter(obj).map((a, i) => {
     const gaps = arr(a.gaps).filter(obj).map(gapNorm).filter(g => g.theme);
@@ -2741,6 +2771,17 @@ function VOORBEELD() {
       { id:'l2', text:'Stuur elke maand een korte stand van zaken naar de stuurgroep', soort:'goed', thema:'communicatie', project:N, date:d(-30), created:2 },
       { id:'l3', text:'Betrek de dienst ICT vóór de aanbesteding', soort:'anders', thema:'betrokkenen', project:N, date:d(-20), created:4 },
       { id:'l4', text:'Leg een testomgeving vast in het contract met de leverancier', soort:'anders', thema:'leverancier', project:N, date:d(-5), created:5 } ] },
+    'mindmap.v1': { maps:[{ id:'vb-pb', name:'Productboom', proj:N, sjabloon:'productboom', vorm:'boom', nodes:[
+      { text:'Digitaal premieloket', level:0 },
+      { text:'Aanvraagloket voor burgers', level:1 }, { text:'Aanvraagformulier', level:2 }, { text:'Bijlagen opladen', level:2 }, { text:'Dossier volgen', level:2 },
+      { text:'Behandelscherm voor dossierbeheerders', level:1 }, { text:'Koppeling met het dossierbeheer', level:2 },
+      { text:'Opleiding en handleiding', level:1 },
+      { text:'Van buiten: toegang tot de premieregels', level:1 } ] }], current:'vb-pb' },
+    'retro.v1': { retros:[{ id:'vb-rt', name:N, project:N, date:d(-6), format:'hrp', cards:[
+      { id:'k1', col:0, text:'Proefversie vroeg getest met echte aanvragers', votes:3 }, { id:'k2', col:0, text:'Korte wekelijkse afstemming met ICT', votes:1 },
+      { id:'k3', col:1, text:'Wachten op de testomgeving van de leverancier', votes:4 }, { id:'k4', col:1, text:'Te veel beslissingen via mail', votes:2 },
+      { id:'k5', col:2, text:'Beslissingen meteen in het Beslissingslog', votes:2 } ],
+      actions:[{ id:'a1', text:'Testomgeving vastleggen met de leverancier', who:'Tom', when:d(10), done:false }, { id:'a2', text:'Vaste plek voor beslissingen afspreken', who:'Sara', when:'', done:true }], carried:[] }], current:'vb-rt' },
     'swot.v1': { lists:[{ id:'vb-sw', name:N, items:[
       { id:'s1', vak:'s', text:'Team kent de premieregels door en door', groot:true }, { id:'s2', vak:'s', text:'We bouwden al eerder een digitaal loket' },
       { id:'w1', vak:'w', text:'Dossierbeheer draait op een oud systeem', groot:true }, { id:'w2', vak:'w', text:'Weinig kennis van toegankelijk webdesign' },
@@ -2779,12 +2820,14 @@ const SECS = [
   { id:'vraag',     titel:'Wat vragen we aan de stuurgroep?', tools:[] },
   { id:'oog',       titel:'In één oogopslag',          tools:['radar', 'meetplan'] },
   { id:'opdracht',  titel:'Opdracht',                  tools:['opdracht'] },
+  { id:'boom',      titel:'Wat leveren we op',         tools:['boom'] },
   { id:'mijlpalen', titel:'Mijlpalen',                 tools:['tijdlijn'] },
   { id:'risico',    titel:"Risico's",                  tools:['risico'] },
   { id:'besluit',   titel:'Besluiten',                 tools:['besluit'] },
   { id:'werk',      titel:'Werk',                      tools:['kanban'] },
   { id:'rollen',    titel:'Wie beslist',               tools:['raci'] },
   { id:'leerpunten', titel:'Leerpunten',               tools:['leerpunten'] },
+  { id:'retro',     titel:'Terugblik van het team',    tools:['retro'], opt:true },   // van het team zelf: staat klaar, maar gaat pas in de nota als je dat kiest
   { id:'swot',      titel:'SWOT',                      tools:['swot'], opt:true },
   { id:'gap',       titel:'Grootste verschil',         tools:['gap'], opt:true },
   { id:'prio',      titel:'Snelle winsten',            tools:['prio'], opt:true },
@@ -3052,6 +3095,16 @@ const INHOUD = {
     const kol = (lijst, titel, teken, cls) => lijst.length ? `<div><div class="sub-t">${titel}</div>${lijstHTML(lijst.slice(0, 6).map(x => esc(x.text) + (x.thema ? `<small>${esc(x.thema)}</small>` : '')), teken, cls)}${meerTekst(lijst.length - 6, ['leerpunt', 'leerpunten'], 'het Leerpuntenlog')}</div>` : '';
     return `<div class="${l.goed.length && l.anders.length ? 'twee' : ''}">${kol(l.goed, 'Werkte goed', '✓', 'groen')}${kol(l.anders, 'Volgende keer anders', '→')}</div>`;
   },
+  boom(ex) {
+    const b = M.data('boom'); if (!b) return '';
+    return (b.top ? `<p class="meer-tekst" style="margin-top:0">${esc(b.top)}</p>` : '') + lijstHTML(b.delen.slice(0, 8).map(x => esc(x.text) + (x.onder.length ? `<small>${x.onder.slice(0, 6).map(esc).join(' · ')}${x.onder.length > 6 ? ' · en nog ' + (x.onder.length - 6) : ''}</small>` : '')), '•', 'groen') + meerTekst(b.delen.length - 8, ['deel', 'delen'], 'de Productboom');
+  },
+  retro(ex) {
+    const r = M.data('retro'); if (!r) return '';
+    const kol = k => `<div><div class="sub-t">${esc(k.t)}</div>${k.cards.length ? lijstHTML(k.cards.slice(0, 4).map(c => esc(c.text) + (c.votes ? `<small>${meer(c.votes, 'stem', 'stemmen')}</small>` : '')), '•') + meerTekst(k.cards.length - 4, ['kaartje', 'kaartjes'], 'de Retro') : '<p class="meer-tekst">Nog leeg.</p>'}</div>`;
+    const act = r.acties.map(a => esc(a.text) + `<small>${[a.done ? 'gedaan' : '', a.who && esc(a.who), a.when && 'tegen ' + esc(fmtLang(a.when))].filter(Boolean).join(' · ')}</small>`);
+    return (r.date ? `<p class="meer-tekst" style="margin-top:0">Retro van ${esc(fmtLang(r.date))}</p>` : '') + `<div class="twee">${kol(r.kol[0])}${kol(r.kol[1])}</div><div class="twee" style="margin-top:0.75rem">${kol(r.kol[2])}<div><div class="sub-t">Acties</div>${act.length ? lijstHTML(act.slice(0, 6), '→', 'groen') + meerTekst(act.length - 6, ['actie', 'acties'], 'de Retro') : '<p class="meer-tekst">Nog geen acties.</p>'}</div></div>`;
+  },
   swot(ex) {
     const w = M.data('swot'); if (!w) return '';
     const vak = ([v, titel]) => { const l = w.vakken[v]; return `<div><div class="sub-t">${titel}</div>${l.length ? lijstHTML(l.slice(0, 5).map(x => x.groot ? `<b style="font-weight:600;color:#1e293b">${esc(x.text)}</b>` : esc(x.text)), '•', v === 's' || v === 'o' ? 'groen' : '') + meerTekst(l.length - 5, ['punt', 'punten'], 'de SWOT-analyse') : '<p class="meer-tekst">Nog leeg.</p>'}</div>`; };
@@ -3104,6 +3157,8 @@ const TEASER = {
   werk: () => meer(M.data('kanban').cards.length, 'taak', 'taken'),
   rollen: () => meer(M.data('raci').tasks.length, 'taak', 'taken') + ' met wie beslist en wie uitvoert',
   leerpunten: () => { const l = M.data('leerpunten'); return meer(l.goed.length + l.anders.length, 'leerpunt', 'leerpunten') + (l.anders.length ? `, ${l.anders.length} volgende keer anders` : ''); },
+  boom: () => meer(M.data('boom').delen.length, 'deel', 'delen') + ' die je oplevert',
+  retro: () => { const r = M.data('retro'); return meer(r.n, 'kaartje', 'kaartjes') + ', ' + meer(r.acties.length, 'actie', 'acties'); },
   swot: () => { const w = M.data('swot'); return meer(w.n, 'punt', 'punten') + ', ' + meer(w.acties, 'actie', 'acties'); },
   gap: () => { const x = gapTop(M.data('gap')); return x ? x.theme : ''; },
   prio: () => { const n = M.data('prio').items.filter(i => !i.done && !i.nieuw && i.impact >= 3 && i.effort <= 2).length; return n ? meer(n, 'snelle winst', 'snelle winsten') : 'Nog geen snelle winsten'; },
@@ -3186,6 +3241,7 @@ function samenvat(id, x) {
   return ({ opdracht:'een opdracht', tijdlijn:meer(v.items ? v.items.length : 0, 'mijlpaal', 'mijlpalen'), radar:'een stand van zaken', meetplan:meer(v.doelen ? v.doelen.length : 0, 'doel', 'doelen'), risico:meer((v.items ? v.items.length : 0) + arr(v.teSchatten).length, 'risico', "risico's"),
     besluit:meer(v.items ? v.items.length : 0, 'beslissing', 'beslissingen'), kanban:meer(v.cards ? v.cards.length : 0, 'taak', 'taken'), raci:meer(v.tasks ? v.tasks.length : 0, 'taak', 'taken'),
     leerpunten:meer((v.goed ? v.goed.length : 0) + (v.anders ? v.anders.length : 0), 'leerpunt', 'leerpunten'),
+    boom:meer(v.delen ? v.delen.length : 0, 'deel', 'delen'), retro:meer(v.n || 0, 'kaartje', 'kaartjes'),
     swot:meer(v.n || 0, 'punt', 'punten'),
     gap:meer(v.gaps ? v.gaps.length : 0, 'thema', "thema's"), prio:meer(v.items ? v.items.length : 0, 'item', 'items'), betrokken:meer(v.items ? v.items.length : 0, 'betrokkene', 'betrokkenen'), realisme:'een schatting' })[id] || '';
 }
@@ -3490,6 +3546,7 @@ function alsTekst() {
       vol(o.binnen).length && 'Valt erbinnen: ' + vol(o.binnen).join('; '), vol(o.buiten).length && 'Valt erbuiten: ' + vol(o.buiten).join('; '),
       o.einddatum && 'Klaar tegen ' + fmtLang(o.einddatum), ...opKader(o), ...ms.map(m => `- ${m.date ? fmtDate(m.date) : 'zonder datum'}: ${m.text.trim()} (${lc(mijlpaalStand(m).t)})`)]);
   }
+  if (aan('boom')) { const b = M.data('boom'); blok('Wat leveren we op', b.delen.slice(0, 8).map(x => `- ${x.text}${x.onder.length ? ': ' + x.onder.slice(0, 6).join(', ') : ''}`)); }
   if (aan('mijlpalen')) blok('Mijlpalen', M.data('tijdlijn').items.map(m => `- ${m.date ? fmtDate(m.date) : 'zonder datum'}: ${m.text} (${lc(tlStand(m).t)}${m.orig ? ', eerst gepland op ' + fmtDate(m.orig) : ''}${m.who ? ', ' + m.who : ''})`));
   if (aan('risico')) { const r = M.data('risico'), open = r.items.filter(x => x.status !== 'klaar').sort((a, b) => (b.kans * b.impact - a.kans * a.impact) || (b.impact - a.impact));
     const nog = arr(r.teSchatten);
@@ -3505,6 +3562,8 @@ function alsTekst() {
     blok('Wie beslist', r.tasks.slice(0, 8).map(t => `- ${t.name}: beslist ${nm(t, v => v === 'A' || v === 'AR')}, voert uit ${nm(t, v => v === 'R' || v === 'AR')}`)); }
   if (aan('leerpunten')) { const l = M.data('leerpunten'), r = x => `- ${x.text}${x.thema ? ` (${x.thema.toLowerCase()})` : ''}`;
     blok('Leerpunten', [l.goed.length && 'Werkte goed:', ...l.goed.map(r), l.anders.length && 'Volgende keer anders:', ...l.anders.map(r)]); }
+  if (aan('retro')) { const r = M.data('retro');
+    blok('Terugblik van het team', [...r.kol.filter(k => k.cards.length).map(k => `${k.t}: ${k.cards.slice(0, 4).map(c => c.text).join('; ')}`), r.acties.length && 'Acties:', ...r.acties.slice(0, 6).map(a => `- ${a.text}${a.done ? ' (gedaan)' : ''}${a.who ? ', ' + a.who : ''}${a.when ? ', tegen ' + fmtLang(a.when) : ''}`)]); }
   if (aan('swot')) { const w = M.data('swot');
     blok('SWOT', [...SW_VAK.map(([v, t]) => `${t}: ${w.vakken[v].length ? w.vakken[v].map(x => x.text).join('; ') : 'nog leeg'}`),
       w.acties && 'Gekozen strategieën:', ...SW_STRAT.flatMap(k => w.strat[k].map(a => `- ${k.toUpperCase()}: ${a.text} (bij ${a.bij}${a.who ? ', ' + a.who : ''}${a.when ? ', tegen ' + fmtLang(a.when) : ''})`))]); }
