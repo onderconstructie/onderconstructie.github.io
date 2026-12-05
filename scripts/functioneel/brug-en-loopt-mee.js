@@ -85,7 +85,8 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
 
   // Het antwoord hoort bij het project
   // v17.40: de vraag komt zodra de opdracht van dat project iets bevat (voortgang per project)
-  await p.evaluate(() => { zetProject('Ander project'); const d = JSON.parse(localStorage.getItem('oc.share.opdracht') || '{"lists":[]}'); d.lists = (d.lists || []).concat({ name:'Ander project', items:[{ text:'Doel' }] }); localStorage.setItem('oc.share.opdracht', JSON.stringify(d));
+  // v17.79: een plan hoort bij één project. In het andere project begin je het plan zelf; vroeger liep het er vanzelf.
+  await p.evaluate(() => { zetProject('Ander project'); markStarted('project'); const d = JSON.parse(localStorage.getItem('oc.share.opdracht') || '{"lists":[]}'); d.lists = (d.lists || []).concat({ name:'Ander project', items:[{ text:'Doel' }] }); localStorage.setItem('oc.share.opdracht', JSON.stringify(d));
     const w = JSON.parse(localStorage.getItem('oc-app.werk-pp') || '{}'); w.opdracht = [...new Set([...(w.opdracht || []), 'Ander project'])]; localStorage.setItem('oc-app.werk-pp', JSON.stringify(w)); renderPaths(); }); await p.waitForTimeout(250);
   ok(await p.locator('#paths .path[data-path="project"] .brug').count() === 1, 'een ander project krijgt de vraag opnieuw');
   ok(JSON.stringify(await stappen(p, 'project')) === JSON.stringify(s), 'een ander project begint zonder de brugstappen');

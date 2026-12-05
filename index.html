@@ -3620,7 +3620,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.78</button></p>
+      <p class="ft-meta"><button class="ft-film" id="film-open" type="button" aria-haspopup="dialog" aria-label="Bekijk de film (34 seconden)" title="Bekijk de film (34 s)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M10 8.5v7l6-3.5Z" fill="#059669"/></svg><span>Film</span></button><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.79</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -5715,7 +5715,7 @@ function fullExit() {
   });
 }
 // Wat de app zelf bijhoudt (toollijst, tellers) is geen werk van jou: die sleutels alleen tellen niet als "iets bewaard".
-const APP_QUIET = ['oc-app.lijsten', 'oc-app.luik', 'oc-app.onlangs-sinds', 'oc-app.tools-cache', 'oc-app.paths-started', 'oc-app.data-since', 'oc-app.route', 'oc-app.rs-open-weg'];   // route: kort of uitgebreid per plan, een instelling en geen werk
+const APP_QUIET = ['oc-app.lijsten', 'oc-app.luik', 'oc-app.onlangs-sinds', 'oc-app.tools-cache', 'oc-app.paths-started', 'oc-app.paths-started-pp', 'oc-app.data-since', 'oc-app.route', 'oc-app.rs-open-weg'];   // route: kort of uitgebreid per plan, een instelling en geen werk
 function exitEntries() { return dataEntries().filter(e => e.t.id !== '__app' || e.keys.some(k => !APP_QUIET.includes(k))); }
 let exitList = [], exitOpener = null;
 let exitMode = 'all';
@@ -6310,18 +6310,52 @@ function stepsOf(trId, all = lsKeys()) {
 }
 /* Een stappenplan is pas "begonnen" als je het zelf startte via een stappenplantegel of -knop (data-ctx).
    Gegevens in een tool die ook los gebruikt wordt (bv. Retro), starten geen plan. Bewaard in oc-app.paths-started. */
-function startedPaths() {
+/* v17.79: een plan hoort bij één project. Welke plannen lopen, staat per project in oc-app.paths-started-pp:
+   { <project>: [<plan>, …], __spiegel: <oc-app.paths-started zoals wij het laatst schreven> }. Zonder project: de sleutel ''.
+   Stoppen of beginnen geldt alleen voor het project dat open staat (met zijn vorige namen, zoals je plek in het plan).
+   Overgang: wat vroeger liep (oc-app.paths-started, één lijst voor het hele toestel) loopt verder in het project dat nu open staat,
+   en in elk ander project waar je al een plek in dat plan had. De oude sleutel blijft een spiegel van het open project. */
+const PLAN_LOS = ['vergadering', 'standup'];   // een vergadering is geen project: die plannen lopen los van het project dat open staat
+function startedOud() {
   let st = store.get('paths-started', null);
   if (!Array.isArray(st)) {
     // overgang van vroeger: een plan telt als begonnen als het laatst gekozen werd,
     // of als een tool die alleen in dat plan staat al gegevens heeft (dus niet door Retro alleen)
     const all = lsKeys(), old = store.get('path-ctx', null);
     st = TRAJECTEN.filter(tr => tr.id === old || TOOLS.some(t => (t.traject || []).length === 1 && t.traject[0].naam === tr.id && hasData(t, all))).map(tr => tr.id);
-    store.set('paths-started', st);
   }
-  return st;
+  return st.filter(x => typeof x === 'string');
 }
-function markStarted(id) { const st = startedPaths(); if (st.includes(id)) return; store.set('rs-open-weg', store.get('rs-open-weg', []).filter(x => x !== id)); store.set('paths-started', [...st, id]); const o = new Set(store.get('paths-open', [])); o.add(id); store.set('paths-open', [...o]); }   // een nieuw plan staat op Start meteen open: je ziet de stappen en de keuze Kort of Uitgebreid
+const startedSleutels = () => [...new Set([projNu(), ...projNamen()])];
+function startedAlle() {
+  let m = store.get('paths-started-pp', null); const rauw = JSON.stringify(store.get('paths-started', null));
+  if (!m || typeof m !== 'object' || Array.isArray(m)) {
+    const oud = startedOud(), pos = planPosAlle(); m = {}; m[projNu()] = oud.slice();
+    Object.keys(pos).forEach(pr => { const l = oud.filter(id => pos[pr] && pos[pr][id]); if (l.length) m[pr] = [...new Set([...(Array.isArray(m[pr]) ? m[pr] : []), ...l])]; });
+    m.__spiegel = JSON.stringify(m[projNu()]); store.set('paths-started-pp', m); store.set('paths-started', m[projNu()]);
+  } else if (rauw !== m.__spiegel && rauw !== 'null' && rauw !== JSON.stringify(startedLees(m))) {
+    // de oude sleutel werd buiten ons om gezet (een oudere versie in een ander tabblad, een teruggezette kopie): die geldt voor het open project
+    startedSleutels().forEach(k => { delete m[k]; }); m[projNu()] = startedOud(); m.__spiegel = rauw; store.set('paths-started-pp', m);
+  }
+  return m;
+}
+const startedLees = m => [...new Set(startedSleutels().flatMap(k => Array.isArray(m[k]) ? m[k] : []).concat((Array.isArray(m['']) ? m[''] : []).filter(id => PLAN_LOS.includes(id))))];
+function startedPaths() { return startedLees(startedAlle()); }
+function startedZet(lijst) {
+  const m = startedAlle(), nu = projNu(), los = Array.isArray(m['']) ? m[''] : []; lijst = [...new Set(lijst)];
+  startedSleutels().forEach(k => { delete m[k]; });
+  if (nu === '') m[''] = lijst;
+  else { m[nu] = lijst.filter(id => !PLAN_LOS.includes(id)); m[''] = los.filter(id => !PLAN_LOS.includes(id)).concat(lijst.filter(id => PLAN_LOS.includes(id))); }
+  m.__spiegel = JSON.stringify(startedLees(m)); store.set('paths-started-pp', m); store.set('paths-started', startedLees(m));
+}
+// v17.79: begin je een tweede plan terwijl er een project open staat, dan zegt één regel bij welk project het hoort, met "Ander project" ernaast.
+// Geen extra vraag en geen extra scherm: wie niets doet, werkt gewoon verder.
+function planBijProject(id, st) {
+  const nu = projNu(), tr = TRAJECTEN.find(x => x.id === id); if (!nu || !tr || PLAN_LOS.includes(id) || !st.some(x => !PLAN_LOS.includes(x))) return;
+  setTimeout(() => { try { appToast(`${tr.title}: dit plan hoort bij ${nu}.`, () => { startedZet(startedPaths().filter(x => x !== id)); if (pathCtx === id) { pathCtx = null; store.set('path-ctx', null); viaPad = false; }
+    showHome(); renderPaths(); if (typeof renderStart === 'function') renderStart(); const k = $('proj-open'); if (k) { k.scrollIntoView({ block:'center' }); k.click(); } }, 'Ander project'); } catch {} }, 600);
+}
+function markStarted(id) { const st = startedPaths(); if (st.includes(id)) return; planBijProject(id, st); store.set('rs-open-weg', store.get('rs-open-weg', []).filter(x => x !== id)); startedZet([...st, id]); const o = new Set(store.get('paths-open', [])); o.add(id); store.set('paths-open', [...o]); }   // een nieuw plan staat op Start meteen open: je ziet de stappen en de keuze Kort of Uitgebreid
 // Overgang: een plan dat al liep voor de korte route bestond, blijft volledig. Zo verdwijnt er geen stap waar je mee bezig was.
 (function () { if (store.get('route', null)) return; const r = {}; startedPaths().forEach(id => { if (ROUTE_KERN[id]) r[id] = 'vol'; }); store.set('route', r); })();
 /* Start van een stappenplan zonder projectnaam: één keer rustig vragen hoe het project heet (overslaan mag).
@@ -6855,14 +6889,14 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-plan-stop]'); if (!b) return;
   const id = b.dataset.planStop, was = { st:startedPaths(), op:store.get('paths-open', []), weg:store.get('rs-open-weg', []), ctx:pathCtx };
-  store.set('paths-started', startedPaths().filter(x => x !== id));
+  startedZet(startedPaths().filter(x => x !== id));
   store.set('paths-open', store.get('paths-open', []).filter(x => x !== id));
   store.set('rs-open-weg', store.get('rs-open-weg', []).filter(x => x !== id));
   if (pathCtx === id) { pathCtx = null; store.set('path-ctx', null); viaPad = false; }
   if ($('plan-dlg').open) $('plan-dlg').close();
   const teken = () => { renderRecent(); renderPaths(); if (typeof renderStart === 'function') renderStart(); if (typeof current !== 'undefined' && current) renderPathbar(current); };
   teken();
-  appToast('Plan gestopt. Wat je invulde, blijft staan.', () => { store.set('paths-started', was.st); store.set('paths-open', was.op); store.set('rs-open-weg', was.weg); pathCtx = was.ctx; store.set('path-ctx', pathCtx); teken(); });
+  appToast('Plan gestopt. Wat je invulde, blijft staan.', () => { startedZet(was.st); store.set('paths-open', was.op); store.set('rs-open-weg', was.weg); pathCtx = was.ctx; store.set('path-ctx', pathCtx); teken(); });
 });
 // De strook Loopt mee, de vraag van een brug onder haar stap, en na het antwoord één rustige regel om het terug te draaien
 function meeHTML(trId) {
