@@ -222,3 +222,59 @@
 })();
 /* v17.73: het kaartje "Waarom zo?" in "Hoe werkt dit?" komt voor elke tool uit één lijst (/app/oc-waarom.js). */
 (function () { try { if (window.__ocWaarom || !document.querySelector('details.explain')) { if (document.readyState !== 'loading') return; } var s = document.createElement('script'); s.src = '/app/oc-waarom.js'; s.defer = true; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
+
+/* v17.90: "Privacy en disclaimer" onderaan elke tool opent als venster boven de tool, niet als nieuw scherm.
+   In de app: het venster van de app zelf (window.parent.ocPrivOpen). Los geopend: hetzelfde venster, hier gebouwd.
+   De tekst komt van de pagina /privacy/ zelf: één bron. Lukt het laden niet, dan opent de pagina zoals vroeger. */
+(function () {
+  if (window.__ocPriv === true) return; window.__ocPriv = true;
+  if (/\/privacy\/?$/.test(location.pathname)) return;
+  var dlg = null, geladen = false;
+  var CSS = '.ocpv{margin:auto;inset:0;position:fixed;padding:0;border:0;border-radius:24px;width:min(94vw,42rem);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#fff;color:#334155;box-shadow:0 24px 60px rgba(15,23,42,.25);font-family:"DM Sans",system-ui,sans-serif;text-align:left}'
+    + '.ocpv::backdrop{background:rgba(15,23,42,.5);backdrop-filter:blur(3px)}'
+    + '.ocpv-x{position:sticky;top:.5rem;float:right;margin:.5rem .5rem -3.25rem 0;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:#64748b;cursor:pointer;box-shadow:0 0 0 1px #e2e8f0,0 2px 8px rgba(15,23,42,.08)}'
+    + '.ocpv-x:hover{color:#1e293b;background:#f1f5f9}.ocpv-x:focus-visible{outline:2px solid #047857;outline-offset:2px}.ocpv-x svg{width:20px;height:20px}'
+    + '.ocpv-in{padding:2rem 1.75rem 1.5rem}.ocpv-kick{margin:0 0 .375rem;font-size:.8125rem;font-weight:600;color:#047857}'
+    + '.ocpv h2.ocpv-h{margin:0 0 1rem;font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;font-size:1.75rem;line-height:1.12;letter-spacing:-.03em;font-weight:700;color:#0f172a;outline:none}'
+    + '.ocpv-t{font-size:1rem;line-height:1.55}.ocpv-t h2{margin:1.5rem 0 .5rem;font-size:1.1875rem;letter-spacing:-.015em;line-height:1.25;color:#0f172a;font-weight:700}.ocpv-t section:first-child h2{margin-top:.25rem}'
+    + '.ocpv-t p{margin:0 0 .625rem}.ocpv-t .klein{font-size:.875rem;color:#64748b}.ocpv-t a{color:#047857;text-decoration:underline;text-underline-offset:2px}'
+    + '.ocpv-t .belofte{list-style:none;display:grid;gap:.625rem;margin:.75rem 0 0;padding:.875rem 1rem;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:16px}'
+    + '.ocpv-t .belofte li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:.75rem}.ocpv-t .belofte svg{width:28px;height:28px;grid-row:span 2}.ocpv-t .belofte b{color:#0f172a}.ocpv-t .belofte span{font-size:.9375rem;color:#475569}'
+    + '.ocpv-t dl{margin:0}.ocpv-t dt{margin-top:.75rem;font-weight:600;color:#1e293b}.ocpv-t dt small{margin-left:.375rem;font-weight:500;font-size:.8125rem;color:#64748b}.ocpv-t dd{margin:.125rem 0 0}'
+    + '.ocpv-t ol,.ocpv-t ul:not(.belofte){margin:.5rem 0 .75rem;padding-left:1.25rem;display:grid;gap:.5rem}';
+  function bouw() {
+    if (dlg) return dlg;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    dlg = document.createElement('dialog'); dlg.className = 'ocpv'; dlg.setAttribute('aria-labelledby', 'ocpv-h');
+    dlg.innerHTML = '<button type="button" class="ocpv-x" aria-label="Sluit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="ocpv-in"><p class="ocpv-kick">Goed om te weten</p><h2 class="ocpv-h" id="ocpv-h" tabindex="-1">Disclaimer en privacy</h2><div class="ocpv-t"><p>Even laden.</p></div></div>';
+    document.body.appendChild(dlg);
+    dlg.querySelector('.ocpv-x').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    return dlg;
+  }
+  function laad() {
+    if (geladen) return Promise.resolve(true);
+    return fetch('/privacy/', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) return false; return r.text().then(function (txt) {
+      var doc = new DOMParser().parseFromString(txt, 'text/html'), blad = doc.querySelector('main .blad'); if (!blad) return false;
+      [].forEach.call(blad.querySelectorAll('script, style, iframe, object, embed, form, [onclick]'), function (e) { e.remove(); });
+      [].forEach.call(blad.querySelectorAll('[id]'), function (e) { e.id = 'pv-' + e.id; });
+      [].forEach.call(blad.querySelectorAll('[aria-labelledby]'), function (e) { e.setAttribute('aria-labelledby', 'pv-' + e.getAttribute('aria-labelledby')); });
+      [].forEach.call(blad.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'); if (h.charAt(0) === '#') a.setAttribute('href', '#pv-' + h.slice(1)); else { a.target = '_blank'; a.rel = 'noopener'; } });
+      var T = bouw().querySelector('.ocpv-t'); T.textContent = ''; [].slice.call(blad.children).forEach(function (c) { T.appendChild(document.importNode(c, true)); });
+      geladen = true; return true; }); }).catch(function () { return false; });
+  }
+  function toon(terug) {
+    if (!window.HTMLDialogElement || !document.createElement('dialog').showModal) return Promise.resolve(false);
+    return laad().then(function (ok) { if (!ok) return false; var d = bouw(); if (!d.open) d.showModal(); d.scrollTop = 0; d.querySelector('.ocpv-h').focus();
+      d.addEventListener('close', function () { try { if (terug && terug.isConnected) terug.focus({ preventScroll: true }); } catch (e) {} }, { once: true }); return true; });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented) return;
+    var h = a.getAttribute('href') || ''; if (!/(^|\/)privacy\/?$/.test(h.split('#')[0].split('?')[0])) return;
+    if (dlg && dlg.contains(a)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // wie zelf een nieuw tabblad vraagt, krijgt dat
+    e.preventDefault();
+    try { if (window.parent !== window && typeof window.parent.ocPrivOpen === 'function') { window.parent.ocPrivOpen(); return; } } catch (x) {}
+    toon(a).then(function (ok) { if (!ok) window.open('/privacy/', '_blank', 'noopener'); });
+  }, true);
+})();

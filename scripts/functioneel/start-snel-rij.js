@@ -20,7 +20,8 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     await gebruik(L.slice(0, 4), -6000); await p.waitForTimeout(500); m = await meet(p);
     ok(m.snel && m.favs && !m.mywork && !m.kaart && m.snL === m.stL && m.fvL === m.rkL && m.rij <= 1, w + ': Onlangs links en de favorieten rechts op één rij, in de kolommen van de zones; geen grote kaart "Laatst gebruikt" meer (' + [m.snL, m.stL, m.fvL, m.rkL] + ')');
     ok(m.tegels.length === 4 && m.tegels[0] === 'laatst' && m.laatst && new Set(m.tegels).size === 4, w + ': de laatst gebruikte tool staat eerst, geen tool twee keer (' + m.tegels + ')');
-    ok(m.H[0] === m.H[1] && m.T[0] === m.T[1] && Math.abs(m.K[0] - m.K[1]) <= 2 && m.kop === true, w + ': zelfde tegels op dezelfde hoogte, de twee titels zien er hetzelfde uit (' + JSON.stringify([m.H, m.T, m.K]) + ')');
+    // v17.90: Onlangs is een rij kleine pillen (hooguit 40 px), de favorieten blijven grote tegels; beide beginnen op dezelfde hoogte, de titels zien er hetzelfde uit
+    ok(m.H[0] <= 40 && m.H[1] >= 90 && m.T[0] === m.T[1] && Math.abs(m.K[0] - m.K[1]) <= 8 && m.kop === true, w + ': Onlangs als kleine pillen, de favorieten als tegels, op dezelfde hoogte, de twee titels zien er hetzelfde uit (' + JSON.stringify([m.H, m.T, m.K]) + ')');
     ok(m.x >= 30 && m.lijn <= 1 && m.breed && m.vol && m.inline === 0 && m.vreemd === '', w + ': een kruisje bij Onlangs, het vak met de stappen blijft gelijk met de grote kaart, niets over de volle breedte, geen inline handlers');
     // een tegel opent de tool
     await p.click('#snel .fav-tile[data-id]'); await p.waitForTimeout(800); ok(await p.evaluate(() => location.hash.length > 1), w + ': een tegel opent de tool'); await p.goBack(); await p.waitForTimeout(600);
