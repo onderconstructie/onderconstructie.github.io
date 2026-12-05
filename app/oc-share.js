@@ -53,7 +53,7 @@
 */
 window.ocShare = (() => {
   const PREFIX = 'oc.share.';
-  const LABEL = { betrokkene:'betrokkenen', taak:'taken', actie:'acties', risico:"risico's", besluit:'besluiten', doel:'doelen', mijlpaal:'mijlpalen', agendapunt:'agendapunten', leerpunt:'leerpunten', omgevingsfactor:'omgevingsfactoren', onderdeel:'onderdelen' };
+  const LABEL = { betrokkene:'betrokkenen', taak:'taken', actie:'acties', risico:"risico's", besluit:'besluiten', doel:'doelen', mijlpaal:'mijlpalen', agendapunt:'agendapunten', leerpunt:'leerpunten', omgevingsfactor:'omgevingsfactoren', onderdeel:'onderdelen', teamlid:'teamleden' };
   const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   // Een datum als JJJJ-MM-DD tonen we zoals in de tools: 15 februari 2027. Andere tekst blijft zoals ze is.
   const datum = v => { const s = String(v || '').trim(), d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T12:00:00') : null;
@@ -156,7 +156,9 @@ window.ocShare = (() => {
     // Elke tekst van elke soort één keer. Wie houdt hem? De bron uit ?van=, dan de rijkste (notitie, wie, wanneer),
     // dan de grootste lijst (meestal het origineel, niet een tool die het overnam), dan de recentste.
     // Mist de gekozen versie een wie of wanneer die een andere bron wel heeft, dan vullen we aan.
-    const score = (s, it) => [s.id === voorkeur ? 1 : 0, (it.note ? 2 : 0) + (it.who ? 1 : 0) + (it.when ? 1 : 0), s.items.length, s.updated || 0];
+    // v17.85: van dezelfde oplevering wint de versie zonder voorvoegsel: dat is de bron zelf (de Productboom), niet een tool die ze doorgaf.
+    // Zo loopt een nieuwe naam in de bron rechtstreeks mee, zonder omweg langs een tussenstap.
+    const score = (s, it) => [s.id === voorkeur ? 1 : 0, isTaak(it.type) && kern(it.text) === norm(it.text) ? 1 : 0, (it.note ? 2 : 0) + (it.who ? 1 : 0) + (it.when ? 1 : 0), s.items.length, s.updated || 0];
     const beter = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
     // Per project: dezelfde tekst in twee projecten is twee items (anders verdwijnt hij uit het ene project)
     const best = new Map(), sl = (s, it) => (it.type === 'actie' ? 'taak' : it.type === 'omgevingsfactor' ? 'risico' : it.type) + '|' + (isTaak(it.type) ? kern(it.text) : norm(it.text)) + '|' + (s.project == null ? '?' : norm(s.project));   // een taak en een actie (of een omgevingsfactor en een risico) met dezelfde tekst zijn één item
@@ -172,7 +174,9 @@ window.ocShare = (() => {
   const isTaak = y => y === 'taak' || y === 'actie';
   function kern(v) { let t = norm(v), w; do { w = t; t = t.replace(/^(mijlpaal|product af)\s*:\s*/, ''); } while (t !== w && t); return t || norm(v); }
   // Staat het er al? De tekst zelf, of (voor een taak) dezelfde oplevering onder een andere naam
-  const alIn = have => { const H = new Set((have || []).map(norm)), K = new Set((have || []).map(kern)); return it => H.has(norm(it.text)) || (isTaak(it.type) && K.has(kern(it.text))); };
+  // tool: wat deze tool overnam en dat intussen een nieuwe naam kreeg, kent ze ook nog onder de oude naam (e.o). Zo komt een tussenstap
+  // die de oude naam nog draagt, niet terug als een tweede taak.
+  const alIn = (have, tool) => { const H = new Set((have || []).map(norm)), K = new Set((have || []).map(kern)); try { const R = tool && register(tool); if (R) R.e.forEach(e => (e.o || []).forEach(x => K.add(kern(x)))); } catch {} return it => H.has(norm(it.text)) || (isTaak(it.type) && K.has(kern(it.text))); };
 
   let styled = false;
   function style() {
@@ -258,7 +262,7 @@ window.ocShare = (() => {
     // Vanzelf overnemen (zie vanzelf hieronder): de tool vroeg zelf om een overname, en de keuze ligt al klaar. Geen venster.
     if (wachtAuto && wachtAuto.tool === self && Date.now() < wachtAuto.tot) {
       const W = wachtAuto; wachtAuto = null;
-      const h = alIn(have), items = W.items.filter(it => types.includes(it.type) && !h(it)).map(({ _k, ...it }) => it);
+      const h = alIn(have, self), items = W.items.filter(it => types.includes(it.type) && !h(it)).map(({ _k, ...it }) => it);
       try { const R = register(self) || { e:[], z:{} }; R.a = [...new Set((R.a || []).concat(W.items.map(x => x._k)))].slice(-2000); bewaarRegister(self, R); onthoud(self, items); } catch {}
       if (items.length) setTimeout(() => meldVanzelf(self, items), 80);
       return Promise.resolve(items);
@@ -269,7 +273,7 @@ window.ocShare = (() => {
       const A = actief(), P = [A.naam].concat(A.oud).filter(Boolean);
       const eigen = s => !!P.length && (s.project != null ? P.some(p => norm(p) === norm(s.project)) : P.some(p => past(s.list, p)));
       const src0 = sources(types, self, van), src = src0.filter(eigen).concat(src0.filter(s => !eigen(s))), terug = document.activeElement;
-      const staatEr = alIn(have);
+      const staatEr = alIn(have, self);
       const vanNaam = van && !src.some(s => s.id === van) ? van : '';
       const vol = s => s.items.every(staatEr), alles = src.length > 0 && src.every(vol);
       // Een lijst van een ander project draagt de naam van dat project, als die niet al in de lijstnaam staat
@@ -447,7 +451,7 @@ window.ocShare = (() => {
         return;
       }
       delete e.bij; delete e.n;
-      if (norm(nu.t) !== norm(e.t)) { if (zelfde(e.t) === 1) ren.push({ v:e.v, oud:e.t, nieuw:nu.t, bron:String(d.tool || e.v), e, gok:nu.gok }); e.t = nu.t; }
+      if (norm(nu.t) !== norm(e.t)) { if (zelfde(e.t) === 1) ren.push({ v:e.v, oud:e.t, nieuw:nu.t, bron:String(d.tool || e.v), e, gok:nu.gok }); e.o = (e.o || []).concat(norm(e.t)).slice(-4); e.t = nu.t; }
       // v4.3: een datum loopt mee (bv. de einddatum van de Projectopdracht als mijlpaal in de Tijdlijn), zolang de kopie nog de vorige datum draagt
       if (typeof nu.d === 'string' && nu.d) { if (e.d && e.d !== nu.d) dat.push({ v:e.v, t:e.t, oud:e.d, nieuw:nu.d, l:e.l, p:e.p, bron:String(d.tool || e.v) }); e.d = nu.d; }
       const k = !!nu.af; if (k !== !!e.k) { if (zelfde(e.t) === 1) kl.push({ v:e.v, t:e.t, af:k, e, bron:String(d.tool || e.v) }); if (k) e.k = 1; else delete e.k; }
@@ -506,7 +510,7 @@ window.ocShare = (() => {
   function zetVanzelf(tool, aan) { try { const k = tool ? 'oc.vanzelf.' + tool : 'oc.vanzelf'; if (aan) localStorage.removeItem(k); else localStorage.setItem(k, '0'); } catch {} }
   const bronNaam = id => { const d = lees(PREFIX + id); return String((d && d.tool) || ({ opdracht:'Projectopdracht', retro:'Retro', beslissingen:'Beslissingslog', notities:'Vergadernotities' })[id] || id); };
   function instel(cfg) { AUTO = cfg && cfg.tool && cfg.paden && cfg.paden.length ? cfg : null; }
-  const MEER = { mijlpaal:'mijlpalen', risico:'risico’s', doel:'doelen', betrokkene:'betrokkenen', actie:'acties', taak:'taken', leerpunt:'leerpunten', besluit:'besluiten', agendapunt:'agendapunten', omgevingsfactor:'omgevingsfactoren' };
+  const MEER = { mijlpaal:'mijlpalen', risico:'risico’s', doel:'doelen', betrokkene:'betrokkenen', actie:'acties', taak:'taken', leerpunt:'leerpunten', besluit:'besluiten', agendapunt:'agendapunten', omgevingsfactor:'omgevingsfactoren' , teamlid:'teamleden' };
   // Deelt deze tool iets via een gedeeld bestand (oc-koppel)? De koppeling zelf weet het; vlak na het laden kan ze nog bezig zijn,
   // dus kijken we ook naar de opslag: een eenheid die meegaat, draagt "gedeeld": true.
   function gedeeldBestand() {
@@ -535,7 +539,7 @@ window.ocShare = (() => {
     // Al overgenomen onder zijn vaste kenmerk (ref)? Dan is een andere tekst geen nieuw item: in een tool die vastlegt (signaal) blijft de kopie
     // bewust de oude tekst dragen, en zou de nieuwe tekst anders als een tweede item binnenkomen.
     const metRef = new Set(R.e.filter(e => e.r).map(e => e.v + '|' + e.r + '|' + norm(e.p || e.l)));
-    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !alIn(have)(k) && !genomen.has(k.bronId + '|' + k.type + '|' + norm(k.text) + '|' + norm(k.project || k.list)) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + norm(k.project || k.list))));
+    const nieuw = kand.filter(k => !al.has(k._k) && !H.has(norm(k.text)) && !alIn(have, AUTO.tool)(k) && !genomen.has(k.bronId + '|' + k.type + '|' + norm(k.text) + '|' + norm(k.project || k.list)) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + norm(k.project || k.list))));
     if (!nieuw.length) return 0;
     // Deel je deze tool via een gedeeld bestand, dan niets vanzelf: een voorstel met één knop. Anders kan je team dubbels krijgen
     // (bv. als de koppeling nog op je toestemming wacht en een collega hetzelfde al in het bestand zette).
@@ -571,7 +575,7 @@ window.ocShare = (() => {
     sources(types, tool).filter(eigen).forEach(s => s.items.forEach(it => { if (types.includes(it.type)) kand.push({ ...it, source:s.tool, bronId:s.id, _k:s.id + '|' + it.type + '|' + norm(it.text) + '|' + proj, _g:s.id + '|' + it.type + '|' + norm(it.text) + '|' + norm(s.project || s.list) }); }));
     const eerste = !R.c[proj]; R.c[proj] = 1;
     const metRef = new Set(R.e.filter(e => e.r).map(e => e.v + '|' + e.r + '|' + norm(e.p || e.l)));
-    const open = kand.filter(k => !H.has(norm(k.text)) && !alIn(have)(k) && !genomen.has(k._g) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + k._g.split('|').pop())));
+    const open = kand.filter(k => !H.has(norm(k.text)) && !alIn(have, tool)(k) && !genomen.has(k._g) && !(k.ref && metRef.has(k.bronId + '|' + k.ref + '|' + k._g.split('|').pop())));
     const nieuw = open.filter(k => !al.has(k._k));
     if (!nieuw.length) { if (eerste) bewaarRegister(tool, R); return 0; }
     R.a = [...new Set(R.a.concat(nieuw.map(x => x._k)))].slice(-2000); bewaarRegister(tool, R);

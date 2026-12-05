@@ -70,7 +70,7 @@ const RE = { retros:[{ id:'rt1', name:'Retro Nieuwe bib sprint 1', date:'2026-11
     await p.click('.ocs-cancel'); } catch (e) { ok(false, 'Systeemkaart: kiezer met acties ' + String(e).slice(0, 100)); }
 
   // 3. Betrokkenenradar -> RACI: hernoemen in de bron werkt de rol bij, wissen geeft een zacht signaal (niets dubbel, niets gewist)
-  await open(p, '/raci/'); await klik(p, 'button[data-oc-types="betrokkene"]'); k = await kiezer(p);
+  await open(p, '/raci/'); await klik(p, 'button[data-oc-types^="betrokkene"]'); k = await kiezer(p);
   await kies(p, ['Schepen van cultuur', 'Bibliotheekteam', 'Vrijwilligers', 'Scholen']);
   const rollen = async () => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('raci.v1')); const m = s.mats.find(x => x.id === s.current) || s.mats[0]; return m.roles.map(r => r.name); });
   ok((await rollen()).join() === 'Schepen van cultuur,Bibliotheekteam,Vrijwilligers,Scholen', 'RACI: vier rollen uit de Betrokkenenradar (' + (await rollen()).join(', ') + ')');
@@ -79,7 +79,7 @@ const RE = { retros:[{ id:'rt1', name:'Retro Nieuwe bib sprint 1', date:'2026-11
   const signaal = await p.evaluate(() => [...document.querySelectorAll('th[data-role]')].map(th => th.querySelector('.name').textContent.trim() + (th.querySelector('.oc-weg') ? ' [' + th.querySelector('.oc-weg').textContent.trim() + ']' : '')));
   ok(signaal.some(s => /^Scholen \[staat niet meer in Betrokkenenradar\]$/.test(s)) && signaal.filter(s => /staat niet meer/.test(s)).length === 1, 'RACI: Scholen (gewist in de bron) krijgt een zacht signaal; Bibliotheekteam (hernoemd, ligt nog klaar) niet (' + signaal.join(' | ') + ')');
   // v4 (meelopen): de hernoemde rol liep bij het openen al mee. In de kiezer staat ze als "staat er al"; niets dubbel.
-  await klik(p, 'button[data-oc-types="betrokkene"]'); k = await kiezer(p);
+  await klik(p, 'button[data-oc-types^="betrokkene"]'); k = await kiezer(p);
   const tb = k.flatMap(s => s.items).find(i => i.t === 'Team bibliotheek');
   ok(!tb || tb.al, 'RACI: na hernoemen in de bron biedt de kiezer Team bibliotheek niet meer als nieuw aan (meegelopen)');
   await p.click('.ocs-cancel'); await p.waitForTimeout(200);

@@ -24,14 +24,14 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
     // in het venster: "alles" bij elke bron
     const kies = p.evaluate(() => ocShare.pick({ types:['taak', 'actie'], self:'raci', title:'Taken overnemen', have:['Online aanvraagformulier'] }).then(v => v.map(i => i.text)));
     await p.waitForSelector('.ocs-back', { timeout:5000 }); await p.waitForTimeout(300);
-    ok(/alles staat er al/.test(await p.locator('.ocs-src:has-text("Productboom")').innerText()) && await p.locator('.ocs-item:not(.al)').count() === 2, w + ': wat er al staat, biedt de kiezer niet meer aan');
+    ok(await p.locator('.ocs-item.al:has-text("Online aanvraagformulier")').count() === 1 && await p.locator('.ocs-item:not(.al)').count() === 2, w + ': wat er al staat, is uitgegrijsd');
     for (const a of await p.locator('.ocs-all').all()) await a.click(); await p.waitForTimeout(200);
     ok(/Neem 2 over/.test(await p.locator('.ocs-ok').innerText()), w + ': alles aangevinkt is 2, niet 3 of 4 (' + await p.locator('.ocs-ok').innerText() + ')');
     await p.locator('.ocs-ok').click(); const g = await kies; ok(g.length === 2 && g.filter(t => /Handleiding/.test(t)).length === 1, w + ': overgenomen: de handleiding één keer');
     // staat de oplevering er al onder de korte naam, dan is de lange uitgegrijsd
-    const k2 = p.evaluate(() => ocShare.pick({ types:['taak', 'actie'], self:'raci', title:'Taken overnemen', have:['Handleiding voor loketmedewerkers', 'Online aanvraagformulier'] }).then(v => v.length));
+    const k2 = p.evaluate(() => ocShare.pick({ types:['taak', 'actie'], self:'raci', title:'Taken overnemen', have:['Mijlpaal: Product af: Handleiding voor loketmedewerkers', 'Online aanvraagformulier'] }).then(v => v.length));
     await p.waitForSelector('.ocs-back', { timeout:5000 }); await p.waitForTimeout(300);
-    ok(await p.locator('.ocs-item.al:has-text("Handleiding")').count() === 1 && await p.locator('.ocs-item:not(.al)').count() === 1 && await p.locator('.ocs-item:not(.al):has-text("Proefversie")').count() === 1, w + ': dezelfde oplevering onder een andere naam "staat er al"; de andere taak niet');
+    ok(/alles staat er al/.test(await p.locator('.ocs-src:has-text("Productboom")').innerText()) && await p.locator('.ocs-item:not(.al)').count() === 1 && await p.locator('.ocs-item:not(.al):has-text("Proefversie")').count() === 1, w + ': dezelfde oplevering onder een andere naam "staat er al"; de andere taak niet');
     await p.keyboard.press('Escape'); await k2; await p.context().close();
   }
   // 2. het Takenbord zelf: Overnemen, alles, Neem over

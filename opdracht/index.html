@@ -3077,6 +3077,15 @@ function ocUndoable(restore) {
 // v17.40: de einddatum gaat als mijlpaal naar de Tijdlijn (en komt van daar niet terug als tussentijdse mijlpaal: zie BRON.mijlpalen); wat je oplevert (één resultaat per regel) wordt de eerste takken van de Productboom
 const EINDE = 'Project klaar';
 const leverRegels = o => String(o.opleveren || '').split(/\n+/).map(r => r.replace(/^[\s•*·-]+/, '').trim()).filter(Boolean).map(r => r.slice(0, 120)).slice(0, 6);
+// Het team als losse namen: de projectleider, dan het kernteam (komma, puntkomma, nieuwe regel of " en " ertussen). Wie al opdrachtgever is of akkoord geeft, staat er al als betrokkene.
+const teamNamen = t => String(t || '').split(/\s*(?:[,;\n]|\s+en\s+)\s*/i).map(x => x.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean).slice(0, 12);
+const naamKern = n => String(n || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+function teamVan(o) {
+  const al = new Set([o.opdrachtgever].concat(vol(o.akkoord)).map(naamKern).filter(Boolean)), uit = [];
+  const erbij = (n, rol) => { const k = naamKern(n); if (!k || al.has(k)) return; al.add(k); uit.push({ naam:n, rol }); };
+  teamNamen(o.projectleider).slice(0, 2).forEach(n => erbij(n, 'Projectleider')); teamNamen(o.kernteam).forEach(n => erbij(n, 'Kernteam'));
+  return uit;
+}
 function ocPublish() {
   ocShare.publish(OC_ID, OC_TOOL, state.opdrachten.filter(o => !o.voorbeeld).map(o => {
     // Het project is klaar tegen de einddatum; het effect komt vaak later. Daarom geen 'tegen' bij het doel zelf.
@@ -3091,7 +3100,9 @@ function ocPublish() {
       ...leverRegels(o).map(t => ({ type:'onderdeel', text:t })),
       ...vol(o.risicos).map(t => ({ type:'risico', text:t })),
       ...(o.opdrachtgever.trim() ? [{ type:'betrokkene', text:o.opdrachtgever.trim(), note:'Opdrachtgever' }] : []),
-      ...vol(o.akkoord).map(t => ({ type:'betrokkene', text:t, note:'Moet akkoord geven' })) ] };
+      ...vol(o.akkoord).map(t => ({ type:'betrokkene', text:t, note:'Moet akkoord geven' })),
+      // v17.85: projectleider en kernteam staan klaar als rol in de RACI-matrix (alleen daar: een eigen soort, geen betrokkene)
+      ...teamVan(o).map(x => ({ type:'teamlid', text:x.naam, note:x.rol })) ] };
   }));
 }
 
@@ -4281,14 +4292,18 @@ const BRON = {
     ser: v => JSON.stringify(v),
     wat: v => `Daar ${v.length === 1 ? 'staat 1 mijlpaal' : `staan ${v.length} mijlpalen`}.` },
   kernteam: { tool:'RACI-matrix', href:'../raci/',
+    // v17.85: de RACI-matrix vult het kernteam aan, ze vervangt het niet. Wie hier al staat, blijft; wie daar een rol kreeg en hier ontbreekt, komt erbij.
+    // De opdrachtgever en de projectleider horen niet in het kernteam; wat uit deze opdracht in de RACI kwam (van: 'opdracht'), komt niet terug.
     lees(o) {
       const d = ocRuw('raci.v1'), m = bronLijst(d && d.mats, o.name); if (!m || !Array.isArray(m.roles)) return null;
-      // v17.41: de opdrachtgever kwam vanzelf uit deze opdracht in de RACI (van: 'opdracht'); hij hoort niet bij het kernteam
-      const t = m.roles.filter(r => r && r.van !== 'opdracht' && zelfde(r.name) !== zelfde(o.opdrachtgever)).map(r => typeof r.name === 'string' ? r.name.trim() : '').filter(Boolean).join(', ').slice(0, 400);
-      return t || null;
+      const nu = teamNamen(o.kernteam), al = new Set(nu.concat(teamNamen(o.projectleider), [o.opdrachtgever], vol(o.akkoord)).map(naamKern).filter(Boolean)), bij = [];
+      m.roles.forEach(r => { const n = r && r.van !== 'opdracht' && typeof r.name === 'string' ? r.name.trim() : '', k = naamKern(n); if (k && !al.has(k)) { al.add(k); bij.push(n); } });
+      BRON.kernteam.bij = bij;
+      if (!bij.length) return o.kernteam.trim() || null;
+      return (o.kernteam.trim() ? o.kernteam.trim().replace(/[\s,;]+$/, '') + ', ' : '') + bij.join(', ').slice(0, 400);
     },
     nu: o => o.kernteam.trim(), heeft: o => !!o.kernteam.trim(), zet(o, v) { o.kernteam = v; }, ser: v => String(v),
-    wat: v => `Daar staat: ${kort(v, 80)}.` },
+    wat(v) { const b = BRON.kernteam.bij || []; return b.length ? `Daar ${b.length === 1 ? 'staat' : 'staan'} ook: ${kort(b.join(', '), 80)}. Wie hier al staat, blijft.` : `Daar staat: ${kort(v, 80)}.`; } },
   // Het budget komt uit Projectbudget: het totaal over de looptijd, met de marge erbij. Zelfde rekenregel als daar.
   budget: { tool:'Projectbudget', lw:'het', href:'../projectbudget/',
     lees(o) {
