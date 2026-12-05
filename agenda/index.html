@@ -2628,7 +2628,8 @@ $('punten').addEventListener('input', e => {
 $('punten').addEventListener('change', e => {
   const f = e.target.dataset.f; if (!f) return;
   const { a, p } = puntVan(e.target); if (!p) return;
-  if (f === 'min') { e.target.value = p.min; return; }
+  // v17.89: een getal dat niet kan (0, negatief, meer dan 480) springt terug, en de tool zegt waarom
+  if (f === 'min') { const v = e.target.value.trim(), m = Math.round(+v); if (v !== '' && !(m >= 1 && m <= 480)) toast('Kies 1 tot 480 minuten. Het punt blijft op ' + p.min + (p.min === 1 ? ' minuut.' : ' minuten.')); e.target.value = p.min; return; }
   p[f] = een(p[f], f === 'wie' ? 80 : 200); save();
 });
 $('punten').addEventListener('focusout', e => {

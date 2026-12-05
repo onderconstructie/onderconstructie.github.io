@@ -26,8 +26,8 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
     await p.waitForSelector('.ocs-back', { timeout:5000 }); await p.waitForTimeout(300);
     ok(await p.locator('.ocs-item.al:has-text("Online aanvraagformulier")').count() === 1 && await p.locator('.ocs-item:not(.al)').count() === 2, w + ': wat er al staat, is uitgegrijsd');
     for (const a of await p.locator('.ocs-all').all()) await a.click(); await p.waitForTimeout(200);
-    ok(/Neem 2 over/.test(await p.locator('.ocs-ok').innerText()), w + ': alles aangevinkt is 2, niet 3 of 4 (' + await p.locator('.ocs-ok').innerText() + ')');
-    await p.locator('.ocs-ok').click(); const g = await kies; ok(g.length === 2 && g.filter(t => /Handleiding/.test(t)).length === 1, w + ': overgenomen: de handleiding één keer');
+    ok(/Neem 2 over/.test(await p.locator('.ocs-back .ocs-ok').innerText()), w + ': alles aangevinkt is 2, niet 3 of 4 (' + await p.locator('.ocs-back .ocs-ok').innerText() + ')');
+    await p.locator('.ocs-back .ocs-ok').click(); const g = await kies; ok(g.length === 2 && g.filter(t => /Handleiding/.test(t)).length === 1, w + ': overgenomen: de handleiding één keer');
     // staat de oplevering er al onder de korte naam, dan is de lange uitgegrijsd
     const k2 = p.evaluate(() => ocShare.pick({ types:['taak', 'actie'], self:'raci', title:'Taken overnemen', have:['Mijlpaal: Product af: Handleiding voor loketmedewerkers', 'Online aanvraagformulier'] }).then(v => v.length));
     await p.waitForSelector('.ocs-back', { timeout:5000 }); await p.waitForTimeout(300);
@@ -37,7 +37,7 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
   // 2. het Takenbord zelf: Overnemen, alles, Neem over
   { const p = await ctx({ width:390, height:844 }); await open(p, '/privacy/', 300); await zet(p, { ...basis, ...bronnen }); await open(p, '/kanban/', 2000);
     const knop = p.locator('[data-oc-types]:visible').first();
-    if (await knop.count()) { await knop.click(); await p.waitForSelector('.ocs-back', { timeout:5000 }); await p.waitForTimeout(300); for (const a of await p.locator('.ocs-all').all()) await a.click(); await p.locator('.ocs-ok').click(); await p.waitForTimeout(1200); }
+    if (await knop.count()) { await knop.click(); await p.waitForSelector('.ocs-back', { timeout:5000 }); await p.waitForTimeout(300); for (const a of await p.locator('.ocs-all').all()) await a.click(); await p.locator('.ocs-back .ocs-ok').click(); await p.waitForTimeout(1200); }
     const t = await p.evaluate(() => localStorage.getItem('sprintflow_kanban_v5') || ''), n = (t.match(/Handleiding voor loketmedewerkers/g) || []).length;
     ok(n === 1 && /Online aanvraagformulier/.test(t) && /Proefversie klaar/.test(t), 'Takenbord (gsm): na "alles" staat de handleiding één keer op het bord (' + n + ')'); await p.context().close(); }
   // 3. de melding: "nieuw" als er meer klaarligt dan wat erbij kwam

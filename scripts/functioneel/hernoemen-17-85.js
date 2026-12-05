@@ -12,7 +12,7 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
     const zet = o => p.evaluate(o => Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))), o), namen = async () => ((await p.evaluate(k => localStorage.getItem(k), key)) || '').match(/(Mijlpaal: Product af: )?Handleiding[^"]*/g) || [];
     await p.goto(B + '/privacy/'); await zet({ 'oc.project':{ name:NB, since:1 }, 'oc-app.projects':[NB], ...bron('Handleiding voor loketmedewerkers') });
     await p.goto(B + url, { waitUntil:'networkidle' }); await p.waitForTimeout(2000);
-    await p.locator(sel).first().click(); await p.waitForSelector('.ocs-back'); await p.waitForTimeout(300); for (const a of await p.locator('.ocs-all').all()) await a.click(); await p.locator('.ocs-ok').click(); await p.waitForTimeout(1200);
+    await p.locator(sel).first().click(); await p.waitForSelector('.ocs-back'); await p.waitForTimeout(300); for (const a of await p.locator('.ocs-all').all()) await a.click(); await p.locator('.ocs-back .ocs-ok').click(); await p.waitForTimeout(1200);
     let n = [...new Set(await namen())]; ok(n.length === 1 && n[0] === 'Handleiding voor loketmedewerkers', tool + ': "alles" neemt de oplevering één keer, in de versie van de bron (' + n.join(' | ') + ')');
     await zet(bron('Handleiding voor het loket')); await p.goto(B + url, { waitUntil:'networkidle' }); await p.waitForTimeout(2500);
     n = [...new Set(await namen())]; const m = await p.evaluate(() => { const e = document.getElementById('ocs-melding'); return e ? e.textContent : ''; });
