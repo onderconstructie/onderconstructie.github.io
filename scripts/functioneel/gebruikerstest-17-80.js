@@ -44,7 +44,7 @@ function inhoud(buf) { let i = buf.lastIndexOf(Buffer.from('PK\x05\x06', 'latin1
   await p.evaluate(() => { zetProject('Vergunningen sneller'); zetProject('Herinrichting onthaal'); renderProject(); ocVolgPlan('project', 'opdracht'); }); await p.waitForTimeout(1800);
   await p.evaluate(() => { showHome(); ocVolgPlan('proces', stepsOf('proces')[0].t.id); }); await p.waitForTimeout(2200);
   await p.locator('#app-toast-btn').click(); await p.waitForTimeout(900);
-  await p.locator('#proj-start button, #proj-start [role=menuitem], #proj-start [role=option], #proj-start li').filter({ hasText: 'Vergunningen sneller' }).first().click(); await p.waitForTimeout(2500);
+  await p.locator('#pjs .pj-open').filter({ hasText: 'Vergunningen sneller' }).first().click(); /* v17.93: "Ander project" opent Je projecten in plaats van het lijstje met namen */ await p.waitForTimeout(2500);
   let s = await p.evaluate(() => ({ nu: projNu(), lopend: startedPaths().join(','), tool: document.documentElement.classList.contains('in-tool') ? current : '', balk: (document.querySelector('.pb-where') || { getAttribute: () => '' }).getAttribute('aria-label') }));
   ok(s.nu === 'Vergunningen sneller' && s.lopend === 'proces' && s.tool === 'stroom' && /stap 1 van 6/.test(s.balk), 'Ander project: het plan begint vanzelf in het gekozen project, op stap 1');
   await p.evaluate(() => { showHome(); zetProject('Herinrichting onthaal'); renderPaths(); renderStart(); }); await p.waitForTimeout(500);
