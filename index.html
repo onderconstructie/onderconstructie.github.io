@@ -2158,10 +2158,10 @@ body.searching #home #tabgroup { display:none !important; }
 .wr-punten .wr-ic { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#fff; border:1px solid #a7f3d0; } .wr-punten .wr-ic svg { width:32px; height:32px; display:block; }
 .wr-punten b { color:var(--slate-900, #0f172a); }
 .wr-film { display:grid; grid-template-columns:44px minmax(0, 1fr); gap:0.875rem; align-items:center; width:100%; min-height:48px; margin-top:0.875rem; padding:0; border:0; border-radius:14px; background:none; color:inherit; font:inherit; font-size:1rem; line-height:1.45; text-align:left; cursor:pointer; }
-.wr-film .wr-ic { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#fff; border:1px solid #a7f3d0; }
+.wr-film .wr-ic { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#fff; border:1px solid #a7f3d0; box-shadow:inset 0 0 0 1px #a7f3d0; }
 .wr-film .wr-ic svg { width:32px; height:32px; display:block; }
 .wr-film b { color:#047857; font-weight:700; text-decoration:underline; text-decoration-color:#a7f3d0; text-underline-offset:3px; }
-.wr-film:hover .wr-ic { border-color:#10b981; }
+@media (hover:hover) { .wr-film:hover .wr-ic { border-color:#10b981; box-shadow:inset 0 0 0 1px #10b981; } }
 .wr-film:focus-visible { outline:2px solid #047857; outline-offset:2px; }
 .wr-film[hidden] { display:none; }
 .wr-acties { display:flex; flex-wrap:wrap; align-items:center; gap:0.25rem 1rem; margin-top:1.5rem; }
@@ -3697,7 +3697,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.94</button></p>
+      <p class="ft-meta"><button class="ft-film ft-inst" id="ft-app" type="button" hidden aria-label="Installeer de app"><img src="/app/icon.svg" alt="" width="22" height="22"><span>Installeer</span></button><span class="ft-dot" aria-hidden="true"></span><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v17.95</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6090,7 +6090,7 @@ async function backup(keys, part) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `onderconstructie-reservekopie-${new Date().toISOString().slice(0, 10)}${part ? '-' + part : ''}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  if (!part) { store.set('backup-at', Date.now()); store.set('backup-snooze', 0); }   // alleen een volledige kopie telt als "laatste reservekopie"
+  if (!part) { store.set('backup-at', Date.now()); store.set('backup-snooze', 0); syncBackupNudge(); }   // alleen een volledige kopie telt als "laatste reservekopie". v17.95: het bericht op Start verdwijnt hier, na het echte bewaren (backup wacht op Schets, dus de knop mag niet vooraf kijken)
   if (!$('data-sheet').hidden) renderData();
 }
 // Alles van Onder Constructie dat de moeite is om te bewaren (ook klaargelegde gegevens van tools die er niet meer zijn)
@@ -7681,7 +7681,7 @@ function syncBackupNudge() {
 }
 $('backup-now').addEventListener('click', e => {
   if (e.currentTarget.dataset.auto) { e.currentTarget.dataset.auto === 'weg' || e.currentTarget.dataset.auto === 'fout' ? autoStart() : autoResume(); return; }
-  backup(userEntries().flatMap(e => e.keys).concat(keysFor(['oc.share.*']))); syncBackupNudge(); appToast('Reservekopie gedownload. Bewaar ze op een veilige plek.'); });
+  backup(userEntries().flatMap(e => e.keys).concat(keysFor(['oc.share.*']))).then(() => { syncBackupNudge(); appToast('Reservekopie gedownload. Bewaar ze op een veilige plek.'); }, () => appToast('De reservekopie downloaden lukte niet. Probeer het opnieuw.')); });
 $('backup-later').addEventListener('click', () => { store.set('backup-snooze', Date.now() + SNOOZE); syncBackupNudge(); });
 
 /* ---------- Automatisch bewaren in een eigen bestand ----------
