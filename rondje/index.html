@@ -461,6 +461,25 @@ details.explain.oc-u .oc-u-noot a, details.explain.oc-u .oc-u-stap-uitleg a, det
 header[data-oc-kop] .oc-kop-acties .menu-wrap { position:relative; inset:auto; transform:none; margin:0; }
 header[data-oc-kop] .oc-kop-acties .menu { max-width:calc(100vw - 1rem); text-align:left; }
 header[data-oc-kop] .oc-kop-acties .menu button { white-space:normal; }
+
+/* v17.96 Het voorbeeld (zelfde balk en knop als in de andere tools) */
+.vb-bar { display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem 0.75rem; margin:0 0 0.875rem; padding:0.5rem 0.5rem 0.5rem 0.75rem; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; font-size:0.875rem; line-height:1.4; color:#78350f; }
+.vb-bar[hidden] { display:none; }
+.vb-bar svg { width:18px; height:18px; flex-shrink:0; color:#b45309; }
+.vb-bar .vb-text { flex:1 1 14rem; min-width:0; display:flex; gap:0.5rem; align-items:flex-start; }
+.vb-bar .vb-btns { display:flex; flex-wrap:wrap; gap:0.375rem; }
+.vb-btn { min-height:44px; padding:0.375rem 0.625rem; border-radius:10px; font:inherit; font-size:0.875rem; font-weight:600; background:#fff; border:1px solid #e2e8f0; cursor:pointer; }
+.vb-wis { color:#b91c1c; border-color:#fecaca; }
+.vb-wis:hover { background:#fef2f2; }
+.vb-eigen { color:#047857; border-color:#a7f3d0; background:#ecfdf5; }
+.vb-eigen:hover { background:#d1fae5; }
+@media (max-width:420px) { .vb-btn { font-size:0.8125rem; padding:0.375rem 0.5rem; } }
+.vb-rij { margin:0.25rem 0 0; }
+.vb-rij[hidden] { display:none; }
+.vb-rij .oc-vb { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0.5rem 1rem; border:0; border-radius:10px; font:inherit; font-weight:600; font-size:0.9375rem; line-height:1.3; cursor:pointer; background:#ecfdf5; color:#047857; box-shadow:inset 0 0 0 1px #a7f3d0; }
+.vb-rij .oc-vb:hover { background:#d1fae5; }
+.vb-btn:focus-visible, .vb-rij .oc-vb:focus-visible { outline:2px solid #047857; outline-offset:2px; }
+@media print { .vb-bar, .vb-rij { display:none !important; } }
 </style>
 <script>
 /* oc-opslag v1 begin */
@@ -1532,6 +1551,11 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
                 
             </div>
 
+            <div class="vb-bar" id="vb-bar" role="note" hidden>
+                <span class="vb-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Dit is een voorbeeld om de tool te verkennen. Het telt niet mee in andere tools.</span></span>
+                <span class="vb-btns"><button type="button" class="vb-btn vb-wis" id="vb-wis">Wis voorbeeld</button><button type="button" class="vb-btn vb-eigen" id="vb-eigen">Maak er mijn eigen van</button></span>
+            </div>
+
             <div class="wissel" id="wissel" role="tablist" aria-label="Weergave">
                 <button type="button" role="tab" id="tab-vul" aria-controls="p-vul" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Rondje</button>
                 <button type="button" role="tab" id="tab-ov" aria-controls="p-ov" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>Overzicht<span class="tel" id="tel"></span></button>
@@ -1564,6 +1588,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
                         <button type="submit" class="btn btn-primary btn-groot" id="rd-start">Start het rondje</button>
                         <p class="status" id="status" role="status" aria-live="polite"></p>
                     </div>
+                    <p class="vb-rij" id="vb-rij" hidden><button type="button" class="oc-vb" id="vb-show">Voorbeeld bekijken</button></p>
                 </form>
 
                 <div id="bezig" hidden>
@@ -2156,7 +2181,7 @@ function load() {
       if (fase === 'rond' && !beurten.length) fase = 'zet';
       const gepast = fase === 'bezig' ? (Array.isArray(s.gepast) ? s.gepast : []).filter(x => rij.includes(x)) : [];
       const cs = s.conceptS && typeof s.conceptS === 'object' ? s.conceptS : {};
-      return { id, naam:eenRegel(s.naam, 60) || standaardNaam(datum), datum, soort:s.soort === 'standup' ? 'standup' : 'gewoon', conceptS:{ d:tekst(cs.d, MAX_T), n:tekst(cs.n, MAX_T), b:tekst(cs.b, MAX_T) }, vraag:eenRegel(s.vraag, MAX_V), mensen, fase, rij, gepast, log: fase === 'bezig' ? (Array.isArray(s.log) ? s.log : []).filter(l => l && (l.a === 'b' || l.a === 'p')).slice(-200).map(l => ({ a:l.a, g:l.g === true })) : [], beurten: fase === 'zet' ? [] : beurten, concept:tekst(s.concept, MAX_T), invoer:tekst(s.invoer, 200) };
+      return { id, naam:eenRegel(s.naam, 60) || standaardNaam(datum), datum, soort:s.soort === 'standup' ? 'standup' : 'gewoon', conceptS:{ d:tekst(cs.d, MAX_T), n:tekst(cs.n, MAX_T), b:tekst(cs.b, MAX_T) }, vraag:eenRegel(s.vraag, MAX_V), mensen, fase, rij, gepast, log: fase === 'bezig' ? (Array.isArray(s.log) ? s.log : []).filter(l => l && (l.a === 'b' || l.a === 'p')).slice(-200).map(l => ({ a:l.a, g:l.g === true })) : [], beurten: fase === 'zet' ? [] : beurten, concept:tekst(s.concept, MAX_T), invoer:tekst(s.invoer, 200), ...(s.voorbeeld === true ? { voorbeeld:true } : {}) };
     });
     if (!sessies.length) { ocKapot(KEY); return leeg(); }
     return { huidig:sessies.some(s => s.id === d.huidig) ? d.huidig : sessies[sessies.length - 1].id, view:d.view === 'ov' ? 'ov' : 'vul', sessies };
@@ -2197,6 +2222,7 @@ function render() {
   $('zet').hidden = s.fase !== 'zet'; $('bezig').hidden = s.fase !== 'bezig'; $('rond').hidden = s.fase !== 'rond';
   if (s.fase === 'zet') tekenZet(); else if (s.fase === 'bezig') tekenBezig(); else tekenRond();
   if (ov || breed()) renderOverzicht();   // op een breed scherm staat het overzicht er altijd naast
+  $('vb-bar').hidden = !s.voorbeeld; $('vb-rij').hidden = !sessieLeeg(s) || s.fase !== 'zet';
   $('oc-restart-row').hidden = !heeftWerk();
 }
 const breed = () => !!(window.matchMedia && matchMedia('(min-width:1100px)').matches);
@@ -2465,6 +2491,41 @@ async function ocWipeAll() {
   toast('Alles gewist', ocUndoable(() => herstel(copy)));
 }
 
+
+/* ---------- Het voorbeeld (v17.96) ----------
+   Een afgerond rondje in de wereld van de andere voorbeelden (het digitaal loket). Het draagt het label voorbeeld: de balk bovenaan zegt dat,
+   de kiezer toont het, en de app telt het niet als werk (de knop heet zoals in de andere tools). Wis voorbeeld haalt het weg, met Ongedaan.
+   Maak er mijn eigen van haalt alleen het label weg: een rondje hoort niet bij een project. */
+function voorbeeld() {
+  const N = ['Sara', 'Jonas', 'Els', 'Ahmed', 'Lotte'];
+  const T = ['Goed plan. Ik wil het wel eerst testen met drie inwoners.', 'De planning is krap. Reken twee weken extra voor de koppeling.', 'Akkoord, als het budget voor opleiding blijft staan.', 'Ik mis nog wie de vragen aan het loket opvangt.', 'Mooi dat het ook op de gsm werkt. De teksten mogen korter.'];
+  const mensen = N.map((naam, i) => ({ id:'vbm' + (i + 1), naam }));
+  return { id:'vb-rondje', naam:'Voorstel digitaal loket', datum:vandaag(), soort:'gewoon', conceptS:leegSU(), vraag:'Wat vind jij van het voorstel voor het digitaal loket?', mensen, fase:'rond', rij:[], gepast:[], log:[], beurten:mensen.map((m, i) => ({ wie:m.id, tekst:T[i], d:'', n:'', b:'', pas:false })), concept:'', invoer:'', voorbeeld:true };
+}
+// zodra je zelf iets invult, verdwijnt de knop (en ze komt terug als je alles weer leegmaakt)
+document.addEventListener('input', () => setTimeout(() => { const s = cur(); $('vb-rij').hidden = !sessieLeeg(s) || s.fase !== 'zet'; }, 0), true);
+$('vb-show').addEventListener('click', () => {
+  nuBewaren();
+  const al = st.sessies.find(x => x.voorbeeld);
+  if (al) { st.huidig = al.id; st.view = 'ov'; status(''); save(); render(); toast('Dit is het voorbeeld'); return; }
+  const c = cur(), vb = voorbeeld();
+  // een onaangeroerd rondje (niets ingevuld, de standaardnaam) maakt plaats voor het voorbeeld
+  if (c && sessieLeeg(c) && c.naam === standaardNaam(c.datum)) st.sessies = st.sessies.filter(x => x !== c);
+  st.sessies.push(vb); st.huidig = vb.id; st.view = 'ov'; status(''); save(); render(); toast('Voorbeeld geladen');
+});
+$('vb-wis').addEventListener('click', () => {
+  nuBewaren();
+  const copy = JSON.parse(JSON.stringify(st));
+  st.sessies = st.sessies.filter(x => !x.voorbeeld);
+  if (!st.sessies.length) st.sessies.push(nieuweSessie());
+  st.huidig = st.sessies[st.sessies.length - 1].id; st.view = 'vul'; status(''); save(); render();
+  toast('Voorbeeld gewist', ocUndoable(() => herstel(copy)));
+});
+$('vb-eigen').addEventListener('click', () => {
+  const s = cur(); if (!s.voorbeeld) return;
+  delete s.voorbeeld; save(); render(); toast('Dit rondje is nu van jou');
+});
+
 /* ---------- Melding met ongedaan maken ---------- */
 function herstel(copy) { st = copy; save(); render(); zeg('Ongedaan gemaakt.'); }
 let undoFn = null, toastTimer = null;
@@ -2515,7 +2576,7 @@ addEventListener('storage', e => { if (e.key === KEY) { st = load(); render(); }
 /* Eén kiezer (blok oc-projectkiezer): wisselen, nieuw rondje, hernoemen en verwijderen met Ongedaan. */
 window.ocPk = ocProjectkiezer('#ocKiezer', {
   woord: 'rondje', meervoud: 'rondjes', lidwoord: 'het', projectnaam: false,
-  lijst: () => st.sessies.map(s => ({ id: s.id, naam: s.naam, info: (s.naam.includes(kortDatum(s.datum)) ? '' : dagMaand(s.datum) + ' · ') + (isSU(s) ? 'Stand-up · ' + meervoud(s.mensen.length, 'deelnemer', 'deelnemers') : s.vraag ? s.vraag.slice(0, 40) : meervoud(s.mensen.length, 'deelnemer', 'deelnemers')) })),
+  lijst: () => st.sessies.map(s => ({ id: s.id, naam: s.naam, voorbeeld: s.voorbeeld === true, info: (s.naam.includes(kortDatum(s.datum)) ? '' : dagMaand(s.datum) + ' · ') + (isSU(s) ? 'Stand-up · ' + meervoud(s.mensen.length, 'deelnemer', 'deelnemers') : s.vraag ? s.vraag.slice(0, 40) : meervoud(s.mensen.length, 'deelnemer', 'deelnemers')) })),
   actief: () => cur().id,
   kies: id => kiesSessie(id),
   nieuw: () => nieuwRondje(false),
@@ -3139,6 +3200,8 @@ window.ocBestand = (function () {
 })();
 /* oc-uitleg v1 einde */
 </script>
+<!-- v17.96: de app weet voor welk project je hier zelf iets deed; een voorbeeld bekijken telt niet (zoals in de andere tools) -->
+<script src="/app/oc-share.js" data-tool="rondje" data-opslag="rondje.v1"></script>
 <script src="/app/oc-menu.js" defer></script>
 </body>
 </html>
