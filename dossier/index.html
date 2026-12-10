@@ -25,7 +25,7 @@
 <meta name="oc:pdca" content="check">
 <meta name="oc:kort" content="Alles over je project in één nota voor de stuurgroep.">
 <meta name="oc:volgorde" content="60">
-<meta name="oc:traject" content="project:10">
+<meta name="oc:traject" content="project:10, proces:9, verandering:10">
 <meta name="oc:opslag" content="dossier.v1, dossier.v1.kapot*">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23f8fafc' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3Cpath d='M9.5 13a1.5 1.5 0 0 1 1.5-1.5h3.8l2 2.5H29a1.5 1.5 0 0 1 1.5 1.5v12a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2z' stroke='%2364748b'/%3E%3Crect x='16.5' y='8.5' width='11' height='12.5' rx='1.5' fill='%23d1fae5' stroke='%2310b981'/%3E%3Cpath d='M19.5 12.5h5' stroke='%2310b981'/%3E%3Cpath d='M9.5 20.5h21v7a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2z' fill='%23f8fafc' stroke='%2364748b'/%3E%3C/svg%3E">
@@ -122,6 +122,9 @@ button { background:none; border:0; cursor:pointer; }
 textarea.field { resize:none; overflow:hidden; line-height:1.45; display:block; }
 input[type="date"].field { font-variant-numeric:tabular-nums; width:auto; min-width:11rem; }
 .datum-veld { display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; }
+.soort-sel { width:auto; min-width:min(100%, 16rem); max-width:100%; min-height:44px; }   /* v17.97 */
+.nk-zin { margin-top:0.375rem; font-size:0.9375rem; color:var(--slate-600); line-height:1.45; overflow-wrap:break-word; }
+.nota-beeld { display:block; width:100%; height:auto; max-height:28rem; object-fit:contain; margin-top:0.625rem; border-radius:10px; background:#fff; box-shadow:inset 0 0 0 1px var(--slate-200); }
 .mini-link { display:inline-flex; align-items:center; min-height:44px; padding:0 0.5rem; border-radius:8px; font-size:0.8125rem; font-weight:600; color:var(--accent-dark); }
 .mini-link:hover { background:var(--accent-50); }
 
@@ -308,6 +311,43 @@ input[type="date"].field { font-variant-numeric:tabular-nums; width:auto; min-wi
 .btn-s:hover:not(:disabled) { border-color:#a7f3d0; background:var(--accent-50); }
 .eerlijk { display:flex; gap:0.5rem; margin-top:0.875rem; padding-top:0.75rem; border-top:1px solid var(--slate-100); font-size:0.8125rem; color:var(--slate-500); line-height:1.45; }
 .eerlijk svg { width:16px; height:16px; flex:none; margin-top:0.125rem; color:var(--slate-400); }
+/* v17.97 Laat je dossier tegenspreken */
+.teg-vink { display:flex; align-items:center; gap:0.5rem; min-height:44px; margin-top:0.375rem; font-size:0.875rem; color:var(--slate-700); cursor:pointer; }
+.teg-vink input { width:20px; height:20px; margin:0; flex:none; accent-color:#0c8660; }
+.teg-knop { width:100%; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; margin-top:0.125rem; background:#ecfdf5; border-color:#a7f3d0; }
+.teg-knop svg { width:18px; height:18px; flex:none; }
+.teg-knop:hover:not(:disabled) { background:#d1fae5; }
+.teg-dlg { position:fixed; inset:auto 0 0 0; margin:0; padding:0; border:0; width:100%; max-width:none; height:min(46rem, 92vh); height:min(46rem, 92dvh); max-height:none; border-radius:20px 20px 0 0; background:var(--wit); color:var(--slate-700); overflow:hidden; }
+.teg-dlg[open] { display:flex; flex-direction:column; }
+.teg-dlg::backdrop { background:rgba(15,23,42,0.45); }
+@media (min-width:640px) { .teg-dlg { inset:0; margin:auto; width:min(42rem, calc(100% - 3rem)); height:min(46rem, calc(100vh - 4rem)); height:min(46rem, calc(100dvh - 4rem)); border-radius:20px; box-shadow:0 24px 60px rgba(15,23,42,0.25); } }
+.teg-kop { flex:none; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.875rem 0.5rem 0.75rem 1.25rem; border-bottom:1px solid var(--slate-200); }
+.teg-kop h2 { font-family:'Bricolage Grotesque', 'DM Sans', sans-serif; font-size:1.25rem; font-weight:700; letter-spacing:-0.02em; color:var(--slate-900); }
+.teg-x { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:12px; background:none; color:var(--slate-500); cursor:pointer; }
+.teg-x svg { width:22px; height:22px; }
+.teg-in { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:1rem 1.25rem 1.25rem; }
+.teg-p { font-size:0.9375rem; line-height:1.5; }
+.teg-noot { margin:0.25rem 0 1rem; font-size:0.8125rem; line-height:1.45; color:var(--slate-500); }
+.teg-chips { display:flex; flex-wrap:wrap; gap:0.375rem; margin:0.625rem 0 0.625rem; padding:0; list-style:none; }
+.teg-chips li { display:inline-flex; align-items:center; gap:0.25rem; max-width:100%; font-size:0.8125rem; line-height:1.3; padding:0.3rem 0.625rem; border-radius:999px; background:var(--slate-100); color:var(--slate-600); overflow-wrap:anywhere; }
+.teg-chips s { color:var(--slate-400); text-decoration-color:var(--slate-300); }
+.teg-chips b { font-weight:600; color:#065f46; }
+.teg-chips svg { width:13px; height:13px; flex:none; color:var(--slate-400); }
+.teg-tekst { background:var(--slate-50); border-radius:14px; box-shadow:inset 0 0 0 1px var(--slate-200); padding:0.875rem 1rem; font-size:0.875rem; line-height:1.55; color:var(--slate-700); white-space:pre-wrap; overflow-wrap:anywhere; }
+.teg-vraag { display:block; color:#047857; padding-bottom:0.75rem; margin-bottom:0.75rem; border-bottom:1px dashed #a7f3d0; }
+.teg-tekst mark { background:#d1fae5; color:#065f46; border-radius:4px; padding:0 0.2rem; }
+.teg-voet { flex:none; padding:0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--slate-200); }
+.teg-nog { display:flex; justify-content:flex-end; gap:0.5rem; }
+.teg-klaar { display:flex; align-items:center; gap:0.75rem; }
+.teg-klaar[hidden], .teg-nog[hidden] { display:none; }
+.teg-ok { flex:1; display:flex; gap:0.625rem; align-items:flex-start; font-size:0.875rem; line-height:1.45; color:#065f46; }
+.teg-ok svg { flex:none; width:20px; height:20px; margin-top:0.1rem; color:#0c8660; }
+.teg-terug { min-height:48px; padding:0 1rem; border:0; border-radius:12px; background:none; font:inherit; font-size:1rem; font-weight:600; color:var(--slate-600); cursor:pointer; }
+.teg-go { min-height:48px; padding:0 1.5rem; border:0; border-radius:999px; background:#0c8660; color:#fff; font:inherit; font-size:1rem; font-weight:600; cursor:pointer; }
+.teg-go:hover { background:#047857; }
+.teg-dlg button:focus-visible { outline:2px solid #047857; outline-offset:2px; }
+@media (max-width:639px) { .teg-nog .teg-go { flex:1; } .teg-klaar { flex-direction:column; align-items:stretch; } }
+@media print { .teg, .teg-dlg { display:none !important; } }
 
 /* Exportweergave: hetzelfde blad, zonder bediening */
 .nota.export { border:0; box-shadow:none; border-radius:0; padding:0; }
@@ -1643,6 +1683,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
     <div class="bed-in">
       <div id="gevonden"></div>
       <div id="voorstel" hidden></div>
+      <div class="datum-veld"><label class="lbl" for="soort" style="margin:0">Nota voor</label><select class="field soort-sel" id="soort"><option value="project">de stuurgroep (project)</option><option value="proces">de proceseigenaar (proces)</option><option value="verandering">de sponsor (verandering)</option></select></div>
       <div class="datum-veld"><label class="lbl" for="datum" style="margin:0">Datum van de nota</label><input class="field" type="date" id="datum"><button type="button" class="mini-link" id="datum-nu" hidden>Vandaag</button></div>
     </div>
   </section>
@@ -1651,6 +1692,14 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
     <div class="papier"><article class="nota" id="nota" aria-label="Nota voor de stuurgroep"></article></div>
     <aside class="zij" aria-label="Wat ontbreekt en delen">
       <section class="card zij-kaart" id="ontbreekt" aria-labelledby="mis-t"></section>
+      <!-- v17.97: tegenspraak vragen aan een AI-tool. De app maakt alleen de tekst; jij kopieert en plakt. -->
+      <section class="card zij-kaart teg" id="teg" aria-labelledby="teg-t">
+        <h2 class="zij-t" id="teg-t">Laat je dossier tegenspreken</h2>
+        <p class="zij-sub">Vraag een AI-tool wat ontbreekt en wat botst. Jij denkt eerst, de AI prikt erin.</p>
+        <label class="teg-vink"><input type="checkbox" id="teg-namen" checked><span>Vervang namen door rollen</span></label>
+        <button type="button" class="btn-s teg-knop" id="teg-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4V14M12 17h.01"/></svg>Vraag tegenspraak</button>
+        <p class="eerlijk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>De app stuurt niets door. Gebruik een AI-tool die je werkgever toelaat.</span></p>
+      </section>
       <section class="card zij-kaart" aria-labelledby="deel-t">
         <h2 class="zij-t" id="deel-t">Delen</h2>
         <p class="zij-sub">Wat uit staat of leeg is, komt niet in de nota.</p>
@@ -1659,6 +1708,15 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
       </section>
     </aside>
   </div>
+
+  <dialog class="teg-dlg" id="teg-dlg" aria-labelledby="teg-h">
+    <div class="teg-kop"><h2 id="teg-h">Lees na voor je kopieert</h2><button type="button" class="teg-x" id="teg-x" aria-label="Sluit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="teg-in" id="teg-in"></div>
+    <div class="teg-voet" id="teg-voet">
+      <div class="teg-nog"><button type="button" class="teg-terug" id="teg-terug">Annuleer</button><button type="button" class="teg-go" id="teg-go">Kopieer</button></div>
+      <div class="teg-klaar" hidden><p class="teg-ok" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever. Lees het antwoord kritisch: de AI kent je werk alleen uit deze tekst.</span></p><button type="button" class="teg-go" id="teg-klaar">Klaar</button></div>
+    </div>
+  </dialog>
 
   <details class="explain" id="hoe-werkt-dit">
     <summary>Hoe werkt dit?</summary>
@@ -2236,6 +2294,19 @@ const TOOLS = [
   { id:'prio',      naam:'Prioriteren',      pad:'../prioriteit/',        key:'prioriteit.v1' },
   { id:'betrokken', naam:'Betrokkenenradar', pad:'../stakeholders/',      key:'stakeholders.v1' },
   { id:'realisme',  naam:'Project Realisme Monitor', pad:'../project-realisme/', key:'realisme.v1' },
+  // v17.97: de tools van Verbeter een proces en Begeleid een verandering. De meeste lezen wat de tool zelf klaarlegt voor andere tools
+  // (oc.share.<tool>): kerncijfers, doelgroepen, acties. Zo rekent het dossier niets na wat de tool al rekende.
+  { id:'stroom',    naam:'Processtroom',     pad:'../stroom/',            key:'oc.share.stroom' },
+  { id:'schildpad', naam:'Schildpad',        pad:'../schildpad/',         key:'oc.share.schildpad' },
+  { id:'visgraat',  naam:'Visgraat',         pad:'../visgraat/',          key:'oc.share.visgraat' },
+  { id:'systeemkaart', naam:'Systeemkaart',  pad:'../systeemkaart/',      key:'systeemkaart.v1' },
+  { id:'veranderprofiel', naam:'Veranderprofiel', pad:'../veranderprofiel/', key:'oc.share.veranderprofiel' },
+  { id:'impact',    naam:'Impactanalyse',    pad:'../impact/',            key:'oc.share.impact' },
+  { id:'klimaat',   naam:'Veranderklimaat',  pad:'../klimaat/',           key:'oc.share.klimaat' },
+  { id:'gedrag',    naam:'Gedrag',           pad:'../gedrag/',            key:'oc.share.gedrag' },
+  { id:'communicatie', naam:'Communicatieplan', pad:'../communicatie/',   key:'oc.share.communicatie' },
+  { id:'weerstand', naam:'Weerstandsscan',   pad:'../weerstand/',         key:'oc.share.weerstand' },
+  { id:'sponsor',   naam:'Sponsorschap',     pad:'../sponsor/',           key:'oc.share.sponsor' },
 ];
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 const link = t => t.pad + (t.geenVan ? '' : '?van=dossier');
@@ -2543,8 +2614,39 @@ const gapGrootte = g => { const a = num(g.asis.value), b = num(g.tobe.value); re
 const clamp10 = v => Math.max(1, Math.min(10, Math.round(+v) || 1));
 const BR_KWADRANT = (c, w) => c >= 6 ? (w >= 6 ? 'Nauw betrekken' : 'Vroeg opzoeken') : (w >= 6 ? 'Op de hoogte houden' : 'In het oog houden');
 
+/* v17.97: wat een tool klaarlegt voor andere tools (oc.share.<tool> = { lists:[{ name, project, items:[{ type, text, note, who, when }] }] }).
+   Per project één item met al zijn lijsten; de kerncijfers (type kerncijfer) apart als sleutel en waarde. Een voorbeeld legt een tool nooit klaar. */
+function deelLees(d) {
+  if (!obj(d) || !Array.isArray(d.lists)) return null;
+  const per = new Map();
+  d.lists.filter(obj).forEach(l => {
+    const proj = str(l.project != null && String(l.project).trim() ? l.project : l.name, 80).replace(/\s+/g, ' ').trim(), s = pk(proj) || '-';
+    const items = arr(l.items).filter(i => obj(i) && typeof i.type === 'string' && str(i.text, 300).trim())
+      .map(i => ({ type:i.type, text:str(i.text, 300).replace(/\s+/g, ' ').trim(), note:str(i.note, 200).replace(/\s+/g, ' ').trim(), who:str(i.who, 120).trim(), when:str(i.when, 40).trim() }));
+    if (!per.has(s)) per.set(s, { name:proj, lists:[], k:{} });
+    const e = per.get(s);
+    items.filter(i => i.type === 'kerncijfer').forEach(i => { if (i.note) e.k[i.text] = i.note; });
+    const rest = items.filter(i => i.type !== 'kerncijfer');
+    if (rest.length) e.lists.push({ name:str(l.name, 80).replace(/\s+/g, ' ').trim(), items:rest });
+  });
+  return [...per.values()].map(e => ({ id:'d:' + (pk(e.name) || '-'), name:e.name, data:{ lists:e.lists, k:e.k },
+    inhoud:e.lists.length > 0 || Object.keys(e.k).some(k => !/(^|\.)(project|analyse|duidelijk)$/.test(k)) }));
+}
+/* Systeemkaart: systeemkaart.v1 = { lists:[{ id, name, els:[{ id, t, n, wie }], ver:[...] }] }. Wat erop staat, per soort.
+   De kringen en hefbomen rekent alleen de tool zelf: het dossier zegt waar je ze vindt. */
+function skLees(d) {
+  if (!obj(d) || !Array.isArray(d.lists)) return null;
+  return d.lists.filter(obj).map((l, i) => {
+    const els = arr(l.els).filter(obj).map(e => ({ t:['gedrag', 'factor', 'uitkomst', 'ingreep'].includes(e.t) ? e.t : 'factor', n:str(e.n, 120).replace(/\s+/g, ' ').trim(), wie:str(e.wie, 80).replace(/\s+/g, ' ').trim() })).filter(e => e.n);
+    const van = t => els.filter(e => e.t === t).map(e => e.t === 'gedrag' && e.wie ? e.wie + ' ' + e.n : e.n);
+    return { id:itemId(l, i), name:str(l.name, 200), voorbeeld:l.voorbeeld === true, data:{ uitkomst:van('uitkomst'), gedrag:van('gedrag'), factor:van('factor'), ingreep:van('ingreep'), wie:[...new Set(els.map(e => e.wie).filter(Boolean))], n:els.length, ver:arr(l.ver).length }, inhoud:els.length > 0 };
+  });
+}
+
 /* De lezers zelf */
 const LEES = {
+  stroom: deelLees, schildpad: deelLees, visgraat: deelLees, veranderprofiel: deelLees, impact: deelLees, klimaat: deelLees, gedrag: deelLees, communicatie: deelLees, weerstand: deelLees, sponsor: deelLees,
+  systeemkaart: skLees,
   opdracht: d => arr(d && d.opdrachten).filter(obj).map((o, i) => { const n = opNorm(o); return { id:itemId(o, i), name:n.name, voorbeeld:o.voorbeeld === true, data:n, inhoud:opInhoud(n) }; }),
   tijdlijn: d => arr(d && d.lists).filter(obj).map((l, i) => { const n = tlNorm(l); return { id:itemId(l, i), name:str(l.name, 200), voorbeeld:l.voorbeeld === true, data:n, inhoud:n.items.length > 0 }; }),
   meetplan: d => arr(d && d.plans).filter(obj).map((p, i) => {
@@ -2806,6 +2908,53 @@ function VOORBEELD() {
       { name:'Directiecomité', contribution:9, willingness:8, next:'Maandelijkse stand van zaken' },
       { name:'Seniorenraad', contribution:4, willingness:3, next:'Toelichten hoe de hulp aan het loket werkt' } ] },
     'realisme.v1': { projects:[{ id:'vb-re', name:N, o:'300', m:'420', p:'650', cap:'3', context:'governance', updated:1 }], current:'vb-re' },
+    // v17.97: wat de tools van Verbeter een proces en Begeleid een verandering klaarleggen, voor hetzelfde verzonnen project
+    'oc.share.stroom': { id:'stroom', tool:'Processtroom', updated:1, lists:[{ name:'Een premieaanvraag behandelen', project:N, items:[
+      ...['Aanvrager', 'Loket', 'Dossierbeheerder', 'Diensthoofd'].map(r => ({ type:'betrokkene', text:r, note:'rol in Een premieaanvraag behandelen' })),
+      { type:'taak', text:'Aanvraag komt binnen op papier', note:'Aanvrager' }, { type:'taak', text:'Volledigheid nakijken', note:'Loket' },
+      { type:'taak', text:'Ontbrekende bijlagen per brief opvragen', note:'Loket' }, { type:'taak', text:'Dossier inhoudelijk beoordelen', note:'Dossierbeheerder' },
+      { type:'taak', text:'Beslissing ondertekenen', note:'Diensthoofd' }, { type:'taak', text:'Beslissing per brief versturen', note:'Loket' } ] }] },
+    'oc.share.schildpad': { id:'schildpad', tool:'Schildpad', updated:1, lists:[{ name:'Een premieaanvraag behandelen', project:N, items:[
+      { type:'actie', text:'Bijlagen nakijken bij de aanvraag zelf', note:'Probleem bij wat erin gaat: de helft van de aanvragen mist een bijlage', who:'Loketverantwoordelijke', when:d(30) },
+      { type:'taak', text:'Aanpakken: een beslissing wacht op een handtekening op papier', note:'Aandachtspunt bij de werkwijze: gemiddeld vijf werkdagen' },
+      { type:'taak', text:'Aanpakken: aanvragers bellen om te weten waar hun dossier staat', note:'Aandachtspunt bij wat eruit komt (600 telefoontjes per week)' } ] }] },
+    'oc.share.visgraat': { id:'visgraat', tool:'Visgraat', updated:1, lists:[{ name:'Waarom duurt een beslissing 21 werkdagen?', project:N, items:[
+      { type:'taak', text:'Oorzaak aanpakken: het formulier zegt niet welke bijlagen nodig zijn', note:'nagegaan, klopt: 40 dossiers nagelezen' },
+      { type:'taak', text:'Tien aanvragers bellen en vragen waar ze vastliepen', note:'oorzaak: de premieregels zijn moeilijk te lezen' },
+      { type:'taak', text:'Nagaan of dit klopt: dossierbeheerders krijgen te veel dossiers tegelijk', note:'waarschijnlijke oorzaak' } ] }] },
+    'systeemkaart.v1': { lists:[{ id:'vb-sk', name:N, els:[
+      { id:'e1', t:'uitkomst', n:'Snelle beslissing voor de aanvrager' }, { id:'e2', t:'gedrag', wie:'Dossierbeheerders', n:'vragen bijlagen per brief op' },
+      { id:'e3', t:'factor', n:'Onvolledige aanvragen' }, { id:'e4', t:'factor', n:'Werkdruk' }, { id:'e5', t:'gedrag', wie:'Aanvragers', n:'bellen naar het loket' },
+      { id:'e6', t:'ingreep', n:'Bijlagen nakijken bij de aanvraag' } ], ver:[{}, {}, {}, {}, {}, {}] }], current:'vb-sk' },
+    'oc.share.veranderprofiel': { id:'veranderprofiel', tool:'Veranderprofiel', updated:1, lists:[{ name:N, project:N, items:[
+      { type:'taak', text:'Leg eerst uit waarom het loket verandert, dan pas hoe' }, { type:'taak', text:'Laat de dossierbeheerders het nieuwe scherm vroeg uitproberen' },
+      { type:'taak', text:'Plan een vaste opvolging na de start, niet alleen een lancering' },
+      { type:'kerncijfer', text:'profiel.type', note:'Overgang' }, { type:'kerncijfer', text:'profiel.inspanning', note:'3' }, { type:'kerncijfer', text:'profiel.project', note:N } ] }] },
+    'oc.share.impact': { id:'impact', tool:'Impactanalyse', updated:1, lists:[{ name:'Impact van het nieuwe loket', project:N, items:[
+      { type:'betrokkene', text:'Dossierbeheerders', note:'zwaarste impact: processen' }, { type:'betrokkene', text:'Loketmedewerkers', note:'zwaarste impact: organisatie en rollen' },
+      { type:'betrokkene', text:'Aanvragers', note:'zwaarste impact: technologie' } ] },
+      { name:'Kerncijfers', project:N, items:[{ type:'kerncijfer', text:'impact.zwaartepunten', note:'Processen, Organisatie en rollen' }, { type:'kerncijfer', text:'impact.max', note:'4' },
+        { type:'kerncijfer', text:'verandering', note:'Een premie vraag je voortaan online aan, van aanvraag tot beslissing.' }] }] },
+    'oc.share.klimaat': { id:'klimaat', tool:'Veranderklimaat', updated:1, lists:[{ name:'Afdeling Wonen', project:N, items:[
+      { type:'betrokkene', text:'Team dossierbeheer', note:'klimaat: Moe maar welwillend' }, { type:'betrokkene', text:'Loket', note:'klimaat: Afwachtend' },
+      { type:'actie', text:'Geen andere nieuwe werkwijze starten tot de zomer', who:'Diensthoofd', when:d(20) } ] },
+      { name:'Kerncijfers', project:N, items:[{ type:'kerncijfer', text:'klimaat.type', note:'Verschilt per team' }] }] },
+    'oc.share.gedrag': { id:'gedrag', tool:'Gedrag', updated:1, lists:[{ name:'Elke aanvraag in het nieuwe scherm', project:N, items:[
+      { type:'betrokkene', text:'Dossierbeheerders', note:'behandelen elke aanvraag in het nieuwe scherm' },
+      { type:'actie', text:'Een vaste helpdesk in de eerste vier weken', who:'Dienst ICT', when:d(60) }, { type:'actie', text:'Het oude formulier afsluiten op de startdag', who:'Tom Claes', when:d(90) } ] }] },
+    'oc.share.communicatie': { id:'communicatie', tool:'Communicatieplan', updated:1, lists:[{ name:N, project:N, items:[
+      { type:'actie', text:'Personeelsvergadering: Dossierbeheerders, Loket · Waarom we overstappen', who:'Els Peeters', when:d(35) },
+      { type:'actie', text:'Nieuwsbrief: Aanvragers · Zo vraag je je premie online aan', who:'Communicatie', when:d(70) },
+      { type:'actie', text:'Teamoverleg: Dossierbeheerders · Wat er in het nieuwe scherm verandert', who:'Sara', when:d(50) },
+      ...['Dossierbeheerders', 'Loket', 'Aanvragers'].map(t => ({ type:'betrokkene', text:t })) ] }] },
+    'oc.share.weerstand': { id:'weerstand', tool:'Weerstandsscan', updated:1, lists:[{ name:'Doelgroepen', project:N, items:[
+      { type:'betrokkene', text:'Dossierbeheerders', note:'dominant: kunnen · knelpunt: tijd om te leren' }, { type:'betrokkene', text:'Loket', note:'dominant: zich aangesproken voelen · knelpunt: nieuwe rol' } ] },
+      { name:'Dossierbeheerders', project:N, items:[{ type:'actie', text:'Twee halve dagen oefenen voor de start', who:'Sara', when:d(45) }] },
+      { name:'Loket', project:N, items:[{ type:'actie', text:'Samen de nieuwe taken van het loket beschrijven', who:'Diensthoofd', when:d(30) }] }] },
+    'oc.share.sponsor': { id:'sponsor', tool:'Sponsorschap', updated:1, lists:[{ name:N, project:N, items:[
+      { type:'betrokkene', text:'Els Peeters', note:'sponsor · afdelingshoofd Wonen' },
+      { type:'taak', text:'Hoe blijf je zichtbaar na de start?' }, { type:'taak', text:'Wie neemt over als jij afwezig bent?' },
+      { type:'kerncijfer', text:'sponsor.niveau', note:'Stevig' }, { type:'kerncijfer', text:'sponsor.thema_zwak', note:'Volhouden' }, { type:'kerncijfer', text:'sponsor.voorlopig', note:'0' } ] }] },
     'oc.share.project-realisme': { id:'project-realisme', tool:'Project Realisme', updated:1, lists:[{ name:N, items:[
       { type:'kerncijfer', text:'realisme.einddatum', note:d(452) }, { type:'kerncijfer', text:'realisme.mensdagen', note:'478.3' }, { type:'kerncijfer', text:'realisme.doorlooptijd', note:'265.7' }, { type:'kerncijfer', text:'realisme.zekerheid', note:'80' }, { type:'kerncijfer', text:'realisme.efficientie', note:'60' } ] }] },
   };
@@ -2816,7 +2965,31 @@ function VOORBEELD() {
 /* ---------- Het dossier zelf: dossier.v1 = { dossiers:[{ id, name, datum, vraag, toelichting, aan:{}, keuze:{}, notas?, besluiten?, voorbeeld? }], current } ----------
    notas: de datums van de nota's die je al maakte (PDF of Kopieer als tekst), oud naar nieuw. Zo weet de nota welke besluiten nieuw zijn.
    besluiten: 'alle' als je bij Besluiten "Alle recente besluiten" koos; anders alleen wat sinds de vorige nota beslist werd. */
-const SECS = [
+/* v17.97: één dossier, drie soorten nota. De soort volgt uit het plan (?soort= in de stap) en blijft bij het dossier.
+   Elke soort heeft haar lezer, haar delen en haar vraag. Wat je per soort als vraag schreef, blijft bewaard (per). */
+const SOORT = {
+  project: { naam:'Projectdossier', plan:'Start een project', kop:'Nota voor de stuurgroep', kiesT:'de stuurgroep',
+    sub:'Alles over je project in één nota voor de stuurgroep.',
+    vraagQ:'Daar draait de vergadering om. Eén vraag per regel, liefst met ja of nee te beantwoorden.',
+    vraagPh:'Bv. Gaan jullie akkoord om de opleiding te verschuiven naar januari?',
+    toelPh:'Bv. De koppeling loopt vier weken uit. Met de opleiding in januari halen we de einddatum nog.',
+    eerst:[['opdracht', 'Projectopdracht'], ['risico', 'Risicomatrix']] },
+  proces: { naam:'Procesdossier', plan:'Verbeter een proces', kop:'Nota voor de proceseigenaar', kiesT:'de proceseigenaar',
+    sub:'Alles over je procesverbetering in één nota voor de proceseigenaar.',
+    vraagQ:'Daar draait het gesprek om. Eén vraag per regel, liefst met ja of nee te beantwoorden.',
+    vraagPh:'Bv. Mogen we de bijlagen voortaan nakijken bij de aanvraag zelf?',
+    toelPh:'Bv. Nu merken we een ontbrekende bijlage pas na twee weken. Dan begint het dossier opnieuw.',
+    eerst:[['stroom', 'Processtroom'], ['visgraat', 'Visgraat']] },
+  verandering: { naam:'Veranderdossier', plan:'Begeleid een verandering', kop:'Nota voor de sponsor', kiesT:'de sponsor',
+    sub:'Alles over je verandering in één nota voor de sponsor.',
+    vraagQ:'Daar draait het gesprek om. Eén vraag per regel, liefst met ja of nee te beantwoorden.',
+    vraagPh:'Bv. Wil jij het nieuwe loket zelf aankondigen op de personeelsvergadering?',
+    toelPh:'Bv. De dossierbeheerders twijfelen nog. Een woord van jou weegt zwaarder dan een mail van het project.',
+    eerst:[['impact', 'Impactanalyse'], ['weerstand', 'Weerstandsscan']] },
+};
+const soortVan = d => d && SOORT[d.soort] ? d.soort : 'project';
+const SI = () => SOORT[soortVan(cur())];
+const SECS_PROJECT = [
   { id:'vraag',     titel:'Wat vragen we aan de stuurgroep?', tools:[] },
   { id:'oog',       titel:'In één oogopslag',          tools:['radar', 'meetplan'] },
   { id:'opdracht',  titel:'Opdracht',                  tools:['opdracht'] },
@@ -2834,7 +3007,38 @@ const SECS = [
   { id:'betrokken', titel:'Wie vraagt extra aandacht', tools:['betrokken'], opt:true },
   { id:'realisme',  titel:'Realistische duur',         tools:['realisme'], opt:true },
 ];
-const SEC = Object.fromEntries(SECS.map(s => [s.id, s]));
+const SECS_PROCES = [
+  { id:'vraag',     titel:'Wat vragen we aan de proceseigenaar?', tools:[] },
+  { id:'oog',       titel:'In één oogopslag',          tools:['meetplan'] },
+  { id:'nu',        titel:'Hoe het nu loopt',          tools:['stroom', 'schildpad'] },
+  { id:'oorzaak',   titel:'Waarom het hapert',         tools:['visgraat', 'systeemkaart'] },
+  { id:'gap',       titel:'Van nu naar beter',         tools:['gap'] },
+  { id:'prio',      titel:'Wat we eerst aanpakken',    tools:['prio'] },
+  { id:'rollen',    titel:'Wie doet wat in het nieuwe proces', tools:['raci'] },
+  { id:'werk',      titel:'Werk',                      tools:['kanban'] },
+  { id:'leerpunten', titel:'Leerpunten',               tools:['leerpunten'] },
+  { id:'retro',     titel:'Terugblik van het team',    tools:['retro'], opt:true },
+];
+// Een veranderdossier gaat over mensen. Wat een persoon beoordeelt (Sponsorschap, betrokkenen per naam) staat klaar, maar gaat pas in de nota als je dat kiest.
+const SECS_VERANDERING = [
+  { id:'vraag',     titel:'Wat vragen we aan de sponsor?', tools:[] },
+  { id:'oog',       titel:'In één oogopslag',          tools:['meetplan'] },
+  { id:'profiel',   titel:'Wat voor verandering is dit', tools:['veranderprofiel'] },
+  { id:'impact',    titel:'Wie het raakt',             tools:['impact'] },
+  { id:'klimaat',   titel:'Ruimte voor iets nieuws',   tools:['klimaat'] },
+  { id:'gedrag',    titel:'Welk gedrag moet veranderen', tools:['gedrag', 'systeemkaart'] },
+  { id:'comm',      titel:'Hoe we het vertellen',      tools:['communicatie'] },
+  { id:'weerstand', titel:'Weerstand',                 tools:['weerstand'] },
+  { id:'betrokken', titel:'Wie vraagt extra aandacht', tools:['betrokken'], opt:true },
+  { id:'sponsor',   titel:'Sponsorschap',              tools:['sponsor'], opt:true },
+  { id:'retro',     titel:'Terugblik van het team',    tools:['retro'], opt:true },
+];
+const SECS_VAN = { project:SECS_PROJECT, proces:SECS_PROCES, verandering:SECS_VERANDERING };
+const secsVan = d => SECS_VAN[soortVan(d)];
+const secs = () => secsVan(cur());
+const SEC_ALL = Object.fromEntries([...SECS_VERANDERING, ...SECS_PROCES, ...SECS_PROJECT].map(s => [s.id, s]));
+// SEC[id]: het deel zoals het in de soort van het open dossier staat (titel, tools, opt)
+const SEC = new Proxy({}, { get:(o, id) => typeof id === 'string' ? (secs().find(s => s.id === id) || SEC_ALL[id]) : undefined });
 const nieuw = name => ({ id:uid(), name: name == null ? ocProject('Mijn project') : name, datum:'', vraag:'', toelichting:'', aan:{}, keuze:{} });
 function norm(x) {
   const n = nieuw(typeof x.name === 'string' ? x.name : 'Naamloos');
@@ -2843,7 +3047,9 @@ function norm(x) {
   if (x.voorbeeld === true && typeof x.vbKeuze === 'string') n.vbKeuze = x.vbKeuze.slice(0, 40);   // v16.53: bij welke projectkeuze het voorbeeld openging
   n.datum = okDate(x.datum) ? x.datum : '';
   n.vraag = str(x.vraag, 1500); n.toelichting = str(x.toelichting, 1500);
-  if (obj(x.aan)) SECS.forEach(s => { if (typeof x.aan[s.id] === 'boolean') n.aan[s.id] = x.aan[s.id]; });
+  if (obj(x.aan)) Object.keys(SEC_ALL).forEach(id => { if (typeof x.aan[id] === 'boolean') n.aan[id] = x.aan[id]; });
+  if (SOORT[x.soort] && x.soort !== 'project') n.soort = x.soort;
+  if (obj(x.per)) { const per = {}; Object.keys(SOORT).forEach(k => { const v = x.per[k]; if (obj(v) && k !== soortVan(n) && (str(v.vraag).trim() || str(v.toelichting).trim())) per[k] = { vraag:str(v.vraag, 1500), toelichting:str(v.toelichting, 1500) }; }); if (Object.keys(per).length) n.per = per; }
   if (obj(x.keuze)) TOOLS.forEach(t => { if (typeof x.keuze[t.id] === 'string' && x.keuze[t.id]) n.keuze[t.id] = x.keuze[t.id].slice(0, 80); });
   const notas = [...new Set(arr(x.notas).filter(okDate))].sort().slice(-24); if (notas.length) n.notas = notas;
   if (x.besluiten === 'alle') n.besluiten = 'alle';
@@ -2877,7 +3083,7 @@ function ocNieuwProject() {
 }
 const cur = () => state.dossiers.find(x => x.id === state.current) || state.dossiers[0];
 // Realistische duur staat standaard aan zodra de Project Realisme Monitor een schatting heeft voor dit project. Wie het zelf uitzette, houdt die keuze.
-const isAan = (d, id) => typeof d.aan[id] === 'boolean' ? d.aan[id] : id === 'realisme' ? !!(M && M.d === d && M.bron.realisme.item) : !SEC[id].opt;
+const isAan = (d, id) => { const s = secsVan(d).find(x => x.id === id); if (!s) return false; return typeof d.aan[id] === 'boolean' ? d.aan[id] : id === 'realisme' ? !!(M && M.d === d && M.bron.realisme.item) : !s.opt; };
 // De vorige nota: de laatst gemaakte nota met een datum vóór die van deze nota.
 const vorigeNota = d => arr(d.notas).filter(x => x < notaDatum(d)).pop() || '';
 // Maak je een PDF of kopieer je de nota als tekst, dan telt ze als gemaakt (een voorbeeld ook, maar dat blijft bij het voorbeeld).
@@ -2890,7 +3096,7 @@ function besluitenVoorNota(d, b) {
   const sinds = genomen.filter(x => dag(x) >= grens);
   return { grens, alle:false, lijst:sinds.slice(0, 8), rest:Math.max(0, sinds.length - 8), totaal:genomen.length };
 }
-const begun = d => !!(d.vraag.trim() || d.toelichting.trim() || d.datum || Object.keys(d.keuze).length || Object.keys(d.aan).length);
+const begun = d => !!(d.vraag.trim() || d.toelichting.trim() || d.datum || Object.keys(d.keuze).length || Object.keys(d.aan).length || (d.per && Object.keys(d.per).length));
 const notaDatum = d => d.datum || vandaag();
 
 /* ---------- Het model: alles wat de nota nodig heeft, in één keer gelezen ---------- */
@@ -2898,11 +3104,12 @@ let M = null;
 function bouwModel() {
   const d = cur(), vb = !!d.voorbeeld, lees = leesAlles(vb);
   const bron = {}, ontbreekt = [], voorstellen = [], kapot = [];
+  const inS = new Set(secsVan(d).flatMap(s => s.tools)), soortTools = TOOLS.filter(t => inS.has(t.id));   // v17.97: alleen de tools van deze soort nota
   TOOLS.forEach(t => {
     const r = lees[t.id];
-    if (r.kapot) kapot.push(t);
+    if (r.kapot && inS.has(t.id)) kapot.push(t);
     const k = kiesItem(t, r, d); bron[t.id] = k;
-    if (!k.item) { ontbreekt.push(t); if (k.hoe === 'voorstel') voorstellen.push({ t, item:k.voorstel }); }
+    if (!k.item && inS.has(t.id)) { ontbreekt.push(t); if (k.hoe === 'voorstel') voorstellen.push({ t, item:k.voorstel }); }
   });
   // Welke projecten kennen de tools? Per naam: in hoeveel tools.
   const namen = new Map();
@@ -2914,8 +3121,8 @@ function bouwModel() {
   }));
   const projecten = [...namen.values()].map(e => ({ name:Object.entries(e.spel).sort((a, b) => b[1] - a[1])[0][0], n:e.tools.size, s:pk(e.name) }))
     .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'nl'));
-  const data = id => bron[id].item ? bron[id].item.data : null;
-  M = { d, vb, lees, bron, ontbreekt, voorstellen, kapot, projecten, data, ietsOpToestel: projecten.length > 0 || TOOLS.some(t => lees[t.id].items.some(x => x.inhoud)) };
+  const data = id => inS.has(id) && bron[id].item ? bron[id].item.data : null;
+  M = { d, vb, lees, bron, ontbreekt, voorstellen, kapot, projecten, data, soortTools, ietsOpToestel: projecten.length > 0 || TOOLS.some(t => lees[t.id].items.some(x => x.inhoud)) };
   return M;
 }
 
@@ -3166,17 +3373,136 @@ const TEASER = {
   realisme: () => { const c = realismeCijfers(M.bron.realisme.item.name, M.vb); return c ? 'Realistisch klaar: ' + fmtLang(c.eind) : 'Schatting in de Monitor'; },
   vraag: () => cur().vraag.trim() ? kort(cur().vraag.split('\n').find(x => x.trim()), 70) : 'Nog geen vraag',
 };
+/* ---------- v17.97: de delen van het Procesdossier en het Veranderdossier ---------- */
+const deelItems = (v, type) => v ? v.lists.flatMap(l => l.items.filter(x => !type || x.type === type)) : [];
+const datumZacht = w => okDate(w) ? fmtDate(w) : w;
+const actieHTML = x => esc(x.text) + ((x.who || x.when) ? `<small>${esc([x.who, x.when && 'tegen ' + datumZacht(x.when)].filter(Boolean).join(' · '))}</small>` : '');
+const actieTekst = x => `- ${x.text}${x.who ? ', ' + x.who : ''}${x.when ? ', tegen ' + datumZacht(x.when) : ''}`;
+const nadruk = t => `<b style="color:#1e293b">${t}</b>`;
+const blokje = (h, inner) => `<div data-oc-keep${h ? ' style="margin-top:1rem"' : ''}>${inner}</div>`;
+// Een tekening die de tool zelf klaarlegde (oc.beeld.<tool>): als afbeelding, nooit als code
+function beeld(tool, naam) {
+  if (M.vb || !naam) return '';
+  try { const b = JSON.parse(localStorage.getItem('oc.beeld.' + tool) || 'null'), l = b && arr(b.lists).find(x => obj(x) && x.name === naam);
+    if (!l || typeof l.svg !== 'string' || !/^\s*<svg[\s>]/.test(l.svg) || l.svg.length > 400000) return '';
+    return `<img class="nota-beeld" alt="${esc(TOOL[tool].naam + ': ' + naam)}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(l.svg)}">`; } catch { return ''; }
+}
+const VG_JA = /^nagegaan, klopt/;
+const vgOorzaak = x => VG_JA.test(x.note) ? x.text.replace(/^Oorzaak aanpakken:\s*/, '') : /^oorzaak: /.test(x.note) ? x.note.replace(/^oorzaak: /, '') : x.text.replace(/^Nagaan of dit klopt:\s*/, '');
+const vgHoe = x => !VG_JA.test(x.note) && /^oorzaak: /.test(x.note) ? x.text : '';
+const SK_DEEL = [['uitkomst', 'Waar het om draait'], ['gedrag', 'Gedrag'], ['ingreep', 'Wat we eraan doen']];
+const skHTML = (k, h) => blokje(h, `<div class="sub-t">Wat het in stand houdt</div>${SK_DEEL.filter(([x]) => k[x].length).map(([x, t]) => `<p class="p">${nadruk(t + ':')} ${esc(k[x].slice(0, 5).join('; '))}${k[x].length > 5 ? esc(` en nog ${k[x].length - 5}`) : ''}</p>`).join('')}<p class="meer-tekst">${esc(`${meer(k.n, 'element', 'elementen')} en ${meer(k.ver, 'verband', 'verbanden')} in de Systeemkaart. De kringen en hefbomen vind je in de tool zelf.`)}</p>`);
+const skTekst = k => [...SK_DEEL.filter(([x]) => k[x].length).map(([x, t]) => `${t}: ${k[x].slice(0, 5).join('; ')}`), 'Kringen en hefbomen: zie de Systeemkaart.'];
+const EFFORT = ['beperkt', 'gemiddeld', 'groot', 'zeer groot'];
+Object.assign(INHOUD, {
+  nu(ex) {
+    const st = M.data('stroom'), sp = M.data('schildpad'); let h = '';
+    if (st) st.lists.slice(0, 2).forEach(l => {
+      const rol = l.items.filter(x => x.type === 'betrokkene').map(x => x.text), stap = l.items.filter(x => x.type === 'taak'), img = beeld('stroom', l.name);
+      h += blokje(h, `<div class="sub-t">${esc(l.name || 'Processtroom')}</div><p class="meer-tekst" style="margin-top:0">${esc([meer(stap.length, 'stap', 'stappen'), rol.length ? meer(rol.length, 'rol', 'rollen') + ': ' + rol.slice(0, 6).join(', ') : ''].filter(Boolean).join(' · '))}</p>`
+        + (img || lijstHTML(stap.slice(0, 8).map(x => esc(x.text) + (x.note ? `<small>${esc(x.note)}</small>` : '')), '→') + meerTekst(stap.length - 8, ['stap', 'stappen'], 'de Processtroom')));
+    });
+    const a = deelItems(sp);
+    if (a.length) h += blokje(h, `<div class="sub-t">Wat beter kan</div><ul class="lijst let">${a.slice(0, 6).map(x => `<li data-oc-keep><i aria-hidden="true">!</i><span>${esc(x.text)}<small>${esc([x.note, x.who, x.when && 'tegen ' + datumZacht(x.when)].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>${meerTekst(a.length - 6, ['punt', 'punten'], 'de Schildpad')}`);
+    return h;
+  },
+  oorzaak(ex) {
+    const v = M.data('visgraat'), sk = M.data('systeemkaart'); let h = '';
+    const a = deelItems(v), ja = a.filter(x => VG_JA.test(x.note)), nog = a.filter(x => !VG_JA.test(x.note));
+    if (a.length) h += blokje(h, (ja.length ? `<div class="sub-t">Nagegaan: dit is een oorzaak</div>${lijstHTML(ja.slice(0, 5).map(x => esc(vgOorzaak(x))), '✓', 'groen')}` : '')
+      + (nog.length ? `<div class="sub-t"${ja.length ? ' style="margin-top:0.75rem"' : ''}>Nog na te gaan</div>${lijstHTML(nog.slice(0, 5).map(x => esc(vgOorzaak(x)) + (vgHoe(x) ? `<small>${esc('Hoe: ' + vgHoe(x))}</small>` : '')), '?')}` : '')
+      + beeld('visgraat', v.lists[0] && v.lists[0].name));
+    if (sk) h += skHTML(sk, !!h);
+    return h;
+  },
+  profiel(ex) {
+    const p = M.data('veranderprofiel'); if (!p) return '';
+    const k = p.k, adv = deelItems(p, 'taak'), lvl = +k['profiel.inspanning'];
+    return blokje(false, (k['profiel.type'] ? `<p class="p">${nadruk(esc(k['profiel.type']))}${lvl >= 1 && lvl <= 4 ? esc(` · inspanning ${EFFORT[lvl - 1]}`) : ''}</p>` : '')
+      + (adv.length ? `<div class="sub-t" style="margin-top:0.625rem">Wat dat vraagt van de aanpak</div>${lijstHTML(adv.slice(0, 5).map(x => esc(x.text)), '→', 'groen')}` : ''));
+  },
+  impact(ex) {
+    const p = M.data('impact'); if (!p) return '';
+    const g = deelItems(p, 'betrokkene'), z = p.k['impact.zwaartepunten'];
+    return (z ? `<p class="p">${nadruk('Zwaartepunten:')} ${esc(z)}</p>` : '') + (g.length ? lijstHTML(g.slice(0, 6).map(x => esc(x.text) + (x.note ? `<small>${esc(x.note)}</small>` : '')), '•') + meerTekst(g.length - 6, ['doelgroep', 'doelgroepen'], 'de Impactanalyse') : '');
+  },
+  klimaat(ex) {
+    const p = M.data('klimaat'); if (!p) return '';
+    const g = deelItems(p, 'betrokkene'), a = deelItems(p, 'actie'), t = p.k['klimaat.type'];
+    return (t ? `<p class="p">${nadruk(esc(t))}</p>` : '') + (g.length ? lijstHTML(g.slice(0, 6).map(x => esc(x.text) + (x.note ? `<small>${esc(x.note.replace(/^klimaat: /, ''))}</small>` : '')), '•') : '')
+      + (a.length ? `<div class="sub-t" style="margin-top:0.75rem">Wat we doen</div>${lijstHTML(a.slice(0, 5).map(actieHTML), '→', 'groen')}` : '');
+  },
+  gedrag(ex) {
+    const g = M.data('gedrag'), sk = M.data('systeemkaart'); let h = '';
+    if (g) g.lists.slice(0, 3).forEach(l => { const w = l.items.find(x => x.type === 'betrokkene'), a = l.items.filter(x => x.type === 'actie');
+      h += blokje(h, `<p class="p">${nadruk(esc(w ? w.text + (w.note ? ' ' + w.note : '') : l.name))}</p>${a.length ? lijstHTML(a.slice(0, 4).map(actieHTML), '→', 'groen') : '<p class="meer-tekst">Nog geen acties.</p>'}`); });
+    if (sk) h += skHTML(sk, !!h);
+    return h;
+  },
+  comm(ex) {
+    const c = M.data('communicatie'); if (!c) return '';
+    const groep = [...new Set(deelItems(c, 'betrokkene').map(x => x.text))], m = deelItems(c, 'actie');
+    return (groep.length ? `<p class="p">${nadruk('Doelgroepen:')} ${esc(groep.join(', '))}</p>` : '')
+      + (m.length ? `<div class="sub-t" style="margin-top:0.75rem">Wat er komt</div>${lijstHTML(m.slice(0, 6).map(actieHTML), '→')}${meerTekst(m.length - 6, ['moment', 'momenten'], 'het Communicatieplan')}` : '');
+  },
+  weerstand(ex) {
+    const w = M.data('weerstand'); if (!w) return '';
+    const dg = w.lists.filter(l => l.name === 'Doelgroepen').flatMap(l => l.items), acts = w.lists.filter(l => l.name !== 'Doelgroepen'), alle = acts.flatMap(l => l.items);
+    return (dg.length ? `<div class="rijen">${dg.slice(0, 6).map(x => { const n = (acts.find(l => l.name === x.text) || { items:[] }).items.length;
+        return `<div class="rij" data-oc-keep><span><b style="font-weight:600;color:#1e293b">${esc(x.text)}</b><small>${esc([x.note, n ? meer(n, 'actie', 'acties') : ''].filter(Boolean).join(' · ') || 'Nog niet gescand')}</small></span></div>`; }).join('')}</div>` : '')
+      + (alle.length ? `<div class="sub-t" style="margin-top:0.875rem">Wat we doen</div>${lijstHTML(alle.slice(0, 5).map(actieHTML), '→', 'groen')}${meerTekst(alle.length - 5, ['actie', 'acties'], 'de Weerstandsscan')}` : '');
+  },
+  sponsor(ex) {
+    const p = M.data('sponsor'); if (!p) return '';
+    const k = p.k, pt = deelItems(p, 'taak');
+    return blokje(false, (k['sponsor.niveau'] ? `<p class="p">${nadruk('Steun: ' + esc(lc(k['sponsor.niveau'])))}${k['sponsor.voorlopig'] === '1' ? ' (voorlopig)' : ''}${k['sponsor.thema_zwak'] ? esc('. Zwakker: ' + lc(k['sponsor.thema_zwak'])) : ''}.</p>` : '<p class="meer-tekst" style="margin-top:0">Nog te weinig stellingen ingevuld voor een oordeel.</p>')
+      + (pt.length ? `<div class="sub-t" style="margin-top:0.75rem">Om samen te bespreken</div>${lijstHTML(pt.slice(0, 4).map(x => esc(x.text)), '•')}` : ''));
+  },
+});
+Object.assign(TEASER, {
+  nu: () => { const st = deelItems(M.data('stroom'), 'taak').length, sp = deelItems(M.data('schildpad')).length; return [st && meer(st, 'stap', 'stappen'), sp && meer(sp, 'punt', 'punten') + ' dat beter kan'].filter(Boolean).join(', ') || 'Hoe het proces nu loopt'; },
+  oorzaak: () => { const v = deelItems(M.data('visgraat')).length, sk = M.data('systeemkaart'); return [v && meer(v, 'oorzaak', 'oorzaken'), sk && 'de Systeemkaart'].filter(Boolean).join(' en '); },
+  profiel: () => M.data('veranderprofiel').k['profiel.type'] || 'De soort verandering',
+  impact: () => M.data('impact').k['impact.zwaartepunten'] ? 'Zwaartepunten: ' + M.data('impact').k['impact.zwaartepunten'] : meer(deelItems(M.data('impact'), 'betrokkene').length, 'doelgroep', 'doelgroepen'),
+  klimaat: () => M.data('klimaat').k['klimaat.type'] || meer(deelItems(M.data('klimaat'), 'betrokkene').length, 'team', 'teams'),
+  gedrag: () => { const g = M.data('gedrag'); return g ? meer(g.lists.length, 'gedrag', 'gedragingen') : 'De Systeemkaart'; },
+  comm: () => meer(deelItems(M.data('communicatie'), 'actie').length, 'moment', 'momenten'),
+  weerstand: () => meer(M.data('weerstand').lists.filter(l => l.name === 'Doelgroepen').flatMap(l => l.items).length, 'doelgroep', 'doelgroepen'),
+  sponsor: () => 'Hoe sterk de sponsor achter de verandering staat',
+});
+// De tekstversie van de nieuwe delen (Kopieer als tekst, en de tekst voor tegenspraak)
+const TEKST = {
+  nu: () => { const st = M.data('stroom'), a = deelItems(M.data('schildpad'));
+    return [...(st ? st.lists.slice(0, 2).flatMap(l => { const stap = l.items.filter(x => x.type === 'taak'), rol = l.items.filter(x => x.type === 'betrokkene').map(x => x.text);
+        return [`${l.name || 'Processtroom'}: ${meer(stap.length, 'stap', 'stappen')}${rol.length ? ', rollen: ' + rol.slice(0, 6).join(', ') : ''}`, ...stap.slice(0, 8).map(x => `- ${x.text}${x.note ? ' (' + x.note + ')' : ''}`)]; }) : []),
+      a.length && 'Wat beter kan:', ...a.slice(0, 6).map(x => `- ${x.text}${x.note ? ' (' + x.note + ')' : ''}`)]; },
+  oorzaak: () => { const a = deelItems(M.data('visgraat')), ja = a.filter(x => VG_JA.test(x.note)), nog = a.filter(x => !VG_JA.test(x.note)), sk = M.data('systeemkaart');
+    return [ja.length && 'Nagegaan, dit is een oorzaak:', ...ja.slice(0, 5).map(x => '- ' + vgOorzaak(x)), nog.length && 'Nog na te gaan:', ...nog.slice(0, 5).map(x => `- ${vgOorzaak(x)}${vgHoe(x) ? ' (hoe: ' + vgHoe(x) + ')' : ''}`), ...(sk ? skTekst(sk) : [])]; },
+  profiel: () => { const p = M.data('veranderprofiel'), lvl = +p.k['profiel.inspanning'];
+    return [p.k['profiel.type'] && p.k['profiel.type'] + (lvl >= 1 && lvl <= 4 ? ', inspanning ' + EFFORT[lvl - 1] : ''), ...deelItems(p, 'taak').slice(0, 5).map(x => '- ' + x.text)]; },
+  impact: () => { const p = M.data('impact'); return [p.k['impact.zwaartepunten'] && 'Zwaartepunten: ' + p.k['impact.zwaartepunten'], ...deelItems(p, 'betrokkene').slice(0, 6).map(x => `- ${x.text}${x.note ? ': ' + x.note : ''}`)]; },
+  klimaat: () => { const p = M.data('klimaat'), a = deelItems(p, 'actie'); return [p.k['klimaat.type'], ...deelItems(p, 'betrokkene').slice(0, 6).map(x => `- ${x.text}${x.note ? ': ' + x.note.replace(/^klimaat: /, '') : ''}`), a.length && 'Wat we doen:', ...a.slice(0, 5).map(actieTekst)]; },
+  gedrag: () => { const g = M.data('gedrag'), sk = M.data('systeemkaart');
+    return [...(g ? g.lists.slice(0, 3).flatMap(l => { const w = l.items.find(x => x.type === 'betrokkene'); return [w ? w.text + (w.note ? ' ' + w.note : '') : l.name, ...l.items.filter(x => x.type === 'actie').slice(0, 4).map(actieTekst)]; }) : []), ...(sk ? skTekst(sk) : [])]; },
+  comm: () => { const c = M.data('communicatie'), g = [...new Set(deelItems(c, 'betrokkene').map(x => x.text))], m = deelItems(c, 'actie');
+    return [g.length && 'Doelgroepen: ' + g.join(', '), m.length && 'Wat er komt:', ...m.slice(0, 6).map(actieTekst)]; },
+  weerstand: () => { const w = M.data('weerstand'), dg = w.lists.filter(l => l.name === 'Doelgroepen').flatMap(l => l.items), alle = w.lists.filter(l => l.name !== 'Doelgroepen').flatMap(l => l.items);
+    return [...dg.slice(0, 6).map(x => `- ${x.text}${x.note ? ': ' + x.note : ''}`), alle.length && 'Wat we doen:', ...alle.slice(0, 5).map(actieTekst)]; },
+  sponsor: () => { const p = M.data('sponsor'), k = p.k;
+    return [k['sponsor.niveau'] ? `Steun: ${lc(k['sponsor.niveau'])}${k['sponsor.voorlopig'] === '1' ? ' (voorlopig)' : ''}${k['sponsor.thema_zwak'] ? '. Zwakker: ' + lc(k['sponsor.thema_zwak']) : ''}.` : 'Nog te weinig stellingen ingevuld voor een oordeel.',
+      ...deelItems(p, 'taak').slice(0, 4).map(x => '- ' + x.text)]; },
+};
 const heeftData = s => s.id === 'vraag' || s.tools.some(id => M.bron[id].item) || (s.id === 'oog' && signalen().length > 0);
 
 /* ---------- Tekenen ---------- */
 function vraagHTML(d, ex, sw = '') {
   const vragen = d.vraag.split('\n').map(x => x.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
-  if (ex) return `<div class="vraag" data-oc-keep><span class="vraag-t">Wat vragen we aan de stuurgroep?</span>${vragen.length > 1 ? lijstHTML(vragen.map(esc), '?') : `<p class="p" style="font-size:1rem;color:#1e293b;font-weight:500">${esc(vragen[0] || '')}</p>`}${d.toelichting.trim() ? `<p class="toel-p">${esc(d.toelichting.trim())}</p>` : ''}</div>`;
+  if (ex) return `<div class="vraag" data-oc-keep><span class="vraag-t">${esc(SEC.vraag.titel)}</span>${vragen.length > 1 ? lijstHTML(vragen.map(esc), '?') : `<p class="p" style="font-size:1rem;color:#1e293b;font-weight:500">${esc(vragen[0] || '')}</p>`}${d.toelichting.trim() ? `<p class="toel-p">${esc(d.toelichting.trim())}</p>` : ''}</div>`;
   const toonToel = !!d.toelichting.trim() || toelOpen;
-  return `<div class="vraag"><div class="vraag-kop"><label class="vraag-t" for="vraag">Wat vragen we aan de stuurgroep?</label>${sw}</div>
-    <p class="vraag-q" id="vraag-q">Daar draait de vergadering om. Eén vraag per regel, liefst met ja of nee te beantwoorden.</p>
-    <textarea class="field" id="vraag" rows="2" maxlength="1500" aria-describedby="vraag-q" placeholder="Bv. Gaan jullie akkoord om de opleiding te verschuiven naar januari?">${esc(d.vraag)}</textarea>
-    ${toonToel ? `<div class="toel"><label class="lbl" for="toel">Korte toelichting <span style="font-weight:400">(niet verplicht)</span></label><textarea class="field" id="toel" rows="2" maxlength="1500" placeholder="Bv. De koppeling loopt vier weken uit. Met de opleiding in januari halen we de einddatum nog.">${esc(d.toelichting)}</textarea></div>`
+  return `<div class="vraag"><div class="vraag-kop"><label class="vraag-t" for="vraag">${esc(SEC.vraag.titel)}</label>${sw}</div>
+    <p class="vraag-q" id="vraag-q">${esc(SI().vraagQ)}</p>
+    <textarea class="field" id="vraag" rows="2" maxlength="1500" aria-describedby="vraag-q" placeholder="${esc(SI().vraagPh)}">${esc(d.vraag)}</textarea>
+    ${toonToel ? `<div class="toel"><label class="lbl" for="toel">Korte toelichting <span style="font-weight:400">(niet verplicht)</span></label><textarea class="field" id="toel" rows="2" maxlength="1500" placeholder="${esc(SI().toelPh)}">${esc(d.toelichting)}</textarea></div>`
       : `<button type="button" class="add-link" id="toel-btn">${ICON.plus}Korte toelichting</button>`}</div>`;
 }
 let toelOpen = false;
@@ -3210,18 +3536,32 @@ function blokHTML(s, ex) {
     ${aan ? `<div class="bron">${bronHTML(s)}</div>${body}` : `<p class="teaser">Niet in de nota. ${esc(TEASER[s.id]())}</p>`}</section>`;
 }
 
+// v17.97: wie in de kop staat, hangt af van de soort. Project: opdrachtgever en projectleider. Verandering: de sponsor en de verandering in één zin.
+function kopWie() {
+  const s = soortVan(M.d);
+  if (s === 'project') { const o = M.data('opdracht'); return o ? [['Opdrachtgever', o.opdrachtgever.trim()], ['Projectleider', o.projectleider.trim()]].filter(x => x[1]) : []; }
+  if (s === 'verandering') { const sp = M.bron.sponsor.item && M.bron.sponsor.item.data, w = sp && sp.lists.flatMap(l => l.items).find(x => x.type === 'betrokkene');
+    return w ? [['Sponsor', w.text + (w.note.replace(/^sponsor\s*·?\s*/, '') ? ', ' + w.note.replace(/^sponsor\s*·?\s*/, '') : '')]] : []; }
+  return [];
+}
+// De verandering in één zin: zoals de Impactanalyse, het Veranderklimaat of het Communicatieplan ze klaarlegde
+function veranderZin() {
+  if (soortVan(M.d) !== 'verandering') return '';
+  for (const id of ['impact', 'communicatie', 'klimaat']) { const b = M.bron[id].item; if (b && b.data.k.verandering) return b.data.k.verandering; }
+  return '';
+}
 function kopHTML(ex) {
-  const d = M.d, o = M.data('opdracht'), wie = o ? [['Opdrachtgever', o.opdrachtgever.trim()], ['Projectleider', o.projectleider.trim()]].filter(x => x[1]) : [];
-  const wieHTML = wie.length ? `<dl class="nk-wie">${wie.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>` : '';
+  const d = M.d, wie = kopWie(), zin = veranderZin();
+  const wieHTML = (zin ? `<p class="nk-zin">${esc(zin)}</p>` : '') + (wie.length ? `<dl class="nk-wie">${wie.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>` : '');
   if (ex) return wieHTML;
-  return `<header class="nk"><div class="nk-boven"><span class="nk-soort">Nota voor de stuurgroep</span><span class="nk-datum">${esc(fmtLang(notaDatum(d)))}</span></div>
+  return `<header class="nk"><div class="nk-boven"><span class="nk-soort">${esc(SI().kop)}</span><span class="nk-datum">${esc(fmtLang(notaDatum(d)))}</span></div>
     <p class="nk-titel">${esc(d.name.trim() || 'Naamloos')}</p>${wieHTML}</header>`;
 }
 
 function renderNota() {
   const a = document.activeElement, id = a && a.id, s0 = a && a.selectionStart, s1 = a && a.selectionEnd;
-  $('nota').innerHTML = kopHTML(false) + SECS.map(s => blokHTML(s, false)).join('')
-    + (M.ontbreekt.length === TOOLS.length && $('vb-start').hidden ? `<p class="hint-geen" style="margin-top:1rem">Geen enkele tool kent ‘${esc(kort(M.d.name, 50))}’ nog. ${M.projecten.length ? 'Kies hierboven een project dat de tools wel kennen, of vul' : 'Vul'} eerst een tool in, zoals de <a href="../opdracht/" style="color:#92400e;font-weight:600">Projectopdracht</a>.</p>` : '');
+  $('nota').innerHTML = kopHTML(false) + secs().map(s => blokHTML(s, false)).join('')
+    + (M.ontbreekt.length === M.soortTools.length && $('vb-start').hidden ? `<p class="hint-geen" style="margin-top:1rem">Geen enkele tool kent ‘${esc(kort(M.d.name, 50))}’ nog. ${M.projecten.length ? 'Kies hierboven een project dat de tools wel kennen, of vul' : 'Vul'} eerst een tool in, zoals de <a href="${esc(link(TOOL[SI().eerst[0][0]]))}" style="color:#92400e;font-weight:600">${esc(SI().eerst[0][1])}</a>.</p>` : '');
   document.querySelectorAll('#nota textarea').forEach(autosize);
   if (id && (id === 'vraag' || id === 'toel')) { const el = $(id); if (el) { el.focus({ preventScroll:true }); try { el.setSelectionRange(s0, s1); } catch {} } }
 }
@@ -3243,6 +3583,8 @@ function samenvat(id, x) {
     leerpunten:meer((v.goed ? v.goed.length : 0) + (v.anders ? v.anders.length : 0), 'leerpunt', 'leerpunten'),
     boom:meer(v.delen ? v.delen.length : 0, 'deel', 'delen'), retro:meer(v.n || 0, 'kaartje', 'kaartjes'),
     swot:meer(v.n || 0, 'punt', 'punten'),
+    stroom:'een processtroom', schildpad:'een schildpad', visgraat:'een visgraat', systeemkaart:meer(v.n || 0, 'element', 'elementen'), veranderprofiel:'een veranderprofiel',
+    impact:'een impactanalyse', klimaat:'een klimaatanalyse', gedrag:'een gedragsplan', communicatie:'een communicatieplan', weerstand:'een weerstandsscan', sponsor:'een sponsorschap',
     gap:meer(v.gaps ? v.gaps.length : 0, 'thema', "thema's"), prio:meer(v.items ? v.items.length : 0, 'item', 'items'), betrokken:meer(v.items ? v.items.length : 0, 'betrokkene', 'betrokkenen'), realisme:'een schatting' })[id] || '';
 }
 function renderVoorstel() {
@@ -3262,7 +3604,7 @@ function renderOntbreekt() {
   else if (!mis.length) h += `<p class="zij-sub">Bekijk bovenaan of die lijsten bij je project horen.</p>`;
   else {
     // Eerst de tools waar elke nota op steunt, daarna wat er ook bij kan.
-    const OPT = new Set(SECS.filter(x => x.opt || x.erbij).flatMap(x => x.tools)), kern = mis.filter(t => !OPT.has(t.id)), extra = mis.filter(t => OPT.has(t.id));
+    const OPT = new Set(secs().filter(x => x.opt || x.erbij).flatMap(x => x.tools)), kern = mis.filter(t => !OPT.has(t.id)), extra = mis.filter(t => OPT.has(t.id));
     const li = t => {
       const b = M.bron[t.id], k = M.lees[t.id].kapot;
       const sel = !k && b.met.length && !d.voorbeeld ? `<select class="bron-sel" data-keuze="${t.id}" aria-label="Een lijst uit ${esc(t.naam)} kiezen"><option value="">${b.hoe === 'nee' ? 'Weggelaten. Toch een lijst kiezen?' : 'Of kies een lijst uit deze tool'}</option>${b.met.map(x => `<option value="${esc(x.id)}">${esc(kort(x.label || x.name || 'Naamloos', 48))}</option>`).join('')}</select>` : '';
@@ -3277,7 +3619,14 @@ function renderTabs() {
   if (window.ocPk) ocPk.teken();
 }
 function renderHead() {
-  const d = cur();
+  const d = cur(), si = SOORT[soortVan(d)];
+  // v17.97: de kop van de tool zegt welk dossier dit is
+  const h1 = document.querySelector('h1.title'), sub = document.querySelector('header .subtitle');
+  if (h1 && h1.textContent !== si.naam) h1.textContent = si.naam;
+  if (sub && sub.textContent !== si.sub) sub.textContent = si.sub;
+  document.title = si.naam + ' – Onder Constructie';
+  if ($('soort').value !== soortVan(d)) $('soort').value = soortVan(d);
+  const vs = $('vb-start').querySelector('span'); if (vs && vs.dataset.soort !== soortVan(d)) { vs.dataset.soort = soortVan(d); vs.innerHTML = `Het dossier bundelt wat je in de andere tools invulde tot één nota voor ${esc(si.kiesT)}. Op dit toestel staat nog niets. Vul eerst een tool in, zoals de ${si.eerst.map(([id, n]) => `<a href="${esc(TOOL[id].pad)}">${esc(n)}</a>`).join(' of de ')}, of bekijk een voorbeeld.`; }
   $('vb-bar').hidden = !d.voorbeeld;
   if (document.activeElement !== $('datum')) $('datum').value = notaDatum(d);
   $('datum-nu').hidden = !d.datum || d.datum === vandaag();
@@ -3288,7 +3637,7 @@ function renderStart() {
 }
 function afgeleid() { bouwModel(); renderTabs(); renderStart(); renderGevonden(); renderVoorstel(); renderNota(); renderOntbreekt(); }
 const afgeleidSoon = (() => { let t = 0; return () => { clearTimeout(t); t = setTimeout(afgeleid, 250); }; })();
-function render() { renderHead(); afgeleid(); }
+function render() { soortUitPlan(); renderHead(); afgeleid(); }
 function autosize(el) { if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
 
 /* ---------- Melding met Ongedaan ---------- */
@@ -3306,6 +3655,21 @@ $('toast-btn').addEventListener('click', () => {
   else if (undoFn) { undoFn = null; toast('Ongedaan maken kan niet meer: er is intussen iets veranderd'); return; }
   $('toast').classList.remove('show');
 });
+/* v17.97: van soort wisselen. De vraag en de toelichting horen bij een soort: ze schuiven mee naar per[soort] en komen terug als je terugwisselt. */
+function zetSoort(d, s) {
+  const was = soortVan(d); if (!SOORT[s] || s === was) return false;
+  const per = Object.assign({}, d.per);
+  if (d.vraag.trim() || d.toelichting.trim()) per[was] = { vraag:d.vraag, toelichting:d.toelichting }; else delete per[was];
+  const nu = per[s] || { vraag:'', toelichting:'' }; d.vraag = nu.vraag; d.toelichting = nu.toelichting; delete per[s];
+  if (Object.keys(per).length) d.per = per; else delete d.per;
+  if (s === 'project') delete d.soort; else d.soort = s;
+  toelOpen = false; return true;
+}
+// Uit een plan geopend (?soort=proces): die soort geldt voor elk dossier dat je in deze sessie opent, tot je zelf een andere kiest.
+const URL_SOORT = (() => { try { const v = new URLSearchParams(location.search).get('soort'); return SOORT[v] ? v : ''; } catch { return ''; } })();
+const soortGezet = new Set();
+function soortUitPlan() { const d = cur(); if (!URL_SOORT || soortGezet.has(d.id)) return; soortGezet.add(d.id); if (zetSoort(d, URL_SOORT) && (begun(d) || d.voorbeeld)) save(); }
+$('soort').addEventListener('change', e => { const d = cur(); soortGezet.add(d.id); if (zetSoort(d, e.target.value)) { save(); render(); } });
 function snapshot() { const copy = JSON.parse(JSON.stringify(state)); return () => { state = copy; }; }
 
 /* ---------- Invoer ---------- */
@@ -3379,9 +3743,16 @@ $('example').addEventListener('click', () => {
   if (bestaand) { state.current = bestaand.id; save(); render(); toast('Dit is het voorbeeld'); return; }
   let d = cur();
   if (begun(d)) { d = nieuw(''); state.dossiers.push(d); state.current = d.id; }
-  Object.assign(d, { name:VBN, voorbeeld:true, datum:'', aan:{ gap:true, realisme:true }, keuze:{}, notas:[plus(-30)],
-    vraag:'Gaan jullie akkoord om de opleiding van de dossierbeheerders te verschuiven naar januari?\nKrijgt de dienst ICT tot de zomer 2 dagen per week extra voor de koppeling?',
-    toelichting:'De koppeling met het dossierbeheer loopt vier weken uit. Met de opleiding in januari halen we de einddatum nog.' });
+  // v17.97: een vraag per soort; die van de open soort staat in vraag, de andere in per
+  const VB_VRAAG = {
+    project:{ vraag:'Gaan jullie akkoord om de opleiding van de dossierbeheerders te verschuiven naar januari?\nKrijgt de dienst ICT tot de zomer 2 dagen per week extra voor de koppeling?',
+      toelichting:'De koppeling met het dossierbeheer loopt vier weken uit. Met de opleiding in januari halen we de einddatum nog.' },
+    proces:{ vraag:'Mogen we de bijlagen voortaan nakijken bij de aanvraag zelf, aan het loket?\nMag een beslissing digitaal ondertekend worden?',
+      toelichting:'De helft van de aanvragen mist een bijlage. Dat merken we nu pas na twee weken, en dan begint het dossier opnieuw.' },
+    verandering:{ vraag:'Wil jij het nieuwe loket zelf aankondigen op de personeelsvergadering?\nMag het team dossierbeheer tot de zomer geen andere nieuwe werkwijze krijgen?',
+      toelichting:'De dossierbeheerders zijn moe maar welwillend. Een woord van jou weegt zwaarder dan een mail van het project.' } };
+  const so = soortVan(d), per = {}; Object.keys(VB_VRAAG).forEach(k => { if (k !== so) per[k] = VB_VRAAG[k]; });
+  Object.assign(d, { name:VBN, voorbeeld:true, datum:'', aan:{ gap:true, realisme:true }, keuze:{}, notas:[plus(-30)], vraag:VB_VRAAG[so].vraag, toelichting:VB_VRAAG[so].toelichting, per });
   try { const ap = JSON.parse(localStorage.getItem('oc.project')); d.vbKeuze = ap && ap.name ? String(ap.since || ap.name) : ''; } catch { d.vbKeuze = ''; }   // v16.53: bij welke projectkeuze het voorbeeld openging
   toelOpen = false; save(); render();
   toast('Voorbeeld geladen');
@@ -3427,7 +3798,7 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
   try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch { return false; }
 }
-const heeftNota = () => { bouwModel(); return SECS.some(s => isAan(M.d, s.id) && heeftData(s) && (s.id === 'vraag' ? M.d.vraag.trim() : INHOUD[s.id](true))); };
+const heeftNota = () => { bouwModel(); return secs().some(s => isAan(M.d, s.id) && heeftData(s) && (s.id === 'vraag' ? M.d.vraag.trim() : INHOUD[s.id](true))); };
 
 // Exportweergave: hetzelfde blad, zonder bediening. Wat uit staat of leeg is, valt weg.
 function buildExport() {
@@ -3435,9 +3806,9 @@ function buildExport() {
   const d = M.d, node = document.createElement('div');
   node.className = 'nota export';
   node.style.cssText = 'container-type:inline-size;width:100%';
-  node.innerHTML = kopHTML(true) + SECS.map(s => blokHTML(s, true)).join('');
+  node.innerHTML = kopHTML(true) + secs().map(s => blokHTML(s, true)).join('');
   const datumTekst = fmtLang(notaDatum(d));
-  return { node, title: d.name.trim() || 'Projectdossier', subtitle: 'Nota voor de stuurgroep' + (d.datum ? ' van ' + datumTekst : '') + (d.voorbeeld ? ' (voorbeeld)' : ''), datum: datumTekst };
+  return { node, title: d.name.trim() || SI().naam, subtitle: SI().kop + (d.datum ? ' van ' + datumTekst : '') + (d.voorbeeld ? ' (voorbeeld)' : ''), datum: datumTekst };
 }
 
 /* PDF op A4 met in de voet de projectnaam en het paginanummer. Zelfde bibliotheken en kop als ocExport;
@@ -3452,7 +3823,7 @@ const pdfVoet = (() => {
     const head = document.createElement('div');
     head.style.cssText = 'display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:2px solid #10b981;padding-bottom:12px;margin-bottom:20px;';
     head.innerHTML = '<div><div style="font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#1e293b"></div><div style="font-size:14px;color:#64748b;margin-top:2px"></div></div><div style="font-size:12px;color:#94a3b8;white-space:nowrap"></div>';
-    head.children[0].children[0].textContent = b.title; head.children[0].children[1].textContent = 'Nota voor de stuurgroep' + (cur().voorbeeld ? ' (voorbeeld)' : ''); head.children[1].textContent = b.datum;
+    head.children[0].children[0].textContent = b.title; head.children[0].children[1].textContent = SI().kop + (cur().voorbeeld ? ' (voorbeeld)' : ''); head.children[1].textContent = b.datum;
     wrap.append(head, b.node); document.body.appendChild(wrap);
     return wrap;
   }
@@ -3521,14 +3892,15 @@ const pdfVoet = (() => {
 
 function alsTekst() {
   bouwModel();
-  const d = M.d, L = [], blok = (kop, regels) => { regels = regels.filter(Boolean); if (regels.length) L.push(kop, ...regels, ''); };
+  const d = M.d, L = [], B = {}; let nu = '';
+  const blok = (kop, regels) => { regels = regels.filter(Boolean); if (regels.length) B[nu] = [SEC[nu] ? SEC[nu].titel : kop, regels]; };   // v17.97: per deel bewaard, op het einde in de volgorde van de soort
   const o = M.data('opdracht');
-  L.push(d.name.trim() || 'Projectdossier', `Nota voor de stuurgroep, ${fmtLang(notaDatum(d))}`);
-  if (o) { const w = [o.opdrachtgever.trim() && 'Opdrachtgever: ' + o.opdrachtgever.trim(), o.projectleider.trim() && 'Projectleider: ' + o.projectleider.trim()].filter(Boolean).join(' · '); if (w) L.push(w); }
+  L.push(d.name.trim() || SI().naam, `${SI().kop}, ${fmtLang(notaDatum(d))}`);
+  { const z = veranderZin(), w = kopWie().map(x => x[0] + ': ' + x[1]).join(' · '); if (z) L.push(z); if (w) L.push(w); }
   L.push('');
   const aan = id => isAan(d, id) && heeftData(SEC[id]);
-  if (aan('vraag')) blok('Wat vragen we aan de stuurgroep?', [...d.vraag.split('\n').map(x => x.trim().replace(/^[-•*]\s*/, '')).filter(Boolean).map(x => '- ' + x), d.toelichting.trim() && '\n' + d.toelichting.trim()]);
-  if (aan('oog')) {
+  if ((nu = 'vraag') && aan('vraag')) blok('Wat vragen we aan de stuurgroep?', [...d.vraag.split('\n').map(x => x.trim().replace(/^[-•*]\s*/, '')).filter(Boolean).map(x => '- ' + x), d.toelichting.trim() && '\n' + d.toelichting.trim()]);
+  if ((nu = 'oog') && aan('oog')) {
     const r = M.data('radar'), mp = M.data('meetplan'), regels = [];
     if (r) { const st = radarStand(r.scores); regels.push(`Stand: ${st.label} (${st.n} van ${CATS.length} beoordeeld)`);
       CATS.filter(c => r.scores[c.id] === 1 || r.scores[c.id] === 2).sort((a, b) => r.scores[a.id] - r.scores[b.id]).forEach(c => regels.push(`- ${c.label}: ${r.scores[c.id] === 1 ? 'zwaar probleem' : 'licht probleem'}${r.toelichtingen[c.id] ? '. ' + r.toelichtingen[c.id] : ''}`));
@@ -3537,7 +3909,7 @@ function alsTekst() {
     if (mp) { regels.push((regels.length ? '\n' : '') + 'Doelen en hoe ver we staan:'); mp.doelen.slice(0, 5).forEach(x => { const inds = x.inds.filter(i => i.name.trim()); regels.push(`- ${x.text || 'Doel zonder naam'}`, ...inds.slice(0, 3).map(i => { const st = mpStand(i); return `  ${i.name.trim()}: ${lc(st.woorden)}${st.cijfers ? '. ' + st.cijfers : ''}`; })); }); }
     blok('In één oogopslag', regels);
   }
-  if (aan('opdracht') && o) {
+  if ((nu = 'opdracht') && aan('opdracht') && o) {
     const ms = tlAan() ? [] : o.mijlpalen.filter(m => m.text.trim()).slice().sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : 1), gew = opGewijzigd(o);
     const doelen = isAan(d, 'oog') && M.data('meetplan') ? [] : vol(o.doelen);
     blok('Opdracht', [opGetekend(o) ? `${gew.length ? 'Gewijzigd na akkoord. ' : ''}Afgetekend op ${fmtLang(o.teken.datum)} door ${o.teken.naam.trim()}.` : opGepland(o) ? `Aftekenen gepland op ${fmtLang(o.teken.datum)} door ${o.teken.naam.trim()}.` : 'Nog niet afgetekend.',
@@ -3546,41 +3918,113 @@ function alsTekst() {
       vol(o.binnen).length && 'Valt erbinnen: ' + vol(o.binnen).join('; '), vol(o.buiten).length && 'Valt erbuiten: ' + vol(o.buiten).join('; '),
       o.einddatum && 'Klaar tegen ' + fmtLang(o.einddatum), ...opKader(o), ...ms.map(m => `- ${m.date ? fmtDate(m.date) : 'zonder datum'}: ${m.text.trim()} (${lc(mijlpaalStand(m).t)})`)]);
   }
-  if (aan('boom')) { const b = M.data('boom'); blok('Wat leveren we op', b.delen.slice(0, 8).map(x => `- ${x.text}${x.onder.length ? ': ' + x.onder.slice(0, 6).join(', ') : ''}`)); }
-  if (aan('mijlpalen')) blok('Mijlpalen', M.data('tijdlijn').items.map(m => `- ${m.date ? fmtDate(m.date) : 'zonder datum'}: ${m.text} (${lc(tlStand(m).t)}${m.orig ? ', eerst gepland op ' + fmtDate(m.orig) : ''}${m.who ? ', ' + m.who : ''})`));
-  if (aan('risico')) { const r = M.data('risico'), open = r.items.filter(x => x.status !== 'klaar').sort((a, b) => (b.kans * b.impact - a.kans * a.impact) || (b.impact - a.impact));
+  if ((nu = 'boom') && aan('boom')) { const b = M.data('boom'); blok('Wat leveren we op', b.delen.slice(0, 8).map(x => `- ${x.text}${x.onder.length ? ': ' + x.onder.slice(0, 6).join(', ') : ''}`)); }
+  if ((nu = 'mijlpalen') && aan('mijlpalen')) blok('Mijlpalen', M.data('tijdlijn').items.map(m => `- ${m.date ? fmtDate(m.date) : 'zonder datum'}: ${m.text} (${lc(tlStand(m).t)}${m.orig ? ', eerst gepland op ' + fmtDate(m.orig) : ''}${m.who ? ', ' + m.who : ''})`));
+  if ((nu = 'risico') && aan('risico')) { const r = M.data('risico'), open = r.items.filter(x => x.status !== 'klaar').sort((a, b) => (b.kans * b.impact - a.kans * a.impact) || (b.impact - a.impact));
     const nog = arr(r.teSchatten);
     blok("Risico's", [...(open.length ? open.slice(0, 5).map(x => `- ${x.name} (${riNiveau(x.kans * x.impact).naam.toLowerCase()}, score ${x.kans * x.impact})${x.maatregel ? '. Maatregel: ' + x.maatregel : '. Nog geen maatregel'}${x.eigenaar ? '. Eigenaar: ' + x.eigenaar : ''}`) : r.items.length ? ["Alle risico's staan onder controle."] : []),
       ...(nog.length ? [`Nog in te schatten: ${nog.slice(0, 5).join('; ')}${nog.length > 5 ? ` en ${nog.length - 5} meer` : ''}.`] : [])]); }
-  if (aan('besluit')) { const b = M.data('besluit'), nu = vandaag();
+  if ((nu = 'besluit') && aan('besluit')) { const b = M.data('besluit'), nu = vandaag();
     const bv = besluitenVoorNota(d, b), gen = bv.lijst;
     const laat = b.items.filter(x => x.status !== 'ingetrokken').flatMap(x => x.acties.filter(a => !a.done && a.when && a.when < nu));
     blok('Besluiten', [!bv.alle && `Sinds de vorige nota van ${fmtLang(bv.grens)}:`, !bv.alle && !gen.length && 'Geen nieuwe besluiten.', ...gen.map(x => `- ${x.date ? fmtDate(x.date) + ': ' : ''}${x.what}${x.who ? ' (' + x.who + ')' : ''}`), laat.length ? 'Te laat:' : 'Geen enkele actie is te laat.', ...laat.slice(0, 6).map(a => `- ${a.text}${a.who ? ' (' + a.who + ')' : ''}, te laat sinds ${fmtDate(a.when)}`)]); }
-  if (aan('werk')) { const k = M.data('kanban'), nu = vandaag(), laat = k.cards.filter(c => c.status !== 'klaar' && c.dueDate && c.dueDate < nu);
+  if ((nu = 'werk') && aan('werk')) { const k = M.data('kanban'), nu = vandaag(), laat = k.cards.filter(c => c.status !== 'klaar' && c.dueDate && c.dueDate < nu);
     blok('Werk', [KOLOMMEN.map(c => `${c.naam}: ${k.cards.filter(x => x.status === c.id).length}`).join(' · '), laat.length ? 'Te laat:' : 'Geen enkele taak is te laat.', ...laat.slice(0, 6).map(c => `- ${c.title}, te laat sinds ${fmtDate(c.dueDate)}`)]); }
-  if (aan('rollen')) { const r = M.data('raci'), nm = (t, f) => r.roles.filter(x => f(t.cells[x.id])).map(x => x.name).filter(Boolean).join(', ') || 'nog niemand';
+  if ((nu = 'rollen') && aan('rollen')) { const r = M.data('raci'), nm = (t, f) => r.roles.filter(x => f(t.cells[x.id])).map(x => x.name).filter(Boolean).join(', ') || 'nog niemand';
     blok('Wie beslist', r.tasks.slice(0, 8).map(t => `- ${t.name}: beslist ${nm(t, v => v === 'A' || v === 'AR')}, voert uit ${nm(t, v => v === 'R' || v === 'AR')}`)); }
-  if (aan('leerpunten')) { const l = M.data('leerpunten'), r = x => `- ${x.text}${x.thema ? ` (${x.thema.toLowerCase()})` : ''}`;
+  if ((nu = 'leerpunten') && aan('leerpunten')) { const l = M.data('leerpunten'), r = x => `- ${x.text}${x.thema ? ` (${x.thema.toLowerCase()})` : ''}`;
     blok('Leerpunten', [l.goed.length && 'Werkte goed:', ...l.goed.map(r), l.anders.length && 'Volgende keer anders:', ...l.anders.map(r)]); }
-  if (aan('retro')) { const r = M.data('retro');
+  if ((nu = 'retro') && aan('retro')) { const r = M.data('retro');
     blok('Terugblik van het team', [...r.kol.filter(k => k.cards.length).map(k => `${k.t}: ${k.cards.slice(0, 4).map(c => c.text).join('; ')}`), r.acties.length && 'Acties:', ...r.acties.slice(0, 6).map(a => `- ${a.text}${a.done ? ' (gedaan)' : ''}${a.who ? ', ' + a.who : ''}${a.when ? ', tegen ' + fmtLang(a.when) : ''}`)]); }
-  if (aan('swot')) { const w = M.data('swot');
+  if ((nu = 'swot') && aan('swot')) { const w = M.data('swot');
     blok('SWOT', [...SW_VAK.map(([v, t]) => `${t}: ${w.vakken[v].length ? w.vakken[v].map(x => x.text).join('; ') : 'nog leeg'}`),
       w.acties && 'Gekozen strategieën:', ...SW_STRAT.flatMap(k => w.strat[k].map(a => `- ${k.toUpperCase()}: ${a.text} (bij ${a.bij}${a.who ? ', ' + a.who : ''}${a.when ? ', tegen ' + fmtLang(a.when) : ''})`))]); }
-  if (aan('gap')) { const x = gapTop(M.data('gap')); blok('Grootste verschil', [x.theme, x.asis.text && 'Nu: ' + x.asis.text, x.tobe.text && 'Waar we heen willen: ' + x.tobe.text, gapLijn(x)]); }
-  if (aan('prio')) blok('Snelle winsten', M.data('prio').items.filter(i => !i.done && !i.nieuw && i.impact >= 3 && i.effort <= 2).slice(0, 5).map(i => '- ' + i.name));
-  if (aan('betrokken')) blok('Wie vraagt extra aandacht', M.data('betrokken').items.filter(x => !x.todo).sort((a, c) => (c.c * (11 - c.w)) - (a.c * (11 - a.w))).slice(0, 3).map(x => `- ${x.name} (${BR_KWADRANT(x.c, x.w).toLowerCase()})${x.next ? ': ' + x.next : ''}`));
-  if (aan('realisme')) { const c = realismeCijfers(M.bron.realisme.item.name, M.vb); if (c) { const w = o && okDate(o.einddatum) ? realDagen(c.eind, o.einddatum) : null;
+  if ((nu = 'gap') && aan('gap')) { const x = gapTop(M.data('gap')); blok('Grootste verschil', [x.theme, x.asis.text && 'Nu: ' + x.asis.text, x.tobe.text && 'Waar we heen willen: ' + x.tobe.text, gapLijn(x)]); }
+  if ((nu = 'prio') && aan('prio')) blok('Snelle winsten', M.data('prio').items.filter(i => !i.done && !i.nieuw && i.impact >= 3 && i.effort <= 2).slice(0, 5).map(i => '- ' + i.name));
+  if ((nu = 'betrokken') && aan('betrokken')) blok('Wie vraagt extra aandacht', M.data('betrokken').items.filter(x => !x.todo).sort((a, c) => (c.c * (11 - c.w)) - (a.c * (11 - a.w))).slice(0, 3).map(x => `- ${x.name} (${BR_KWADRANT(x.c, x.w).toLowerCase()})${x.next ? ': ' + x.next : ''}`));
+  if ((nu = 'realisme') && aan('realisme')) { const c = realismeCijfers(M.bron.realisme.item.name, M.vb); if (c) { const w = o && okDate(o.einddatum) ? realDagen(c.eind, o.einddatum) : null;
     blok('Realistische duur', ['Realistisch klaar: ' + fmtLang(c.eind), w != null && 'Gepland in de opdracht: ' + fmtLang(o.einddatum),
       w > 0 ? `Dat is ${duurDagen(w)} later dan gepland.` : w < 0 ? `Dat is ${duurDagen(w)} vroeger dan gepland.` : w === 0 ? 'Dat is zoals gepland.' : '',
       c.zek && c.eff && `Gerekend met ${c.zek.v}% zekerheid en ${c.eff.v}% efficiëntie${c.zek.eigen || c.eff.eigen ? ' (eigen keuze)' : ''}.`]); } }
+  secs().forEach(x => { if (!B[x.id] && TEKST[x.id] && aan(x.id)) { nu = x.id; blok(x.titel, TEKST[x.id]()); } if (B[x.id]) L.push(B[x.id][0], ...B[x.id][1], ''); });
   return L.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
+
+/* ---------- v17.97: Laat je dossier tegenspreken ----------
+   De app maakt een tekst: een vraag om tegenspraak, met daaronder de nota als tekst. Jij leest na en kopieert; de app stuurt niets door.
+   Namen vervangen kan alleen voor namen die de tools kennen (wie, eigenaar, team, betrokkenen). Een naam in een vrije zin vindt ze niet: dat staat erbij. */
+const TEG_VRAAG = {
+  project:['Wat ontbreekt er dat een stuurgroep zeker zal vragen?', 'Waar spreken doel, planning en budget elkaar tegen?', "Welke risico's zie ik niet?", 'Welke drie vragen moet ik mezelf nog stellen?'],
+  proces:['Pak ik de echte oorzaak aan, of een gevolg ervan?', 'Past wat ik meet bij wat ik wil verbeteren?', 'Wie in het proces vergeet ik?', 'Welke drie vragen moet ik mezelf nog stellen?'],
+  verandering:['Wie vergeet ik, of wie schat ik te positief in?', 'Waar botsen de impact, het klimaat en het tempo?', 'Welke weerstand zie ik niet?', 'Past mijn boodschap bij wat de mensen zullen voelen?', 'Welke drie vragen moet ik mezelf nog stellen?'] };
+const TEG_WAT = { project:'mijn project', proces:'mijn procesverbetering', verandering:'de verandering die ik begeleid' };
+const tegVraag = so => `Je bent een kritische collega. Hieronder staat het dossier van ${TEG_WAT[so]}. Ik wil geen samenvatting en geen nieuwe tekst. Zeg me:\n${TEG_VRAAG[so].map((x, i) => `${i + 1}. ${x}`).join('\n')}\nWees concreet en zeg waar in het dossier je het ziet.`;
+// Een rol of een dienst is geen naam: die blijft staan
+const TEG_ROL = /^(de |het |een )?(dienst|team|stuurgroep|project|opdracht|communicatie|directie|afdeling|loket|iedereen|allen|wij|we|ik|leverancier|sponsor|kernteam|hr|ict|financi|juridisch|secretariaat|onthaal|personeel|bestuur|college|raad|schepen|burgemeester|klant|aanvrager|medewerker|collega|externe?|consultant|partner)/i;
+const TEG_ROLWOORD = /(hoofd|leider|leiding|verantwoordelijke|beheer|beheerder|beheerders|groep|team|dienst|afdeling|comit[eé]|raad|ploeg|cel|loket|communicatie|directie|secretariaat|medewerkers?|gever|nemers?|eigenaar|sponsor|coach|coördinator|coordinator|expert|analist|ontwikkelaars?|testers?)$/i;
+function tegPersoon(t) {
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!t || t.length > 40 || /[\d@:/()]/.test(t) || TEG_ROL.test(t)) return '';
+  const w = t.split(' '); if (w.length > 4) return '';
+  if (!w.every(x => /^\p{Lu}/u.test(x) || /^(van|de|der|den|het|ter|ten|te|du|da|di|le|la|el|bin|von)$/i.test(x))) return '';
+  if (w.length === 1 && TEG_ROLWOORD.test(t)) return '';
+  return t;
+}
+// Alle namen die de tools van deze nota kennen, met de rol die ze krijgen
+function tegNamen() {
+  const kaart = new Map(), zet = (naam, rol) => { naam = tegPersoon(naam); if (naam && !kaart.has(naam)) kaart.set(naam, rol); };   // de nummers (teamlid 1, collega 2) komen pas bij het vervangen, in de volgorde van de tekst
+  const deel = (t, s) => String(t || '').split(/\s*[,;]\s*|\s+en\s+/).map(x => x.trim()).filter(Boolean);
+  const voor = t => String(t || '').split(',')[0];   // "Els Peeters, afdelingshoofd Wonen": de naam staat voor de komma
+  const o = M.data('opdracht');
+  if (o) { zet(voor(o.opdrachtgever), 'de opdrachtgever'); zet(voor(o.projectleider), 'de projectleider'); deel(o.kernteam).forEach(x => zet(x, 'teamlid')); if (o.teken) zet(o.teken.naam, 'de opdrachtgever'); }
+  const sp = M.data('sponsor'); if (sp) deelItems(sp, 'betrokkene').forEach(x => zet(x.text, 'de sponsor'));
+  const k = M.data('kanban'); if (k) arr(k.team).forEach(m => zet(m.name, 'teamlid'));
+  const r = M.data('raci'); if (r) r.roles.forEach(x => zet(x.name, 'collega'));
+  const b = M.data('betrokken'); if (b) b.items.forEach(x => zet(x.name, 'betrokkene'));
+  const wie = [];
+  const tl = M.data('tijdlijn'); if (tl) tl.items.forEach(x => wie.push(x.who));
+  const ri = M.data('risico'); if (ri) ri.items.forEach(x => wie.push(x.eigenaar));
+  const be = M.data('besluit'); if (be) be.items.forEach(x => { wie.push(x.who); x.acties.forEach(a => wie.push(a.who)); });
+  const rt = M.data('retro'); if (rt) rt.acties.forEach(a => wie.push(a.who));
+  ['schildpad', 'klimaat', 'gedrag', 'communicatie', 'weerstand'].forEach(id => deelItems(M.data(id)).forEach(x => wie.push(x.who)));
+  wie.forEach(w => deel(w).forEach(x => zet(x, 'collega')));
+  return [...kaart].sort((a, c) => c[0].length - a[0].length);
+}
+const tegRe = n => new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu');
+let tegTekst = '';
+function tegBouw() {
+  bouwModel();
+  const so = soortVan(M.d), vervang = $('teg-namen').checked, namen = vervang ? tegNamen() : [];
+  let t = alsTekst(), n = 0; const gebruikt = [];
+  // eerst vervangen (langste naam eerst), dan nummeren in de volgorde waarin ze in de tekst staan
+  namen.forEach(([naam], i) => { t = t.replace(tegRe(naam), () => { n++; return `\u0001${i}\u0002`; }); });
+  const tel = {}, label = {};
+  for (const m of t.matchAll(/\u0001(\d+)\u0002/g)) { const i = +m[1]; if (label[i]) continue; const rol = namen[i][1];
+    label[i] = /^(de|het) /.test(rol) ? rol : `${rol} ${tel[rol] = (tel[rol] || 0) + 1}`; gebruikt.push([namen[i][0], label[i]]); }
+  namen.forEach((x, i) => { if (label[i]) x[1] = label[i]; });
+  const vraag = tegVraag(so);
+  tegTekst = vraag + '\n\n' + t.replace(/\u0001(\d+)\u0002/g, (x, i) => namen[+i][1]);
+  const html = esc(t).replace(/\u0001(\d+)\u0002/g, (x, i) => `<mark>${esc(namen[+i][1])}</mark>`);
+  $('teg-in').innerHTML = (vervang
+      ? (gebruikt.length ? `<p class="teg-p">Dit gaat op je klembord. ${gebruikt.length === 1 ? 'Eén naam is' : gebruikt.length + ' namen zijn'} vervangen door een rol${n > gebruikt.length ? `, ${n} keer in totaal` : ''}:</p><ul class="teg-chips">${gebruikt.map(([a, r]) => `<li><s>${esc(a)}</s>${ICON.pijl}<b>${esc(r)}</b></li>`).join('')}</ul>` : '<p class="teg-p">Dit gaat op je klembord. De app vond geen namen om te vervangen.</p>')
+        + '<p class="teg-noot">Een naam die je zelf in een zin typte, vindt de app niet. Een functie, zoals afdelingshoofd, blijft staan. Kijk dat zelf na.</p>'
+      : '<p class="teg-p">Dit gaat op je klembord.</p><p class="teg-noot">Namen blijven staan. Plak dit alleen in een AI-tool die je werkgever toelaat.</p>')
+    + `<div class="teg-tekst"><span class="teg-vraag">${esc(vraag)}</span>${html}</div>`;
+}
+function tegToon(klaar) { const v = $('teg-voet'); v.querySelector('.teg-nog').hidden = klaar; v.querySelector('.teg-klaar').hidden = !klaar; }
+$('teg-open').addEventListener('click', () => {
+  if (!heeftNota()) { toast('De nota is nog leeg'); return; }
+  tegBouw(); tegToon(false); $('teg-dlg').showModal(); $('teg-in').scrollTop = 0; $('teg-go').focus();
+});
+const tegDicht = () => { if ($('teg-dlg').open) $('teg-dlg').close(); $('teg-open').focus(); };
+['teg-x', 'teg-terug', 'teg-klaar'].forEach(id => $(id).addEventListener('click', tegDicht));
+$('teg-dlg').addEventListener('click', e => { if (e.target === $('teg-dlg')) tegDicht(); });   // tik naast het venster
+$('teg-go').addEventListener('click', async () => { if (await copy(tegTekst)) { tegToon(true); $('teg-klaar').focus(); } else toast('Kopiëren lukt hier niet'); });
 
 async function doe(act) {
   if (!heeftNota()) { toast('De nota is nog leeg'); return; }
   if (act === 'copy') { if (await copy(alsTekst())) { notaGemaakt(cur()); toast('Gekopieerd als tekst. Plak het in je mail.'); } else toast('Kopiëren lukt hier niet'); return; }
-  const base = `projectdossier-${slug(cur().name)}-${notaDatum(cur())}`;
+  const base = `${slug(SI().naam)}-${slug(cur().name)}-${notaDatum(cur())}`;
   toast('Bezig…');
   try {
     const odt = act === 'pdf' && ocExport.vraagtOdt();   // de knop Tekstdocument loopt langs dezelfde weg
