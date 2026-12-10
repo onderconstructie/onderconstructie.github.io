@@ -84,18 +84,18 @@ const KOP = { project:['Projectdossier', 'Nota voor de stuurgroep'], proces:['Pr
     await p.click('#example'); await p.waitForTimeout(2200); await p.evaluate(() => document.querySelector('#teg').scrollIntoView({ block: 'center' }));
     const kaart = await p.evaluate(() => { const k = document.querySelector('#teg'), m = document.querySelector('#ontbreekt'), d = document.querySelector('#exp-t, #deel-t').closest('section'); return { na: !!(m.compareDocumentPosition(k) & 4), voor: !!(k.compareDocumentPosition(d) & 4), knop: document.querySelector('#teg-open').getBoundingClientRect().height >= 44 }; });
     ok(kaart.na && kaart.voor && kaart.knop, L + ': de kaart staat tussen Nog niet ingevuld en Delen: ' + JSON.stringify(kaart));
-    await p.click('#teg-open'); await p.waitForTimeout(400);
+    await p.click('#teg-open'); await p.waitForTimeout(400); await p.click('#teg-go'); await p.waitForTimeout(300);   // v17.97: stap 1 is de context, Verder toont de tekst
     let r = await p.evaluate(() => ({ open: document.querySelector('#teg-dlg').open, chips: [...document.querySelectorAll('.teg-chips li')].map(l => l.innerText.replace(/\s+/g, ' ').trim()), tekst: tegTekst, voet: document.querySelector('#teg-go').getBoundingClientRect().bottom <= innerHeight + 1, breed: document.querySelector('#teg-dlg').scrollWidth > document.querySelector('#teg-dlg').clientWidth + 1 }));
     ok(r.open && r.voet && !r.breed, L + ': het naleesvenster staat open, Kopieer in beeld');
-    ok(r.tekst.startsWith('Je bent een kritische collega.') && r.tekst.includes(so === 'project' ? 'Waar spreken doel, planning en budget elkaar tegen?' : 'Welke weerstand zie ik niet?'), L + ': de vraag hoort bij de soort');
+    ok(r.tekst.startsWith('Wie je bent') && r.tekst.includes(so === 'project' ? 'waar doel, planning en budget elkaar tegenspreken' : 'welke weerstand ik niet zie'), L + ': de vraag hoort bij de soort');
     ok(!/Els Peeters|Tom Claes|\bSara\b/.test(r.tekst) && r.chips.some(x => /Els Peeters/.test(x)), L + ': gekende namen zijn rollen geworden: ' + JSON.stringify(r.chips));
     ok(!/collega 2/.test(r.tekst) || /collega 1/.test(r.tekst), L + ': de nummers beginnen bij 1');
     ok(/Dienst ICT|Diensthoofd/.test(r.tekst), L + ': een dienst of functie blijft staan');
     await p.click('#teg-go'); await p.waitForTimeout(400);
-    const kl = await p.evaluate(async () => ({ klaar: !document.querySelector('.teg-klaar').hidden, bord: await navigator.clipboard.readText() }));
+    const kl = await p.evaluate(async () => ({ klaar: !document.querySelector('#teg-ok').hidden, bord: await navigator.clipboard.readText() }));
     ok(kl.klaar && kl.bord === r.tekst, L + ': Kopieer zet precies die tekst op het klembord en zegt Gekopieerd');
-    await p.click('#teg-klaar'); await p.waitForTimeout(200); ok(!(await p.evaluate(() => document.querySelector('#teg-dlg').open)), L + ': Klaar sluit het venster');
-    await p.uncheck('#teg-namen'); await p.click('#teg-open'); await p.waitForTimeout(300);
+    await p.click('#teg-links'); await p.waitForTimeout(200); ok(!(await p.evaluate(() => document.querySelector('#teg-dlg').open)), L + ': Klaar sluit het venster');
+    await p.uncheck('#teg-namen'); await p.click('#teg-open'); await p.waitForTimeout(300); await p.click('#teg-go'); await p.waitForTimeout(300);
     r = await p.evaluate(() => ({ tekst: tegTekst, chips: document.querySelectorAll('.teg-chips li').length }));
     ok(/Els Peeters/.test(r.tekst) && !r.chips, L + ': zonder vinkje blijven de namen staan');
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok(!(await p.evaluate(() => document.querySelector('#teg-dlg').open)), L + ': Esc sluit het venster');

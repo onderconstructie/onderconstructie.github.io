@@ -337,16 +337,36 @@ input[type="date"].field { font-variant-numeric:tabular-nums; width:auto; min-wi
 .teg-vraag { display:block; color:#047857; padding-bottom:0.75rem; margin-bottom:0.75rem; border-bottom:1px dashed #a7f3d0; }
 .teg-tekst mark { background:#d1fae5; color:#065f46; border-radius:4px; padding:0 0.2rem; }
 .teg-voet { flex:none; padding:0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--slate-200); }
-.teg-nog { display:flex; justify-content:flex-end; gap:0.5rem; }
-.teg-klaar { display:flex; align-items:center; gap:0.75rem; }
-.teg-klaar[hidden], .teg-nog[hidden] { display:none; }
-.teg-ok { flex:1; display:flex; gap:0.625rem; align-items:flex-start; font-size:0.875rem; line-height:1.45; color:#065f46; }
+.teg-rij { display:flex; justify-content:flex-end; align-items:center; gap:0.5rem; }
+.teg-rij [hidden], .teg-ok[hidden] { display:none; }
+.teg-ok { display:flex; gap:0.625rem; align-items:flex-start; margin:0 0 0.75rem; font-size:0.875rem; line-height:1.45; color:#065f46; }
+/* v17.97: stap 1 (wat de AI niet weet) en stap 2 (lees na), met de draad uit de plannen */
+.teg-stap { display:flex; align-items:center; gap:0.625rem; margin:0 0 0.875rem; font-size:0.8125rem; font-weight:600; color:#047857; }
+.teg-knopen { position:relative; flex:none; display:inline-flex; justify-content:space-between; align-items:center; width:30px; height:12px; }
+.teg-knopen::before { content:''; position:absolute; left:4px; right:4px; top:50%; height:2px; margin-top:-1px; background:var(--slate-200); }
+.teg-knopen.ver::before { background:#6ee7b7; }
+.teg-knopen i { position:relative; width:8px; height:8px; border-radius:50%; background:var(--slate-300); }
+.teg-knopen i.aan { background:#10b981; }
+.teg-knopen i.nu { box-shadow:0 0 0 3px #d1fae5; }
+.teg-veld { margin:0 0 1.125rem; }
+.teg-veld label { display:block; margin-bottom:0.25rem; font-size:0.9375rem; font-weight:600; color:var(--slate-900); }
+.teg-hulp { margin:0 0 0.375rem; font-size:0.8125rem; line-height:1.4; color:var(--slate-500); }
+.teg-veld textarea { display:block; width:100%; box-sizing:border-box; min-height:4.5rem; margin:0; padding:0.625rem 0.75rem; border:0; border-radius:12px; background:var(--slate-50); box-shadow:inset 0 0 0 1px var(--slate-200); font:inherit; font-size:1rem; line-height:1.45; color:var(--slate-700); resize:none; overflow:hidden; overflow-wrap:anywhere; transition:background .15s, box-shadow .15s; }
+.teg-veld textarea:hover { box-shadow:inset 0 0 0 1px var(--slate-300); }
+.teg-veld textarea:focus { outline:none; background:var(--wit); box-shadow:inset 0 0 0 2px #10b981; }
+.teg-veld textarea::placeholder { color:var(--slate-400); }
+.teg-k { font-weight:700; color:var(--slate-900); }
+.teg-later { margin-top:1rem; padding:0.875rem 1rem; border-radius:14px; background:#ecfdf5; box-shadow:inset 0 0 0 1px #a7f3d0; }
+.teg-later-t { display:flex; align-items:center; gap:0.5rem; margin:0 0 0.25rem; font-size:0.9375rem; font-weight:600; color:#065f46; }
+.teg-later-t svg { width:18px; height:18px; flex:none; color:#0c8660; }
+.teg-later p { margin:0; font-size:0.875rem; line-height:1.5; color:var(--slate-600); }
+.teg-later blockquote { margin:0.5rem 0 0; padding:0 0 0 0.75rem; border-left:2px solid #6ee7b7; font-size:0.875rem; line-height:1.5; color:var(--slate-700); white-space:pre-wrap; overflow-wrap:anywhere; }
 .teg-ok svg { flex:none; width:20px; height:20px; margin-top:0.1rem; color:#0c8660; }
 .teg-terug { min-height:48px; padding:0 1rem; border:0; border-radius:12px; background:none; font:inherit; font-size:1rem; font-weight:600; color:var(--slate-600); cursor:pointer; }
 .teg-go { min-height:48px; padding:0 1.5rem; border:0; border-radius:999px; background:#0c8660; color:#fff; font:inherit; font-size:1rem; font-weight:600; cursor:pointer; }
 .teg-go:hover { background:#047857; }
 .teg-dlg button:focus-visible { outline:2px solid #047857; outline-offset:2px; }
-@media (max-width:639px) { .teg-nog .teg-go { flex:1; } .teg-klaar { flex-direction:column; align-items:stretch; } }
+@media (max-width:639px) { .teg-rij .teg-go { flex:1; } }
 @media print { .teg, .teg-dlg { display:none !important; } }
 
 /* Exportweergave: hetzelfde blad, zonder bediening */
@@ -1713,8 +1733,8 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
     <div class="teg-kop"><h2 id="teg-h">Lees na voor je kopieert</h2><button type="button" class="teg-x" id="teg-x" aria-label="Sluit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="teg-in" id="teg-in"></div>
     <div class="teg-voet" id="teg-voet">
-      <div class="teg-nog"><button type="button" class="teg-terug" id="teg-terug">Annuleer</button><button type="button" class="teg-go" id="teg-go">Kopieer</button></div>
-      <div class="teg-klaar" hidden><p class="teg-ok" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever. Lees het antwoord kritisch: de AI kent je werk alleen uit deze tekst.</span></p><button type="button" class="teg-go" id="teg-klaar">Klaar</button></div>
+      <p class="teg-ok" id="teg-ok" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="teg-ok-t"></span></p>
+      <div class="teg-rij"><button type="button" class="teg-terug" id="teg-links">Terug</button><button type="button" class="teg-go" id="teg-go">Verder</button></div>
     </div>
   </dialog>
 
@@ -3050,6 +3070,8 @@ function norm(x) {
   if (obj(x.aan)) Object.keys(SEC_ALL).forEach(id => { if (typeof x.aan[id] === 'boolean') n.aan[id] = x.aan[id]; });
   if (SOORT[x.soort] && x.soort !== 'project') n.soort = x.soort;
   if (obj(x.per)) { const per = {}; Object.keys(SOORT).forEach(k => { const v = x.per[k]; if (obj(v) && k !== soortVan(n) && (str(v.vraag).trim() || str(v.toelichting).trim())) per[k] = { vraag:str(v.vraag, 1500), toelichting:str(v.toelichting, 1500) }; }); if (Object.keys(per).length) n.per = per; }
+  // v17.97: wat de AI niet weet, per soort (vast, rond, twijfel). Alleen voor de tegenspraak, nooit in de nota.
+  if (obj(x.ctx)) { const ctx = {}; Object.keys(SOORT).forEach(k => { const v = x.ctx[k]; if (!obj(v)) return; const c = {}; ['vast', 'rond', 'twijfel'].forEach(f => { const w = str(v[f], 1000); if (w.trim()) c[f] = w; }); if (Object.keys(c).length) ctx[k] = c; }); if (Object.keys(ctx).length) n.ctx = ctx; }
   if (obj(x.keuze)) TOOLS.forEach(t => { if (typeof x.keuze[t.id] === 'string' && x.keuze[t.id]) n.keuze[t.id] = x.keuze[t.id].slice(0, 80); });
   const notas = [...new Set(arr(x.notas).filter(okDate))].sort().slice(-24); if (notas.length) n.notas = notas;
   if (x.besluiten === 'alle') n.besluiten = 'alle';
@@ -3096,7 +3118,7 @@ function besluitenVoorNota(d, b) {
   const sinds = genomen.filter(x => dag(x) >= grens);
   return { grens, alle:false, lijst:sinds.slice(0, 8), rest:Math.max(0, sinds.length - 8), totaal:genomen.length };
 }
-const begun = d => !!(d.vraag.trim() || d.toelichting.trim() || d.datum || Object.keys(d.keuze).length || Object.keys(d.aan).length || (d.per && Object.keys(d.per).length));
+const begun = d => !!(d.vraag.trim() || d.toelichting.trim() || d.datum || Object.keys(d.keuze).length || Object.keys(d.aan).length || (d.per && Object.keys(d.per).length) || (d.ctx && Object.keys(d.ctx).length));
 const notaDatum = d => d.datum || vandaag();
 
 /* ---------- Het model: alles wat de nota nodig heeft, in één keer gelezen ---------- */
@@ -3725,6 +3747,7 @@ function kiesDossier(id) { state.current = id; toelOpen = false; ocSchrijf(KEY, 
 function dupliceer() {
   const d = cur(), restore = snapshot(), c = norm(JSON.parse(JSON.stringify(d)));
   c.id = uid(); delete c.voorbeeld; c.datum = ''; c.vraag = ''; c.toelichting = '';
+  if (c.ctx) { Object.keys(c.ctx).forEach(k => { delete c.ctx[k].twijfel; if (!Object.keys(c.ctx[k]).length) delete c.ctx[k]; }); if (!Object.keys(c.ctx).length) delete c.ctx; }
   if (d.voorbeeld) { c.name = ocProject('Mijn project'); c.keuze = {}; }
   const i = state.dossiers.indexOf(d); state.dossiers.splice(i + 1, 0, c); state.current = c.id; save(); render();
   toast('Kopie gemaakt: zelfde keuzes, nog zonder vraag', restore);
@@ -3751,8 +3774,12 @@ $('example').addEventListener('click', () => {
       toelichting:'De helft van de aanvragen mist een bijlage. Dat merken we nu pas na twee weken, en dan begint het dossier opnieuw.' },
     verandering:{ vraag:'Wil jij het nieuwe loket zelf aankondigen op de personeelsvergadering?\nMag het team dossierbeheer tot de zomer geen andere nieuwe werkwijze krijgen?',
       toelichting:'De dossierbeheerders zijn moe maar welwillend. Een woord van jou weegt zwaarder dan een mail van het project.' } };
+  const VB_CTX = {
+    project:{ vast:'Het nieuwe reglement gaat in op 1 september. Extra budget komt er niet.', rond:'De dienst ICT werkt tegelijk aan twee andere koppelingen. Vorig jaar liep een vergelijkbaar project een half jaar uit.', twijfel:'Ik vrees dat vier weken uitloop nog optimistisch is.' },
+    proces:{ vast:'Het reglement van de premie verandert dit jaar niet. Het loket blijft op dezelfde uren open.', rond:'Het loket heeft twee vacatures. Een andere dienst gebruikt de digitale handtekening al.', twijfel:'Ik weet niet of het loket tijd heeft om de bijlagen na te kijken.' },
+    verandering:{ vast:'Het loket moet open in september. Het budget is goedgekeurd.', rond:'Vorig jaar strandde een eerste digitaal loket. In het voorjaar komt er een nieuw diensthoofd.', twijfel:'Ik denk dat we de baliemedewerkers te laat betrekken.' } };
   const so = soortVan(d), per = {}; Object.keys(VB_VRAAG).forEach(k => { if (k !== so) per[k] = VB_VRAAG[k]; });
-  Object.assign(d, { name:VBN, voorbeeld:true, datum:'', aan:{ gap:true, realisme:true }, keuze:{}, notas:[plus(-30)], vraag:VB_VRAAG[so].vraag, toelichting:VB_VRAAG[so].toelichting, per });
+  Object.assign(d, { name:VBN, voorbeeld:true, datum:'', aan:{ gap:true, realisme:true }, keuze:{}, notas:[plus(-30)], vraag:VB_VRAAG[so].vraag, toelichting:VB_VRAAG[so].toelichting, per, ctx:JSON.parse(JSON.stringify(VB_CTX)) });
   try { const ap = JSON.parse(localStorage.getItem('oc.project')); d.vbKeuze = ap && ap.name ? String(ap.since || ap.name) : ''; } catch { d.vbKeuze = ''; }   // v16.53: bij welke projectkeuze het voorbeeld openging
   toelOpen = false; save(); render();
   toast('Voorbeeld geladen');
@@ -3953,12 +3980,39 @@ function alsTekst() {
 /* ---------- v17.97: Laat je dossier tegenspreken ----------
    De app maakt een tekst: een vraag om tegenspraak, met daaronder de nota als tekst. Jij leest na en kopieert; de app stuurt niets door.
    Namen vervangen kan alleen voor namen die de tools kennen (wie, eigenaar, team, betrokkenen). Een naam in een vrije zin vindt ze niet: dat staat erbij. */
-const TEG_VRAAG = {
-  project:['Wat ontbreekt er dat een stuurgroep zeker zal vragen?', 'Waar spreken doel, planning en budget elkaar tegen?', "Welke risico's zie ik niet?", 'Welke drie vragen moet ik mezelf nog stellen?'],
-  proces:['Pak ik de echte oorzaak aan, of een gevolg ervan?', 'Past wat ik meet bij wat ik wil verbeteren?', 'Wie in het proces vergeet ik?', 'Welke drie vragen moet ik mezelf nog stellen?'],
-  verandering:['Wie vergeet ik, of wie schat ik te positief in?', 'Waar botsen de impact, het klimaat en het tempo?', 'Welke weerstand zie ik niet?', 'Past mijn boodschap bij wat de mensen zullen voelen?', 'Welke drie vragen moet ik mezelf nog stellen?'] };
-const TEG_WAT = { project:'mijn project', proces:'mijn procesverbetering', verandering:'de verandering die ik begeleid' };
-const tegVraag = so => `Je bent een kritische collega. Hieronder staat het dossier van ${TEG_WAT[so]}. Ik wil geen samenvatting en geen nieuwe tekst. Zeg me:\n${TEG_VRAAG[so].map((x, i) => `${i + 1}. ${x}`).join('\n')}\nWees concreet en zeg waar in het dossier je het ziet.`;
+const TEG_VELD = ['vast', 'rond', 'twijfel'];
+// De AI krijgt een briefing zoals een nieuwe collega: wie ze is, wat je vraagt, wat niet in de nota staat, wat je terug wilt.
+const TEG_LEZER = {
+  project:'Lees mee als een kritisch lid van de stuurgroep. Je moet dit project goedkeuren en het daarna verantwoorden.',
+  proces:'Lees mee als de proceseigenaar. Je moet met deze verbetering leven, ook als ze tegenvalt.',
+  verandering:'Lees mee als de sponsor van deze verandering. Je verbindt er je naam aan en moet ze verdedigen.' };
+const TEG_FOCUS = {
+  project:['wat een stuurgroep zeker zal vragen en hier ontbreekt', 'waar doel, planning en budget elkaar tegenspreken', "risico's die ik niet zie"],
+  proces:['of ik de echte oorzaak aanpak of een gevolg ervan', 'of wat ik meet past bij wat ik wil verbeteren', 'wie in het proces ik vergeet'],
+  verandering:['wie ik vergeet of te positief inschat', 'waar impact, klimaat en tempo botsen', 'welke weerstand ik niet zie', 'of mijn boodschap past bij wat de mensen zullen voelen'] };
+const TEG_WAT = { project:'je project', proces:'je procesverbetering', verandering:'je verandering' };
+const TEG_PH = {
+  project:{ vast:'Bv. de einddatum, het budget, een beslissing van hogerop', rond:'Bv. een reorganisatie, een eerder project dat misliep', twijfel:'Bv. ik vrees dat de planning te krap is' },
+  proces:{ vast:'Bv. een reglement, de openingsuren, wat de wet vraagt', rond:'Bv. vacatures, een nieuw systeem, klachten', twijfel:'Bv. ik weet niet of we de echte oorzaak hebben' },
+  verandering:{ vast:'Bv. een startdatum, een goedgekeurd budget, een beslissing van hogerop', rond:'Bv. een reorganisatie, een eerdere poging, een nieuw diensthoofd', twijfel:'Bv. ik vrees dat het tempo te hoog ligt' } };
+const TEG_KOP = ['Wie je bent', 'Wat ik je vraag', 'Wat niet in de nota staat', 'Wat ik terug wil', 'De nota'];
+const tegCtx = d => Object.assign({ vast:'', rond:'', twijfel:'' }, (d.ctx || {})[soortVan(d)]);
+const tegZin = t => String(t || '').trim().replace(/\s*\n\s*/g, ' ');
+function tegVraag(so, c, d) {
+  const L = [TEG_KOP[0], TEG_LEZER[so], '', TEG_KOP[1], 'Lees de nota hieronder en spreek me tegen. Ik wil geen samenvatting en geen nieuwe tekst.'];
+  if (!(isAan(d, 'vraag') && d.vraag.trim())) L.push(`De nota stelt nog geen vraag aan ${SOORT[so].kiesT}. Zeg ook welke vraag erin hoort.`);
+  const vast = tegZin(c.vast), rond = tegZin(c.rond);
+  if (vast || rond) { L.push('', TEG_KOP[2]); if (vast) L.push('Dit ligt vast, stel het niet in vraag: ' + vast); if (rond) L.push('Dit speelt er rond: ' + rond); }
+  L.push('', TEG_KOP[3],
+    '1. Mis je iets om te kunnen oordelen? Stel me dan eerst hoogstens drie vragen en wacht op mijn antwoord.',
+    '2. Geef daarna hoogstens vijf bezwaren. Zeg bij elk waar in de nota je het ziet, waarom het telt en wat je zou overtuigen.',
+    '3. Kijk vooral naar:', ...TEG_FOCUS[so].map(x => '- ' + x),
+    '4. Eindig met de drie vragen die ik mezelf nog moet stellen.',
+    'Zeg het als je iets niet kunt beoordelen.');
+  return L.join('\n');
+}
+// Je twijfel gaat apart mee, pas na het antwoord: zo stuurt hij de eerste tegenspraak niet
+const tegTwijfelVraag = t => `Nu mijn eigen twijfel. Ik schreef die op voor ik je antwoord las:\n${t}\nKlopt die, of zit het probleem elders? Zeg ook wat ik eerst moet nagaan.`;
 // Een rol of een dienst is geen naam: die blijft staan
 const TEG_ROL = /^(de |het |een )?(dienst|team|stuurgroep|project|opdracht|communicatie|directie|afdeling|loket|iedereen|allen|wij|we|ik|leverancier|sponsor|kernteam|hr|ict|financi|juridisch|secretariaat|onthaal|personeel|bestuur|college|raad|schepen|burgemeester|klant|aanvrager|medewerker|collega|externe?|consultant|partner)/i;
 const TEG_ROLWOORD = /(hoofd|leider|leiding|verantwoordelijke|beheer|beheerder|beheerders|groep|team|dienst|afdeling|comit[eé]|raad|ploeg|cel|loket|communicatie|directie|secretariaat|medewerkers?|gever|nemers?|eigenaar|sponsor|coach|coördinator|coordinator|expert|analist|ontwikkelaars?|testers?)$/i;
@@ -3991,35 +4045,86 @@ function tegNamen() {
   return [...kaart].sort((a, c) => c[0].length - a[0].length);
 }
 const tegRe = n => new RegExp(`(?<![\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu');
-let tegTekst = '';
+let tegTekst = '', tegTwijfel = '', tegFase = 'ctx';
+const tegDraad = (n, t) => `<p class="teg-stap"><span class="teg-knopen${n > 1 ? ' ver' : ''}" aria-hidden="true"><i class="aan${n === 1 ? ' nu' : ''}"></i><i class="${n > 1 ? 'aan nu' : ''}"></i></span>Stap ${n} van 2 · ${t}</p>`;
+// Stap 1: wat de AI niet weet. Alles mag leeg blijven en wordt meteen bewaard bij dit dossier.
+function tegStap1() {
+  bouwModel();
+  const so = soortVan(M.d), c = tegCtx(M.d), ph = TEG_PH[so];
+  const veld = (f, lab, hulp) => `<div class="teg-veld"><label for="teg-${f}">${lab}</label>${hulp ? `<p class="teg-hulp" id="teg-${f}-h">${hulp}</p>` : ''}<textarea id="teg-${f}" data-veld="${f}" rows="2" maxlength="1000" placeholder="${esc(ph[f])}"${hulp ? ` aria-describedby="teg-${f}-h"` : ''}></textarea></div>`;
+  $('teg-h').textContent = 'Laat je dossier tegenspreken';
+  $('teg-in').innerHTML = tegDraad(1, 'Wat de AI niet weet')
+    + '<p class="teg-p">Een AI kent je werk alleen uit wat je meegeeft. Je dossier geeft al veel. Vul aan wat er niet in staat.</p>'
+    + '<p class="teg-noot">Alles mag leeg blijven. De app bewaart het bij dit dossier, op dit toestel. Het komt niet in de nota.</p>'
+    + veld('vast', 'Wat ligt al vast?', 'De AI stelt dit niet in vraag.')
+    + veld('rond', `Wat speelt er rond ${TEG_WAT[so]}?`, '')
+    + veld('twijfel', 'Waar twijfel je zelf?', 'Schrijf dit eerst zelf. Je geeft het pas mee nadat de AI haar eigen bezwaren gaf.')
+    + `<p class="teg-noot">${$('teg-namen').checked ? 'Namen die de tools kennen, vervangt de app ook hier. Schrijf andere mensen als rol.' : 'Namen blijven staan. Schrijf mensen liefst als rol.'}</p>`;
+  TEG_VELD.forEach(f => { const t = $('teg-' + f); t.value = c[f]; autosize(t); });
+  tegZet('ctx');
+}
+// Stap 2: de briefing, de nota en apart je twijfel, met gekende namen vervangen door rollen
 function tegBouw() {
   bouwModel();
-  const so = soortVan(M.d), vervang = $('teg-namen').checked, namen = vervang ? tegNamen() : [];
-  let t = alsTekst(), n = 0; const gebruikt = [];
+  const d = M.d, so = soortVan(d), c = tegCtx(d), vervang = $('teg-namen').checked, namen = vervang ? tegNamen() : [];
+  const twijfel = c.twijfel.trim();
+  let t = tegVraag(so, c, d) + '\u0003' + alsTekst() + (twijfel ? '\u0004' + twijfel : ''), n = 0; const gebruikt = [];
   // eerst vervangen (langste naam eerst), dan nummeren in de volgorde waarin ze in de tekst staan
   namen.forEach(([naam], i) => { t = t.replace(tegRe(naam), () => { n++; return `\u0001${i}\u0002`; }); });
   const tel = {}, label = {};
   for (const m of t.matchAll(/\u0001(\d+)\u0002/g)) { const i = +m[1]; if (label[i]) continue; const rol = namen[i][1];
     label[i] = /^(de|het) /.test(rol) ? rol : `${rol} ${tel[rol] = (tel[rol] || 0) + 1}`; gebruikt.push([namen[i][0], label[i]]); }
   namen.forEach((x, i) => { if (label[i]) x[1] = label[i]; });
-  const vraag = tegVraag(so);
-  tegTekst = vraag + '\n\n' + t.replace(/\u0001(\d+)\u0002/g, (x, i) => namen[+i][1]);
-  const html = esc(t).replace(/\u0001(\d+)\u0002/g, (x, i) => `<mark>${esc(namen[+i][1])}</mark>`);
-  $('teg-in').innerHTML = (vervang
+  const vul = x => x.replace(/\u0001(\d+)\u0002/g, (y, i) => namen[+i][1]);
+  const merk = x => esc(x).replace(/\u0001(\d+)\u0002/g, (y, i) => `<mark>${esc(namen[+i][1])}</mark>`);
+  const [brief, rest] = t.split('\u0003'), [nota, tw = ''] = rest.split('\u0004');
+  tegTekst = vul(brief) + '\n\n' + TEG_KOP[4] + '\n' + vul(nota);
+  tegTwijfel = tw ? tegTwijfelVraag(vul(tw)) : '';
+  const kop = new RegExp(`^(${TEG_KOP.join('|')})$`, 'gm');
+  $('teg-h').textContent = 'Lees na voor je kopieert';
+  $('teg-in').innerHTML = tegDraad(2, 'Lees na')
+    + (vervang
       ? (gebruikt.length ? `<p class="teg-p">Dit gaat op je klembord. ${gebruikt.length === 1 ? 'Eén naam is' : gebruikt.length + ' namen zijn'} vervangen door een rol${n > gebruikt.length ? `, ${n} keer in totaal` : ''}:</p><ul class="teg-chips">${gebruikt.map(([a, r]) => `<li><s>${esc(a)}</s>${ICON.pijl}<b>${esc(r)}</b></li>`).join('')}</ul>` : '<p class="teg-p">Dit gaat op je klembord. De app vond geen namen om te vervangen.</p>')
         + '<p class="teg-noot">Een naam die je zelf in een zin typte, vindt de app niet. Een functie, zoals afdelingshoofd, blijft staan. Kijk dat zelf na.</p>'
       : '<p class="teg-p">Dit gaat op je klembord.</p><p class="teg-noot">Namen blijven staan. Plak dit alleen in een AI-tool die je werkgever toelaat.</p>')
-    + `<div class="teg-tekst"><span class="teg-vraag">${esc(vraag)}</span>${html}</div>`;
+    + `<div class="teg-tekst"><span class="teg-vraag">${merk(brief).replace(kop, '<b class="teg-k">$1</b>')}</span><b class="teg-k">${TEG_KOP[4]}</b>\n${merk(nota)}</div>`
+    + (tw ? `<div class="teg-later"><p class="teg-later-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v6a4 4 0 0 0 4 4h10"/><path d="m15 11 4 4-4 4"/></svg>Daarna apart: je twijfel</p><p>Lees eerst wat de AI zelf vindt. Kopieer dan je twijfel, met de knop die na Kopieer verschijnt.</p><blockquote>${merk(tw)}</blockquote></div>` : '');
+  tegZet('lees');
 }
-function tegToon(klaar) { const v = $('teg-voet'); v.querySelector('.teg-nog').hidden = klaar; v.querySelector('.teg-klaar').hidden = !klaar; }
+// De voet volgt de stap: Verder, Terug en Kopieer, Gekopieerd
+function tegZet(fase) {
+  tegFase = fase;
+  const ok = $('teg-ok'), links = $('teg-links'), go = $('teg-go'), msg = {
+    klaar:'<b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever. Lees eerst wat de AI zelf vindt. Kopieer daarna je twijfel.',
+    slot:'<b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever. Neem alleen over wat je zelf kunt onderbouwen. Jij beslist, niet de AI.',
+    twijfel:'<b>Je twijfel staat op je klembord.</b> Neem alleen over wat je zelf kunt onderbouwen. Jij beslist, niet de AI.' }[fase];
+  ok.hidden = !msg; if (msg) $('teg-ok-t').innerHTML = msg;
+  links.hidden = fase !== 'lees' && fase !== 'klaar'; links.textContent = fase === 'klaar' ? 'Klaar' : 'Terug';
+  go.textContent = { ctx:'Verder', lees:'Kopieer', klaar:'Kopieer je twijfel' }[fase] || 'Klaar';
+}
+$('teg-in').addEventListener('input', e => {
+  const f = e.target.dataset && e.target.dataset.veld; if (!TEG_VELD.includes(f)) return;
+  const d = cur(), so = soortVan(d), c = Object.assign({}, (d.ctx || {})[so]);
+  if (e.target.value.trim()) c[f] = e.target.value.slice(0, 1000); else delete c[f];
+  d.ctx = Object.assign({}, d.ctx); if (Object.keys(c).length) d.ctx[so] = c; else delete d.ctx[so];
+  if (!Object.keys(d.ctx).length) delete d.ctx;
+  autosize(e.target); save();
+});
 $('teg-open').addEventListener('click', () => {
   if (!heeftNota()) { toast('De nota is nog leeg'); return; }
-  tegBouw(); tegToon(false); $('teg-dlg').showModal(); $('teg-in').scrollTop = 0; $('teg-go').focus();
+  tegStap1(); $('teg-dlg').showModal(); TEG_VELD.forEach(f => autosize($('teg-' + f))); $('teg-in').scrollTop = 0; $('teg-go').focus();   // pas in een open venster kent een vak zijn hoogte
 });
-const tegDicht = () => { if ($('teg-dlg').open) $('teg-dlg').close(); $('teg-open').focus(); };
-['teg-x', 'teg-terug', 'teg-klaar'].forEach(id => $(id).addEventListener('click', tegDicht));
+const tegDicht = () => { if ($('teg-dlg').open) $('teg-dlg').close(); };
+$('teg-dlg').addEventListener('close', () => $('teg-open').focus());
+$('teg-x').addEventListener('click', tegDicht);
 $('teg-dlg').addEventListener('click', e => { if (e.target === $('teg-dlg')) tegDicht(); });   // tik naast het venster
-$('teg-go').addEventListener('click', async () => { if (await copy(tegTekst)) { tegToon(true); $('teg-klaar').focus(); } else toast('Kopiëren lukt hier niet'); });
+$('teg-links').addEventListener('click', () => { if (tegFase === 'lees') { tegStap1(); $('teg-in').scrollTop = 0; $('teg-go').focus(); } else tegDicht(); });
+$('teg-go').addEventListener('click', async () => {
+  if (tegFase === 'ctx') { tegBouw(); $('teg-in').scrollTop = 0; $('teg-go').focus(); return; }
+  if (tegFase === 'lees') { if (await copy(tegTekst)) { tegZet(tegTwijfel ? 'klaar' : 'slot'); const l = document.querySelector('.teg-later'); if (l) l.scrollIntoView({ block:'end' }); $('teg-go').focus(); } else toast('Kopiëren lukt hier niet'); return; }
+  if (tegFase === 'klaar') { if (await copy(tegTwijfel)) { tegZet('twijfel'); $('teg-go').focus(); } else toast('Kopiëren lukt hier niet'); return; }
+  tegDicht();
+});
 
 async function doe(act) {
   if (!heeftNota()) { toast('De nota is nog leeg'); return; }
