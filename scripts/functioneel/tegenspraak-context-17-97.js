@@ -1,6 +1,6 @@
 // v17.97: Laat je dossier tegenspreken als briefing, in twee stappen.
 // - Stap 1 "Wat de AI niet weet": wat vastligt, wat er rond speelt, je eigen twijfel. Alles mag leeg; bewaard per dossier en per soort, nooit in de nota.
-// - Stap 2 "Lees na": wie de AI is (lezer van de soort), wat je vraagt, wat niet in de nota staat, wat je terug wilt, dan de nota.
+// - Stap 2 "Lees na": wie de AI is (lezer van de soort), voor wie de nota is, wat je vraagt, wat niet in de nota staat, wat je terug wilt, wat ze nakijkt voor ze antwoordt, dan de nota. Na Kopieer: het sterkste model dat je mag gebruiken.
 // - Je twijfel gaat apart mee, pas na het antwoord ("Kopieer je twijfel"); zonder twijfel is er geen tweede knop.
 // - Gekende namen worden ook in de vakjes rollen; tekst is ontsnapt; een kopie van het dossier houdt de context, niet de twijfel.
 // - Op gsm, iPad en laptop: knoppen in beeld, niets breder dan het scherm, vakjes met 16px tekst (geen zoom op iPhone).
@@ -44,13 +44,15 @@ const VB = {
     ok(s.tekst.startsWith('Wie je bent\nLees mee als ') && s.tekst.includes(v.rol), L + ': de AI krijgt de rol van de lezer van deze soort');
     ok(s.tekst.includes('Dit ligt vast, stel het niet in vraag: ' + v.vast) && s.tekst.includes('Dit speelt er rond: '), L + ': wat vastligt en wat er speelt, staat in de briefing');
     ok(s.tekst.includes('Stel me dan eerst hoogstens drie vragen') && s.tekst.includes('hoogstens vijf bezwaren') && s.tekst.includes('- ' + v.focus), L + ': de briefing zegt wat je terug wilt, met de aandachtspunten van de soort');
+    ok(s.tekst.includes('Ik leg deze nota binnenkort voor aan ' + { project:'de stuurgroep', proces:'de proceseigenaar', verandering:'de sponsor' }[so] + '. Help me ze sterker te maken voor dat gesprek.'), L + ': de briefing zegt waarom: voor wie de nota is');
+    ok(s.tekst.includes('Kijk voor je antwoordt na of elk bezwaar echt in de nota staat. Zeg het als iets een aanname is.'), L + ': de AI kijkt na voor ze antwoordt');
     ok(/\n\nDe nota\n/.test(s.tekst) && s.tekst.indexOf('De nota\n') > s.tekst.indexOf('Wat ik terug wil'), L + ': de nota komt na de briefing');
     ok(!s.tekst.includes(v.twijfel) && s.later.includes(v.twijfel) && /Daarna apart/.test(s.later), L + ': je twijfel zit niet in de eerste tekst, wel apart eronder');
     ok(!/Wie je bent|Wat ik je vraag|vastligt|Dit ligt vast/.test(await p.evaluate(() => document.querySelector('#nota').innerText)), L + ': de context komt niet in de nota zelf');
     ok(!s.breed, L + ': stap 2 is niet breder dan het venster');
     await p.click('#teg-go'); await p.waitForTimeout(300); s = await staat(p);
     let bord = await p.evaluate(() => navigator.clipboard.readText());
-    ok(bord === s.tekst && /Gekopieerd/.test(s.ok) && /Kopieer daarna je twijfel/.test(s.ok), L + ': Kopieer zet de briefing op het klembord en wijst naar je twijfel');
+    ok(bord === s.tekst && /Gekopieerd/.test(s.ok) && /Kopieer daarna je twijfel/.test(s.ok) && /sterkste model/.test(s.ok), L + ': Kopieer zet de briefing op het klembord en wijst naar je twijfel');
     ok(s.go === 'Kopieer je twijfel' && s.links === 'Klaar' && s.goZicht, L + ': daarna: Kopieer je twijfel, of Klaar');
     await p.click('#teg-go'); await p.waitForTimeout(300); s = await staat(p); bord = await p.evaluate(() => navigator.clipboard.readText());
     ok(bord === s.twijfel && bord.startsWith('Nu mijn eigen twijfel.') && bord.includes(v.twijfel) && /Klopt die, of zit het probleem elders\?/.test(bord), L + ': Kopieer je twijfel zet alleen je twijfel op het klembord');

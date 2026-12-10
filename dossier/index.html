@@ -3999,7 +3999,7 @@ const TEG_KOP = ['Wie je bent', 'Wat ik je vraag', 'Wat niet in de nota staat', 
 const tegCtx = d => Object.assign({ vast:'', rond:'', twijfel:'' }, (d.ctx || {})[soortVan(d)]);
 const tegZin = t => String(t || '').trim().replace(/\s*\n\s*/g, ' ');
 function tegVraag(so, c, d) {
-  const L = [TEG_KOP[0], TEG_LEZER[so], '', TEG_KOP[1], 'Lees de nota hieronder en spreek me tegen. Ik wil geen samenvatting en geen nieuwe tekst.'];
+  const L = [TEG_KOP[0], TEG_LEZER[so], '', TEG_KOP[1], `Ik leg deze nota binnenkort voor aan ${SOORT[so].kiesT}. Help me ze sterker te maken voor dat gesprek.`, 'Lees de nota hieronder en spreek me tegen. Ik wil geen samenvatting en geen nieuwe tekst.'];
   if (!(isAan(d, 'vraag') && d.vraag.trim())) L.push(`De nota stelt nog geen vraag aan ${SOORT[so].kiesT}. Zeg ook welke vraag erin hoort.`);
   const vast = tegZin(c.vast), rond = tegZin(c.rond);
   if (vast || rond) { L.push('', TEG_KOP[2]); if (vast) L.push('Dit ligt vast, stel het niet in vraag: ' + vast); if (rond) L.push('Dit speelt er rond: ' + rond); }
@@ -4008,7 +4008,8 @@ function tegVraag(so, c, d) {
     '2. Geef daarna hoogstens vijf bezwaren. Zeg bij elk waar in de nota je het ziet, waarom het telt en wat je zou overtuigen.',
     '3. Kijk vooral naar:', ...TEG_FOCUS[so].map(x => '- ' + x),
     '4. Eindig met de drie vragen die ik mezelf nog moet stellen.',
-    'Zeg het als je iets niet kunt beoordelen.');
+    'Zeg het als je iets niet kunt beoordelen.',
+    'Kijk voor je antwoordt na of elk bezwaar echt in de nota staat. Zeg het als iets een aanname is.');
   return L.join('\n');
 }
 // Je twijfel gaat apart mee, pas na het antwoord: zo stuurt hij de eerste tegenspraak niet
@@ -4095,8 +4096,8 @@ function tegBouw() {
 function tegZet(fase) {
   tegFase = fase;
   const ok = $('teg-ok'), links = $('teg-links'), go = $('teg-go'), msg = {
-    klaar:'<b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever. Lees eerst wat de AI zelf vindt. Kopieer daarna je twijfel.',
-    slot:'<b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever. Neem alleen over wat je zelf kunt onderbouwen. Jij beslist, niet de AI.',
+    klaar:'<b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever, in het sterkste model dat je mag gebruiken. Lees eerst wat de AI zelf vindt. Kopieer daarna je twijfel.',
+    slot:'<b>Gekopieerd.</b> Plak het in de AI-tool van je werkgever, in het sterkste model dat je mag gebruiken. Neem alleen over wat je zelf kunt onderbouwen. Jij beslist, niet de AI.',
     twijfel:'<b>Je twijfel staat op je klembord.</b> Neem alleen over wat je zelf kunt onderbouwen. Jij beslist, niet de AI.' }[fase];
   ok.hidden = !msg; if (msg) $('teg-ok-t').innerHTML = msg;
   links.hidden = fase !== 'lees' && fase !== 'klaar'; links.textContent = fase === 'klaar' ? 'Klaar' : 'Terug';
