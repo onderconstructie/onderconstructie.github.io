@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970);
 let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('FOUT', m); } };
-const ZIN = 'Eerst jij, dan de AI. Wie het denkwerk aan AI overlaat, dreigt het te verleren of leert het nooit. Hier denk je eerst zelf. Daarna daagt een AI je dossier uit, zodat je scherper nadenkt.';
+const ZIN = 'Scherper nadenken. De tools laten je eerst zelf denken. Pas daarna daagt een AI je dossier uit.';
 (async () => {
   const b = await chromium.launch();
   for (const [naam, w, h] of [['gsm', 390, 844], ['ipad', 820, 1180], ['laptop', 1366, 768]]) {
@@ -12,7 +12,7 @@ const ZIN = 'Eerst jij, dan de AI. Wie het denkwerk aan AI overlaat, dreigt het 
     await p.goto(BASE + '/', { waitUntil: 'load' }); await p.waitForSelector('#wiz[open]'); await p.waitForTimeout(600);
     const punten = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(li => li.innerText.replace(/\s+/g, ' ').replace(/ Privacy$/, '').trim()), sel);
     const wz = await punten('.wz-punten li');
-    ok(wz.length === 3 && wz[1] === ZIN, naam + ': het welkom zegt eerst jij, dan de AI: ' + wz[1]);
+    ok(wz.length === 3 && wz[1] === ZIN, naam + ': het welkom zet zelf denken voorop: ' + wz[1]);
     ok(!(await p.evaluate(() => document.body.innerHTML.includes('Jij beslist, met je hoofd en je hart.'))), naam + ': de oude zin is weg');
     await p.click('#wz-skip'); await p.waitForTimeout(500);
     await p.evaluate(() => document.querySelector('#waarom-open').click()); await p.waitForTimeout(500);
