@@ -23,6 +23,7 @@ De lijst staat in `app/oc-waarom.js`. Ze kwam uit een panel en een tweede, stren
 | Systeemkaart | 1 | Achtergrond: een essay over plekken om in een systeem in te grijpen (Meadows, 1999). | https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/ |
 | SWOT-analyse | 2 | Achtergrond: een overzicht van onderzoek naar de SWOT-methode (Ghazinoory e.a., 2011). | https://doi.org/10.3846/16111699.2011.555358 |
 | Sponsorschap | 2 | Achtergrond: een meta-analyse over steun van de top bij IT-invoeringen (Hwang, 2014). | https://doi.org/10.17705/1CAIS.03502 |
+| Dossier: laat je dossier tegenspreken | 1 | Achtergrond: een meta-analyse van experimenten met een advocaat van de duivel (Schwenk, 1990). | https://doi.org/10.1016/0749-5978(90)90051-A |
 | Veranderklimaat | 2 | Achtergrond: een studie naar slecht begeleide veranderingen (Bordia e.a., 2011). | https://doi.org/10.1177/1059601110392990 |
 | Tijdlijn | 2 | Achtergrond: een studie naar achteruit plannen (Wiese e.a., 2016). | https://doi.org/10.1017/S1930297500007269 |
 | Meetplan | 2 | Achtergrond: een overzicht van 35 jaar onderzoek naar doelen stellen (Locke en Latham, 2002). | https://doi.org/10.1037/0003-066X.57.9.705 |
@@ -148,3 +149,7 @@ Beweringen waarvoor niemand een bron vond. Ze zijn geschrapt of als tip of ontwe
 - Hartmeditatie: ook een korte oefening helpt.
 - Eerst alleen: wie op zijn beurt wacht, denkt niet verder.
 - Afstemmingsparadox: extra volk maakt een project vaak trager, als bevinding. Het staat er nu als observatie van Brooks.
+
+## Tegenspraak in het Dossier (v17.99)
+
+Het kaartje staat in het venster "Laat je dossier tegenspreken", niet in `app/oc-waarom.js`. Niveau 1: de meta-analyse gaat over mensen als tegenspreker in experimenten, niet over een AI in die rol. De bron (Schwenk, 1990, Organizational Behavior and Human Decision Processes 47(1), 161-176) is nagekeken op titel, auteur, tijdschrift, jaar en DOI in RePEc en bij de uitgever. Crossref was vanuit de bouwomgeving niet bereikbaar: nog na te kijken. Het advies om eerst zelf te denken en dan pas AI te gebruiken komt uit de praktijk (Mollick, Co-Existence, 2026; boek niet gelezen, alleen recensies en interviews) en telt niet als bewijs.

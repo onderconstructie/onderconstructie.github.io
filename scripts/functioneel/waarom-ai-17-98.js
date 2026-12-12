@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970);
 let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('FOUT', m); } };
-const ZIN = 'Eerst jij, dan de AI. In de tools zit geen AI. Daarna kan een AI je werk tegenspreken. Niet om het antwoord te geven, wel om je uit te dagen, zodat je nog scherper nadenkt.';
+const ZIN = 'Eerst jij, dan de AI. Wie het denkwerk aan AI overlaat, dreigt het te verleren of leert het nooit. Hier denk je eerst zelf. Daarna daagt een AI je dossier uit, zodat je scherper nadenkt.';
 (async () => {
   const b = await chromium.launch();
   for (const [naam, w, h] of [['gsm', 390, 844], ['ipad', 820, 1180], ['laptop', 1366, 768]]) {
