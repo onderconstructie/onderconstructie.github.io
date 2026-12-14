@@ -21,15 +21,12 @@ let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('
     ok(r.verberg, naam + ': de instelling Verberg namen blijft'); ok(!r.breed, naam + ': niets breder dan het scherm');
     await p.click('#priv-hide'); await p.waitForTimeout(300); ok(await p.evaluate(() => isPrivate()), naam + ': Verberg namen werkt nog'); await p.click('#priv-hide'); await p.waitForTimeout(200);
     await p.click('#shared-exit'); await p.waitForTimeout(500); ok(await p.isVisible('#exit-sheet'), naam + ': de knop opent het wisvenster');
-    // de film: niet meer in de voet, wel in "Waarom deze app?"
+    // de film: niet meer in de voet en sinds v18.09 ook niet meer in "Waarom deze app?"
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     await p.evaluate(() => { document.querySelectorAll('.sheet-back').forEach(e => { e.hidden = true; }); });
     ok(await p.evaluate(() => !document.querySelector('.ft #film-open, .ft .ft-film:not(.ft-inst)')), naam + ': geen filmknop meer in de voet');
     await p.evaluate(() => document.querySelector('#waarom').showModal()); await p.waitForTimeout(300);
-    const f = await p.evaluate(() => { const k = document.querySelector('#waarom #film-open'), b = k.getBoundingClientRect(), g = document.querySelector('#waarom-go').getBoundingClientRect(); return { zicht: b.height >= 44, boven: b.bottom <= g.top + 1, tekst: k.innerText.replace(/\s+/g, ' ').trim(), ico: !!k.querySelector('svg') }; });
-    ok(f.zicht && f.boven && f.ico && /^Video\. Bekijk de essentie in 34 seconden\.$/.test(f.tekst), naam + ': de video staat in Waarom, onder de drie punten: ' + JSON.stringify(f));
-    await p.click('#waarom #film-open'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.querySelector('#film').open), naam + ': een tik opent de film');
-    await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok(await p.evaluate(() => !document.querySelector('#film').open && document.querySelector('#waarom').open), naam + ': na de film sta je weer in Waarom');
+    ok(await p.evaluate(() => !document.querySelector('#film, #film-open, #wz-film, video') && document.querySelector('#waarom').open), naam + ': geen video meer in Waarom (v18.09)');
     ok(!errs.length, naam + ': geen scriptfouten ' + errs.join(' | '));
     await c.close();
   }
