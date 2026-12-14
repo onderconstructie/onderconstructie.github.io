@@ -14,7 +14,7 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
     let n = await p.evaluate(() => stepsOf('project').length), t = (await p.locator(knop).innerText()).trim();
     ok(/^Uitgebreid plan$/.test(t) && n > 7, w + ': de knop zegt "Uitgebreid plan" (' + t + ', ' + n + ' stappen)');
     await p.locator(knop).click(); await p.waitForTimeout(700);
-    ok(await p.locator('.route-keuze:visible [data-route="kort"]').count() === 1 && /Je werk blijft staan als je wisselt/.test(await p.locator('.route-noot:visible').first().innerText()), w + ': één tik opent het plan met de schakelaar en de geruststelling');
+    ok(await p.locator('.route-keuze:visible [data-route="kort"]').count() === 1 && await p.locator('.route-noot').count() === 0, w + ': één tik opent het plan met de schakelaar, zonder extra zin eronder (v18.07: spaarzaam met woorden)');
     await p.locator('.route-keuze:visible [data-route="kort"]').first().click(); await p.waitForTimeout(800);
     const n2 = await p.evaluate(() => stepsOf('project').length); t = (await p.locator(knop).innerText()).trim();
     ok(n2 < n && /^Kort plan$/.test(t) && await p.evaluate(() => routeVan('project')) === 'kort', w + ': terug naar Kort: ' + n2 + ' stappen, de knop zegt "' + t + '"');

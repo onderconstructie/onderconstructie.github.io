@@ -2801,6 +2801,19 @@ html.oc-stil .n-puls, html.oc-stil .n-halo, html.oc-stil .n-far circle { animati
 @keyframes pb-vink { to { stroke-dashoffset:0; } }
 @media (prefers-reduced-motion:reduce) { .pb-vink path { animation:none; stroke-dashoffset:0; } }
 @media (min-width:700px) { .pb-duim { display:none !important; } }
+/* v18.07: Volgende wordt op elk scherm vol groen met een vinkje zodra de stap iets bevat. Breed scherm: ook het woord "Klaar?" en "Vorige" naast het pijltje. Niets beweegt. */
+.pb-vw, .pb-ok, .pb-kq { display:none; }
+.pb-next.vol { background:#047857; color:#fff; box-shadow:0 4px 12px -4px rgba(4,120,87,0.55); padding-left:0.5rem; gap:0.25rem; }
+.pb-next.vol svg { color:#fff; }
+.pb-next.vol .pb-ok { display:block; width:18px; height:18px; }
+.pb-next.vol:active { background:#065f46; color:#fff; }
+@media (hover:hover) { .pb-next.vol:hover { background:#065f46; color:#fff; } }
+@media (min-width:700px) {
+  .pb-prev { width:auto; padding:0 0.75rem 0 0.375rem; gap:0.125rem; font-size:0.8125rem; font-weight:600; }
+  .pb-vw { display:inline; }
+  .pb-next.vol { max-width:24rem; padding-left:0.625rem; gap:0.375rem; }
+  .pb-next.vol .pb-kq { display:inline; }
+}
 /* ===== Luikjes op Start: één logica, overal dezelfde =====
    - In- of uitklappen: tik op de titel, of op het pijltje. Dat pijltje staat bij elk luikje helemaal rechts, op dezelfde plek,
      open of dicht: je duim blijft op één plaats. Dicht blijft alleen de titel staan, met ernaast wat erin zit. Geen kader: zo licht mogelijk.
@@ -3735,7 +3748,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.06</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.07</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6779,8 +6792,11 @@ function renderPathbar(id) {
   const bolFase = fNaam ? steps.slice(fa, fb).map((s, k) => `<span class="${bolKl(s, fa + k)}" style="--i:${Math.max(0, fa + k - Math.max(van + 1, fa))}"></span>`).join('') : bol;
   // Niets veranderd (zelfde stap, zelfde vinkjes, zelfde project): niet opnieuw tekenen, dan blijft de focus op Vorige of Volgende staan
   const sig = [trId, i, steps.map(s => s.done ? 1 : 0).join(''), pr].join('|');
-  duim(next && gevuld(steps[i]) ? { next, trId } : null);
-  if (!bar.hidden && bar.dataset.sig === sig) return;
+  const vol = !!(next && gevuld(steps[i]));
+  duim(vol ? { next, trId } : null);
+  // v18.07: op een breed scherm zegt de knop Volgende zelf dat je verder kunt: vol groen met "Klaar?" zodra de stap iets bevat. Zelfde regel als de balk onderaan op gsm.
+  const zetVol = () => { const k = bar.querySelector('.pb-next:not(.pb-klaar)'); if (!k) return; k.classList.toggle('vol', vol); k.setAttribute('aria-label', (vol ? 'Klaar? ' : '') + 'Volgende stap: ' + next.t.title); };
+  if (!bar.hidden && bar.dataset.sig === sig) { zetVol(); return; }
   bar.dataset.sig = sig;
   tbMenu(false);
   bar.dataset.path = trId;
@@ -6790,10 +6806,11 @@ function renderPathbar(id) {
     <button type="button" class="pb-where" data-pb-plan aria-label="${esc(`Alle stappen van je plan. Nu: ${n}`)}" title="Toon alle stappen"><span class="pb-tool"><span class="pb-stapnaam">${esc(steps[i].t.title)}</span><span class="pb-toolnaam">${esc((byId[steps[i].t.id] || steps[i].t).title)}</span><svg class="pb-meer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="pb-sub"><span class="pb-plan">${esc(tr.title)} · </span>${esc(n)}${q ? `<span class="pb-q"> · ${esc(q)}</span>` : ''}${(byId[steps[i].t.id] || steps[i].t).title !== steps[i].t.title ? `<span class="pb-stapin"> · ${esc(steps[i].t.title)}</span>` : ''}</span><span class="pb-kort"><span class="pb-k"><span class="pb-kn">${esc(steps[i].t.title)}</span><span class="pb-ko">${fNaam ? (fTot > 1 ? `${esc(fNaam)}<span class="pb-tel"> <span class="pb-stap">· </span>${fNr} van ${fTot}</span>` : esc(fNaam)) : `<span class="pb-stap">Stap </span>${i + 1} van ${steps.length}`}</span><svg class="pb-meer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="pb-rij"><span class="pb-bol" aria-hidden="true" style="--n:${fNaam ? fTot : steps.length}">${bolFase}</span>${fNaam ? (fTot > 1 ? `<span class="pb-tel2" aria-hidden="true"><span class="pb-fn">${esc(fNaam)} </span>${fNr}/${fTot}</span>` : `<span class="pb-tel2" aria-hidden="true">${esc(fNaam)}</span>`) : `<span class="pb-tel2" aria-hidden="true">${i + 1}/${steps.length}</span>`}</span></span></button>
     <span class="pb-dots" aria-hidden="true">${bolFase}</span>
     <span class="pb-nav">
-      ${prev ? `<button type="button" class="pb-prev" data-id="${esc(prev.t.id)}"${zoekAttr(prev.t)} aria-label="Vorige stap: ${esc(prev.t.title)}" title="Vorige: ${esc(prev.t.title)}">${arrow('M15 18l-6-6 6-6')}</button>` : ''}
-      ${next ? `<button type="button" class="pb-next" data-id="${esc(next.t.id)}"${zoekAttr(next.t)} title="Volgende stap: ${esc(next.t.title)}" aria-label="Volgende stap: ${esc(next.t.title)}"><span class="pb-lbl">Volgende<span class="pb-dp">:</span></span><span class="pb-nm">${esc(next.t.title)}</span>${arrow('M9 6l6 6-6 6')}</button>`
+      ${prev ? `<button type="button" class="pb-prev" data-id="${esc(prev.t.id)}"${zoekAttr(prev.t)} aria-label="Vorige stap: ${esc(prev.t.title)}" title="Vorige: ${esc(prev.t.title)}">${arrow('M15 18l-6-6 6-6')}<span class="pb-vw" aria-hidden="true">Vorige</span></button>` : ''}
+      ${next ? `<button type="button" class="pb-next" data-id="${esc(next.t.id)}"${zoekAttr(next.t)} title="Volgende stap: ${esc(next.t.title)}" aria-label="Volgende stap: ${esc(next.t.title)}"><svg class="pb-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="pb-lbl"><span class="pb-kq">Klaar? </span>Volgende<span class="pb-dp">:</span></span><span class="pb-nm">${esc(next.t.title)}</span>${arrow('M9 6l6 6-6 6')}</button>`
         : `<button type="button" class="pb-next pb-klaar" data-pb-klaar="${esc(tr.title)}" data-pb-rond="${esc(tr.id)}" title="Laatste stap. Terug naar Start" aria-label="Klaar, terug naar Start"><span class="pb-lbl">Klaar</span>${arrow('M5 12.5l4.5 4.5L19 7.5')}</button>`}
     </span>`;
+  zetVol();
   show(true);
 }
 /* v17.47: af en toe beweegt één pictogram van de doelen op Start (zie ai-* in de stijl). Willekeurig, nooit twee keer na elkaar hetzelfde,
@@ -7051,7 +7068,7 @@ function planBinnen(tr, alle, steps, rest, next, kort, over, ookOpen) {
   return `${ROUTE_KERN[tr.id] ? `<div class="route-keuze" role="group" aria-label="Lengte van het stappenplan">
         <button type="button" class="rk${kort ? ' aan' : ''}" data-route="kort" aria-pressed="${kort}">Kort<span>${kort ? steps.length : aantalRoute(tr.id, 'kort')} stappen</span></button>
         <button type="button" class="rk${kort ? '' : ' aan'}" data-route="vol" aria-pressed="${!kort}">Uitgebreid<span>${kort ? aantalRoute(tr.id, 'vol') : steps.length} stappen</span></button>
-      </div><p class="route-noot">Je werk blijft staan als je wisselt.</p>` : ''}
+      </div>` : ''}
       ${meeHTML(tr.id)}
       <ol class="steps">${steps.map((s, i) => `<li class="step${s.done ? ' done' : ''}${s === next ? ' next' : ''}">
         <button class="step-btn" data-id="${esc(s.t.id)}"${zoekAttr(s.t)} title="${esc(s.t.desc)}">
