@@ -1,4 +1,4 @@
-// v18.04: de link staat in de voet (gsm: Even pauze, breder: Hoofd vol? Even pauze), niet meer op Start.
+// v18.04: de link staat in de voet (op elk scherm gewoon Even pauze), niet meer op Start.
 // v18.00: op Start stond onder de doelen één lichte regel "Hoofd vol? Kom even tot rust". Geen vijfde doel: het blijven er vier.
 // v18.02: de link heet "Druk even op pauze", met een pauzeknop, zonder onderstreping. v18.03: de kring errond is weg, niets pulseert.
 // v18.01: een tik opent het venster Kom even tot rust met alleen de vier pauzetools (Adem, Hier & Nu, Hartmeditatie, Relaxroulette); een rij opent de tool. Op gsm, iPad en laptop in beeld, 44px hoog, niets breder dan het scherm.
@@ -15,7 +15,7 @@ let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('
     const s = await p.evaluate(() => { const k = document.querySelector('#sh-rust-k'), r = k.getBoundingClientRect();
       return { t: k.innerText.replace(/\s+/g, ' ').trim(), inVoet: !!k.closest('footer .ft-links'), stijl: k.className, kh: r.height, ic: !!k.querySelector('svg'), opStart: !!document.querySelector('#sh-rust, #start .sh-rust'),
         beweegt: [k, ...k.querySelectorAll('*')].map(e => getComputedStyle(e).animationName).join(), doelen: document.querySelectorAll('#stiles .stile').length, breed: document.documentElement.scrollWidth > innerWidth }; });
-    ok(s.inVoet && s.stijl === 'ft-link' && s.ic && s.t === (w < 700 ? 'Even pauze' : 'Hoofd vol? Even pauze'), naam + ': v18.04: de link staat in de voet, als gewone voetlink met pictogram: ' + s.t);
+    ok(s.inVoet && s.stijl === 'ft-link' && s.ic && s.t === 'Even pauze', naam + ': v18.04: de link staat in de voet, als gewone voetlink met pictogram: ' + s.t);
     ok(!s.opStart && s.doelen === 4, naam + ': op Start staat de regel niet meer, het blijven vier doelen');
     ok(s.kh >= 44 && !s.breed && /^none(,none)*$/.test(s.beweegt), naam + ': 44px hoog, niets te breed, niets beweegt: ' + JSON.stringify(s));
     await p.evaluate(() => document.querySelector('#sh-rust-k').scrollIntoView({ block: 'center' }));
