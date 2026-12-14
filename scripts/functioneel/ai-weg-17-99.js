@@ -15,7 +15,7 @@ let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('
   // 1. De app: zin en zoeken
   { const [c, p] = await nieuw(390, 844); await p.goto(BASE + '/', { waitUntil: 'load' }); await p.waitForTimeout(1000);
     const zin = await p.evaluate(() => document.querySelector('#waarom-punten').innerText.replace(/\s+/g, ' '));
-    ok(/Scherper nadenken\. In de tools zit geen AI: je denkt zelf\. Wil je daarna tegenspraak, dan leg je je dossier zelf voor aan een AI\./.test(zin), 'Waarom zet zelf denken voorop en zegt waar de AI komt: ' + zin.slice(0, 200));
+    ok(/AI pas op het einde\. In de tools zit geen AI\. Is je dossier klaar, dan laat je het tegenspreken door een AI\./.test(zin), 'Waarom zet zelf denken voorop en zegt waar de AI komt: ' + zin.slice(0, 200));
     for (const q of ['tegenspraak', 'tegenspreken', 'uitdagen', 'procesdossier', 'veranderdossier']) {
       const r = await p.evaluate(async q => { document.querySelector('#search-open').click(); await new Promise(r => setTimeout(r, 250)); const i = document.querySelector('#search'); i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 450));
         return [...document.querySelectorAll('a[href*="/dossier/"], [data-id="dossier"], [data-tool="dossier"]')].some(e => e.offsetParent) || /dos­sier|dossier/i.test([...document.querySelectorAll('.tool, [class*=tool]')].filter(e => e.offsetParent).map(e => e.innerText).join(' ')); }, q);

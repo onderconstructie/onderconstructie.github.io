@@ -41,6 +41,6 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
     await c.close(); }
   { const { c, p } = await nieuw({ width:390, height:844 }); await p.goto(B + '/'); await p.waitForTimeout(1200);
     const t = await p.evaluate(() => document.getElementById('waarom').textContent.replace(/\s+/g, ' '));
-    ok(/Voor iedereen die soms verdrinkt in de chaos van het werk/.test(t) && /Bij elke stap begeleidt een tool je bij jouw werk\. Met uitleg en een voorbeeld\./.test(t) && !/houvast zoekt/.test(t), '"Waarom deze app?" draagt de nieuwe tekst'); await c.close(); }
+    ok(/Het denkwerk doe je zelf/.test(t) && /Elke tool stelt de vragen\. Jij denkt na en vult in\. Met uitleg en een voorbeeld\./.test(t) && !/houvast zoekt/.test(t), '"Waarom deze app?" draagt de nieuwe tekst'); await c.close(); }
   ok(!PE.length, 'geen paginafouten' + (PE[0] ? ' (' + PE[0] + ')' : ''));
   await b.close(); console.log('fouten: ' + fout); process.exit(fout ? 1 : 0); })();
