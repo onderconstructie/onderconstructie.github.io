@@ -2100,7 +2100,8 @@ function size(t, depth, boom = false) {
   const fs = depth === 0 ? 16 : depth === 1 ? 14 : 13, wt = depth === 0 ? 700 : depth === 1 ? 600 : 500;
   const it = vraagStijl(t.n, t.kids.length), padX = depth === 0 ? 18 : 12;
   const maxW = (boom ? (depth === 0 ? 280 : 176) : depth === 0 ? 240 : depth === 1 ? 200 : 184) - padX * 2;
-  const lines = wrap(t.n.text || (depth === 0 ? 'Centraal idee' : '…'), maxW, fs, wt, it, depth === 0 ? 4 : 3);
+  // v18.06: een langere tekst maakt het blokje hoger in plaats van af te kappen na drie regels. Pas na acht regels (kaart: zes) volgt het beletselteken.
+  const lines = wrap(t.n.text || (depth === 0 ? 'Centraal idee' : '…'), maxW, fs, wt, it, boom ? 8 : 6);
   const longest = Math.max(...lines.map(l => textW(l, fs, wt, it)));
   return { lines, fs, full: t.n.text, cut: lines.join(' ').replace(/-\s/g, '').length < String(t.n.text || '').trim().length,
     w: Math.ceil(Math.max(boom ? (depth === 0 ? 160 : 120) : depth === 0 ? 120 : 56, longest + padX * 2)), h: lines.length * (fs + 4) + (depth === 0 ? 24 : 14) };
