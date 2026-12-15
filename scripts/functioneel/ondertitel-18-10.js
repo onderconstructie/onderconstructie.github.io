@@ -1,7 +1,7 @@
-// v18.10: de ondertitel is "Zelf denken maakt je sterker" (was "Minder gepraat, meer beslist"). Hij staat in de kop en in de tekst bij het deelbeeld.
+// v18.11: de ondertitel is "Wat je zelf uitdenkt, doe je beter" (v18.10: "Zelf denken maakt je sterker", daarvoor "Minder gepraat, meer beslist"). Hij staat in de kop en in de tekst bij het deelbeeld.
 // De oude ondertitel staat nergens meer in de site. De privacypagina heeft geen film meer (de film ging in v18.09 al weg uit de app).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const BASE = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970); const NIEUW = 'Zelf denken maakt je sterker', OUD = /minder gepraat|meer beslist/i;
+const BASE = process.env.BASE || 'http://127.0.0.1:' + (process.env.PORT || 8970); const NIEUW = 'Wat je zelf uitdenkt, doe je beter', OUD = /minder gepraat|meer beslist|zelf denken maakt je sterker/i;
 let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('FOUT', m); } };
 (async () => {
   // nergens in de bestanden van de site staat de oude ondertitel nog
@@ -19,7 +19,7 @@ let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('
     ok(r.regels <= (vp.width >= 700 ? 1 : 2), `${naam}: ${r.regels} regel(s)`);
     ok(r.alt.includes(NIEUW) && !OUD.test(r.alt) && !OUD.test(r.body), `${naam}: ook de tekst bij het deelbeeld is mee, en de oude staat niet meer op het scherm`);
     await p.goto(BASE + '/privacy/', { waitUntil: 'load' }); await p.waitForTimeout(600);
-    const v = await p.evaluate(() => ({ film: !!document.querySelector('#film, #film-open, .ft-film, video'), oud: /minder gepraat|meer beslist/i.test(document.documentElement.innerHTML), meta: (document.querySelector('.ft-meta') || {}).innerText || '', breed: document.documentElement.scrollWidth <= document.documentElement.clientWidth }));
+    const v = await p.evaluate(() => ({ film: !!document.querySelector('#film, #film-open, .ft-film, video'), oud: /minder gepraat|meer beslist|zelf denken maakt je sterker/i.test(document.documentElement.innerHTML), meta: (document.querySelector('.ft-meta') || {}).innerText || '', breed: document.documentElement.scrollWidth <= document.documentElement.clientWidth }));
     ok(!v.film && !v.oud, `${naam}: de privacypagina heeft geen film en geen oude ondertitel meer`);
     ok(/Bijgewerkt op/.test(v.meta) && v.breed, `${naam}: de datum onderaan de privacypagina staat er nog ("${v.meta.trim()}")`);
     await c.close();
