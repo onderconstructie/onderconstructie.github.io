@@ -2177,6 +2177,10 @@ body.searching #home #tabgroup { display:none !important; }
 .rust-rij > svg { width:20px; height:20px; color:var(--slate-400, #94a3b8); }
 @media (hover:hover) { .rust-rij:hover { background:#ecfdf5; box-shadow:inset 0 0 0 1px #6ee7b7; } .rust-rij:hover > svg { color:#047857; } }
 .rust-rij:focus-visible { outline:2px solid #047857; outline-offset:2px; }
+/* v18.12: Zet op beginscherm (iPhone en iPad): twee stappen in de stijl van Even pauze. De rijen zijn geen knoppen. */
+.zetop .wr-logo img { width:64px; height:64px; display:block; border-radius:16px; }
+.zo-stap { grid-template-columns:48px minmax(0, 1fr); cursor:default; }
+.zo-stap .wr-ic svg { width:26px; height:26px; display:block; color:#047857; }
 .wr-acties { display:flex; flex-wrap:wrap; align-items:center; gap:0.25rem 1rem; margin-top:1.5rem; }
 .wr-go { min-height:48px; padding:0 1.5rem; border:0; border-radius:999px; background:#0c8660; color:#fff; font:inherit; font-size:1rem; font-weight:600; box-shadow:0 6px 14px rgba(12,134,96,0.26); cursor:pointer; }
 .wr-go:hover { background:#047857; }
@@ -3717,7 +3721,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.11</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.12</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -3730,6 +3734,18 @@ window.ocProjectkiezer = function (plek, o) {
       <h2 id="rust-h">Kom even tot rust</h2>
       <p>Hoofd vol? Neem een paar minuten voor jezelf. Kies wat nu past. Je werk wacht wel.</p>
       <div class="rust-lijst" id="rust-lijst"></div>
+    </div>
+  </dialog>
+  <dialog class="waarom oc-vn rust zetop" id="zetop" aria-labelledby="zetop-h">
+    <button type="button" class="film-x wr-x" id="zetop-x" aria-label="Sluit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="wr-in">
+      <span class="wr-logo" aria-hidden="true"><img src="/app/icon-192.png" alt="" width="64" height="64"></span>
+      <p class="wr-kick">Als app</p>
+      <h2 id="zetop-h">Zet op je beginscherm</h2>
+      <div class="rust-lijst">
+        <div class="rust-rij zo-stap"><span class="wr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></span><span><b>1. Tik op het deelicoon</b><small>Het vierkant met de pijl omhoog.</small></span></div>
+        <div class="rust-rij zo-stap"><span class="wr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><span><b>2. Kies Zet op beginscherm</b><small>Scrol wat naar beneden als je het niet ziet.</small></span></div>
+      </div>
     </div>
   </dialog>
   <dialog class="waarom oc-vn" id="waarom" aria-labelledby="waarom-h">
@@ -5640,15 +5656,28 @@ function showInstall(html, withButton) {
   $('install-text').innerHTML = html; $('install-btn').hidden = !withButton;
   syncKader();
 }
+/* v18.12: de knop in de voet staat er alleen als een tik echt iets doet.
+   Biedt de browser installatie aan (deferred), dan heet hij Installeer en installeert hij meteen.
+   Op iPhone en iPad kan een site zichzelf niet installeren: daar heet hij Zet op beginscherm en toont hij de twee stappen.
+   In elk ander geval (al geïnstalleerd, een browser zonder installatie, het venster net weggeklikt) staat er geen knop. */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let geinstalleerd = false;
+function syncApp() {
+  const k = $('ft-app'); if (!k) return;
+  const stappen = isIOS && !deferred;
+  k.hidden = standalone || geinstalleerd || !(deferred || isIOS);
+  k.querySelector('span').textContent = stappen ? 'Zet op beginscherm' : 'Installeer';
+  k.setAttribute('aria-label', stappen ? 'Zet de app op je beginscherm' : 'Installeer de app');
+}
 window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault(); deferred = e;
+  e.preventDefault(); deferred = e; syncApp();
   showInstall('<strong>Zet de app op je toestel.</strong>', true);
 });
 $('install-btn').addEventListener('click', async () => {
   vraagBlijvend();   // Installeer als app: vraag de browser om je werk te bewaren
   if (!deferred) return;
   deferred.prompt(); await deferred.userChoice; deferred = null; installKind = null;
-  syncKader(); kaderFocus();
+  syncKader(); syncApp(); kaderFocus();
 });
 $('install-x').addEventListener('click', () => { store.set('install-dismissed', true); syncKader(); kaderFocus(); });
 // Na het sluiten: de focus naar het volgende kadertje, anders naar het eerste dat je op Start kunt doen
@@ -5656,19 +5685,20 @@ function kaderFocus() {
   const t = [$('install-btn'), $('install-x'), document.querySelector('#resume .resume'), document.querySelector('#stiles .stile')].find(e => e && e.getClientRects().length);
   if (t) t.focus({ preventScroll:true });
 }
-window.addEventListener('appinstalled', () => { installKind = null; syncKader(); $('ft-app').hidden = true; });
-// In de voet: "App" met een downloadpijl. Installeert meteen waar de browser dat kan; anders één korte uitleg.
-$('ft-app').hidden = standalone;
+window.addEventListener('appinstalled', () => { installKind = null; deferred = null; geinstalleerd = true; syncKader(); syncApp(); });
+syncApp();
 $('ft-app').addEventListener('click', async () => {
   vraagBlijvend();
-  if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; installKind = null; syncKader(); return; }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  appToast(ios ? 'Tik op het deelicoon en kies Zet op beginscherm.' : 'Installeren kan in Chrome of Edge: kies in het menu App installeren. Of zet een bladwijzer.');
+  if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; installKind = null; syncKader(); syncApp(); return; }
+  const d = $('zetop'); if (isIOS && d && d.showModal) { d.showModal(); $('zetop-x').focus(); }
 });
+(() => { const d = $('zetop'); if (!d) return; const toe = () => { if (d.open) d.close(); };
+  $('zetop-x').addEventListener('click', toe); d.addEventListener('click', e => { if (e.target === d) toe(); });
+  d.addEventListener('close', () => { const k = $('ft-app'); if (k && k.getClientRects().length) k.focus(); }); })();
 // De vraag om een reservekopie en "Nieuwe versie klaar" gaan voor: het kadertje wijkt, en komt terug als ze weg zijn
 ['update', 'backup-nudge'].forEach(id => new MutationObserver(syncKader).observe($(id), { attributes:true, attributeFilter:['hidden'] }));
 // Een iPad meldt zich als Mac: herken hem aan het aanraakscherm.
-if ((/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !standalone) {
+if (isIOS && !standalone) {
   showInstall('Als app: tik op het deelicoon en kies <b>Zet op beginscherm</b>.', false);
 }
 
@@ -8063,7 +8093,7 @@ $('wz-klaar').addEventListener('click', () => $('wiz').close('klaar'));
 $('wz-inst-b').addEventListener('click', async () => {
   vraagBlijvend();
   if (!deferred) return;
-  deferred.prompt(); const r = await deferred.userChoice; deferred = null;
+  deferred.prompt(); const r = await deferred.userChoice; deferred = null; syncApp();
   if (r && r.outcome === 'accepted') { installKind = null; $('wz-inst').hidden = true; $('wz-klaar').focus(); }
 });
 // Met Tab blijf je in de wizard (ook voorbij de laatste knop)
