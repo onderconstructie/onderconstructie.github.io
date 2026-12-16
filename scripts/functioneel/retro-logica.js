@@ -7,7 +7,8 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   await p.goto(B + '/retro/', { waitUntil:'networkidle' }); await p.waitForTimeout(300);
   await p.evaluate(() => localStorage.setItem('oc.share.risico', JSON.stringify({ id:'risico', tool:'Risicomatrix', updated:Date.now(), lists:[{ name:'Loket', items:[{ type:'risico', text:'Leverancier failliet' }, { type:'risico', text:'Server valt uit' }] }] })));
   await p.reload({ waitUntil:'networkidle' }); await p.waitForTimeout(300);
-  const kies = async () => { await p.click('#oc-imp'); await p.waitForTimeout(250); return p.evaluate(() => [...document.querySelectorAll('.ocs-item')].map(x => ({ t:x.querySelector('span').childNodes[0].textContent, uit:x.querySelector('input').disabled }))); };
+  const kies = async () => { if (await p.locator('#rs [data-rs="1"]').isVisible()) await p.click('#rs [data-rs="1"]');   // v18.13: overnemen staat op het beginscherm en in de stap Verzamelen
+    await p.click('#oc-imp'); await p.waitForTimeout(250); return p.evaluate(() => [...document.querySelectorAll('.ocs-item')].map(x => ({ t:x.querySelector('span').childNodes[0].textContent, uit:x.querySelector('input').disabled }))); };
   let k = await kies(); ok(k.length === 2 && k.every(x => !x.uit), 'eerste keer: niets uitgegrijsd');
   await p.click('.ocs-item:has-text("Leverancier failliet") input'); await p.click('.ocs-ok'); await p.waitForTimeout(250);
   ok(await p.evaluate(() => cur().cards.some(c => c.text === 'Risico: Leverancier failliet')), 'het kaartje heet "Risico: Leverancier failliet"');
@@ -17,6 +18,7 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   await p.click('.ocs-cancel'); await p.waitForTimeout(200);
   // ---- 2. De export volgt de volgorde van het scherm ----
   await p.evaluate(() => { addCards(0, 'Goede sfeer'); addCards(0, 'Snelle feedback'); });
+  await p.click('#rs [data-rs="2"]');   // v18.13: stemmen doe je in de stap Kiezen
   for (let i = 0; i < 3; i++) await p.click('.note:has-text("Snelle feedback") [data-vote="1"]');
   const volg = () => p.evaluate(() => ({ scherm:[...document.querySelectorAll('.col[data-col="0"] .note-text')].map(x => x.textContent),
     md:markdown(cur()).split('\n## ')[1].split('\n').filter(l => l.startsWith('- ')).map(l => l.slice(2).replace(/ \(\d+ stem(men)?\)$/, '')),

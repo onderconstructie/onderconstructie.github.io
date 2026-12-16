@@ -224,6 +224,105 @@ body.present .kp { display:none; }
 .empty-board.oc-start p { margin:0; }
 .empty-board.oc-start .oc-open-row { margin-top:0.75rem; }
 .empty-board.oc-start[hidden] { display:none; }
+/* ---------- v18.13: de retro in vier stappen ----------
+   Eén draad met vier knopen: Terugkijken, Verzamelen, Kiezen, Afspreken (bij het hele project: Meenemen).
+   Elke stap toont alleen wat erbij hoort. Op groot scherm (Toon op groot scherm) staat alles zoals vroeger. */
+.rs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); position:relative; margin:0 0 0.5rem; }
+.rs[hidden], #feiten[hidden], #hoeken[hidden], #top[hidden], #mee[hidden], .rs-voort[hidden], #rs-kop[hidden] { display:none !important; }
+.rs::before { content:""; position:absolute; left:12.5%; right:12.5%; top:21px; height:2px; background:#a7f3d0; }
+.rs button { position:relative; display:grid; justify-items:center; align-content:start; gap:0.25rem; min-height:56px; padding:10px 0 4px; border:0; background:none; border-radius:12px; font:600 0.75rem 'DM Sans', system-ui, sans-serif; color:var(--slate-500); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.rs button i { width:24px; height:24px; border-radius:50%; background:var(--wit); box-shadow:inset 0 0 0 2px #a7f3d0; display:grid; place-items:center; font-style:normal; font-size:0.75rem; color:#047857; }
+.rs button.klaar i { background:#10b981; box-shadow:none; color:var(--wit); }
+.rs button[aria-current="step"] { color:#047857; }
+.rs button[aria-current="step"] i { background:#047857; color:var(--wit); box-shadow:0 0 0 4px #d1fae5; }
+.rs button:focus-visible { outline:2px solid #047857; outline-offset:-2px; }
+@media (min-width:700px) { .rs { max-width:34rem; } .rs button { font-size:0.8125rem; } }
+#rs-kop { margin:0.25rem 0 0.75rem; font-size:1.5rem; line-height:1.15; color:var(--slate-900); letter-spacing:-0.01em; }
+.rs-voort { display:flex; justify-content:flex-end; margin:0.75rem 0 1rem; }
+.rs-voort .btn { min-height:44px; border-radius:999px; padding:0 1.125rem; }
+.rs-voort .btn svg { width:18px; height:18px; }
+body:not(.present) .main[data-stap="start"] > :is(.rs, #rs-kop, #topbar, #carried, #feiten, #hoeken, .board-bar, #board, #top, #actions, #mee, .rs-voort) { display:none; }
+body:not(.present) .main[data-stap="0"] > :is(#hoeken, .board-bar, .retro-imp, #board, #top, #actions, #mee) { display:none; }
+body:not(.present) .main[data-stap="1"] > :is(#carried, #feiten, #top, #actions, #mee) { display:none; }
+body:not(.present) .main[data-stap="2"] > :is(#carried, #feiten, #hoeken, .retro-imp, #top, #actions, #mee) { display:none; }
+body:not(.present) .main[data-stap="3"] > :is(#carried, #feiten, #hoeken, .board-bar, .retro-imp, #board) { display:none; }
+body:not(.present) .main:is([data-stap="0"], [data-stap="3"]) .timer { display:none; }
+body:not(.present) .main[data-stap="1"] :is(.votes, .make-action, .sort-btn) { display:none; }
+body:not(.present) .main[data-stap="2"] :is(.col .add-row, .make-action, .col-hint) { display:none; }
+body.present :is(.rs, #rs-kop, #feiten, #hoeken, #top, #mee, .rs-voort) { display:none !important; }
+body:not(.present) .main[data-stap="1"] .note-foot { justify-content:flex-end; }
+#rs-kop:focus { outline:0; }
+/* breed scherm: geen kaders over de volle breedte. Stap 1 blijft smal; in stap 4 staat links wat telde en rechts wat je ermee doet. */
+@media (min-width:900px) {
+  #feiten, body:not(.present) .main[data-stap="0"] > #carried { max-width:44rem; }
+  body:not(.present) .main[data-stap="3"] { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:1.25rem; align-items:start; align-content:start; }
+  body:not(.present) .main[data-stap="3"] > * { grid-column:1 / -1; min-width:0; }
+  body:not(.present) .main[data-stap="3"] > #top { grid-column:1; grid-row:span 2; }
+  body:not(.present) .main[data-stap="3"] > :is(#mee, #actions) { grid-column:2; }
+  body:not(.present) .main[data-stap="3"] > #actions { margin-top:0; }
+  body:not(.present) .main[data-stap="3"] > #mee:not([hidden]) + #actions { margin-top:0.25rem; }
+}
+/* het begin: één keuze */
+.rs-keuze { display:grid; gap:0.5rem; margin:0.75rem auto 0; max-width:26rem; text-align:left; }
+.rs-kz { display:grid; grid-template-columns:44px minmax(0, 1fr) 22px; gap:0.75rem; align-items:center; padding:0.75rem 0.875rem; border-radius:16px; background:var(--wit); box-shadow:inset 0 0 0 1px var(--slate-200); cursor:pointer; }
+.rs-kz:has(input:checked) { box-shadow:inset 0 0 0 2px #10b981, 0 8px 24px rgba(16,185,129,0.12); }
+.rs-kz:has(input:focus-visible) { outline:2px solid #047857; outline-offset:2px; }
+.rs-kz input { position:absolute; opacity:0; pointer-events:none; }
+.rs-kz .ic { width:44px; height:44px; border-radius:14px; background:#ecfdf5; display:grid; place-items:center; color:#047857; }
+.rs-kz .ic svg { width:24px; height:24px; }
+.rs-kz b { display:block; font:700 1.0625rem 'Bricolage Grotesque', 'DM Sans', sans-serif; color:var(--slate-900); }
+.rs-kz small { display:block; font-size:0.875rem; line-height:1.35; color:var(--slate-500); }
+.rs-kz .r { width:22px; height:22px; border-radius:50%; box-shadow:inset 0 0 0 2px var(--slate-300); }
+.rs-kz:has(input:checked) .r { box-shadow:inset 0 0 0 7px #047857; }
+/* stap 1: de feiten */
+#feiten, #top, #mee { padding:0.875rem 1rem; margin-bottom:0.75rem; }
+#feiten h2, #top h2, #mee h2 { display:flex; align-items:baseline; gap:0.5rem; margin:0 0 0.5rem; font-size:1rem; color:var(--slate-900); }
+#feiten h2 small, #mee h2 small { margin-left:auto; font:400 0.8125rem 'DM Sans', sans-serif; color:var(--slate-500); }
+#feiten h2:not(:first-child) { margin-top:1rem; }
+.ft-tegels { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.5rem; }
+@media (min-width:700px) { .ft-tegels { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+.ft-tegels div { background:var(--slate-50); border-radius:12px; padding:0.5rem 0.625rem; box-shadow:inset 0 0 0 1px var(--slate-200); }
+.ft-tegels b { display:block; font:700 1.25rem 'Bricolage Grotesque', 'DM Sans', sans-serif; color:#047857; }
+.ft-tegels span { font-size:0.8125rem; color:var(--slate-600); }
+.ft-lijn { position:relative; list-style:none; margin:0; padding:0.125rem 0 0.125rem 1.5rem; }
+.ft-lijn::before { content:""; position:absolute; left:7px; top:0.75rem; bottom:0.75rem; width:2px; background:#a7f3d0; }
+.ft-lijn li { position:relative; padding:0.3rem 0; font-size:0.9375rem; color:var(--slate-800); overflow-wrap:anywhere; }
+.ft-lijn li::before { content:""; position:absolute; left:-1.5rem; top:0.6rem; width:16px; height:16px; border-radius:50%; background:var(--wit); box-shadow:inset 0 0 0 3px var(--slate-300), 0 0 0 3px var(--wit); }
+.ft-lijn li.gehaald::before { background:#10b981; box-shadow:0 0 0 3px var(--wit); }
+.ft-lijn li.verschoven::before { box-shadow:inset 0 0 0 3px var(--slate-500), 0 0 0 3px var(--wit); }
+.ft-lijn small { display:block; font-size:0.8125rem; color:var(--slate-500); }
+.ft-lijn li.verschoven small { color:var(--slate-600); font-weight:600; }
+.ft-rij { display:flex; gap:0.5rem; align-items:baseline; padding:0.3rem 0; font-size:0.9375rem; border-top:1px solid var(--slate-100); }
+.ft-rij:first-of-type { border-top:0; }
+.ft-rij i { flex:none; font:600 0.8125rem 'DM Sans', sans-serif; font-style:normal; color:#047857; background:#d1fae5; border-radius:999px; padding:0.0625rem 0.5rem; }
+.ft-leeg { margin:0; font-size:0.9375rem; color:var(--slate-500); }
+/* stap 2: vijf invalshoeken */
+#hoeken { margin:0 0 0.75rem; }
+.hk-rij { display:flex; flex-wrap:wrap; gap:0.375rem; }
+.hk-rij button { min-height:36px; padding:0 0.75rem; border:0; border-radius:999px; background:var(--wit); box-shadow:inset 0 0 0 1px var(--slate-300); font:600 0.8125rem 'DM Sans', sans-serif; color:var(--slate-700); cursor:pointer; position:relative; }
+.hk-rij button::after { content:""; position:absolute; inset:-4px 0; }
+.hk-rij button[aria-pressed="true"] { background:#d1fae5; color:#047857; box-shadow:none; }
+.hk-rij button:focus-visible { outline:2px solid #047857; outline-offset:2px; }
+#hoek-vraag { margin:0.5rem 0 0; padding:0.5rem 0.75rem; border-radius:12px; background:#ecfdf5; color:#065f46; font-size:0.9375rem; }
+#hoek-vraag[hidden] { display:none; }
+/* stap 4: wat telt, en wat we meenemen */
+.top-lijst, .mee-lijst { list-style:none; margin:0; padding:0; }
+.top-lijst li { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:0.375rem 0.5rem; align-items:start; padding:0.625rem 0; border-top:1px solid var(--slate-100); font-size:0.9375rem; color:var(--slate-800); overflow-wrap:anywhere; }
+.top-lijst li:first-child { border-top:0; padding-top:0.125rem; }
+.top-lijst .st { font:600 0.8125rem 'DM Sans', sans-serif; color:var(--slate-500); white-space:nowrap; padding-top:0.125rem; }
+.top-lijst .k { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:0.375rem; }
+.top-lijst .k button { min-height:40px; padding:0 0.875rem; border:0; border-radius:999px; background:var(--slate-100); font:600 0.8125rem 'DM Sans', sans-serif; color:var(--slate-700); cursor:pointer; position:relative; }
+.top-lijst .k button::after { content:""; position:absolute; inset:-2px 0; }
+.top-lijst .k button.hoofd { background:#047857; color:var(--wit); }
+.top-lijst .k button[aria-pressed="true"], .top-lijst .k button.staat { background:#d1fae5; color:#047857; }
+.top-lijst .k button:focus-visible { outline:2px solid #047857; outline-offset:2px; }
+.mee-lijst li { display:grid; grid-template-columns:minmax(0, 1fr) 36px; gap:0.25rem; align-items:start; border-top:1px solid var(--slate-100); }
+.mee-lijst li:first-child { border-top:0; }
+.mee-les { padding:0.5rem 0.25rem; font-size:0.9375rem; color:var(--slate-800); border-radius:8px; outline:0; overflow-wrap:anywhere; min-height:1.5em; }
+.mee-les:focus { background:var(--slate-50); box-shadow:inset 0 0 0 2px #10b981; }
+.mee-lijst .del { margin-top:0.25rem; }
+#mee .oc-tb { margin:0.75rem 0 0; }
+
 #empty-board:not([hidden]) ~ #topbar, #empty-board:not([hidden]) ~ .board-bar, #empty-board:not([hidden]) ~ #board,
 #empty-board:not([hidden]) ~ #actions, #empty-board:not([hidden]) ~ .export-row { display:none !important; }
 .retro-titel { display:none; margin:0; font-size:1.75rem; font-weight:700; color:var(--slate-800); letter-spacing:-0.02em; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -1661,6 +1760,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
           <button data-act="download" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download als tekstbestand (.md)</button>
           <p class="ocb-note">Een afbeelding, PDF of CSV kan je niet terug openen.</p>
           <div class="sep"></div>
+          <button data-act="soort" id="menu-soort" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Kijk terug op het hele project</span></button>
           <button data-act="clear-votes" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Stemmen op nul zetten</button>
           <div class="sep"></div>
           <button data-act="wipe" class="danger" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Alles wissen</button>
@@ -1682,7 +1782,12 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
   </div>
   <div id="kpPlek" hidden></div>
 
-  <div class="empty-board oc-start" id="empty-board" hidden><strong>Hoe ging het?</strong><p>Verzamel wat goed ging en wat beter kan. Eén persoon vult in en toont het scherm. Alles blijft op dit toestel.</p><div class="oc-start-btns"><button type="button" class="oc-begin" data-oc-begin=".add-input[aria-label^=&quot;Nieuw kaartje&quot;]">Begin met invullen</button><button type="button" class="oc-vb" id="vb-show">Voorbeeld bekijken</button></div><p class="oc-open-row"><button type="button" class="oc-open-link" data-bestand="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg>Open bestand</button></p></div>
+  <div class="empty-board oc-start" id="empty-board" hidden><strong id="rs-vraag">Waarover kijk je terug?</strong><div class="rs-keuze" role="radiogroup" aria-labelledby="rs-vraag">
+      <label class="rs-kz"><input type="radio" name="rs-soort" value="fase" checked><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h5.5M14.5 12H20"/><circle cx="12" cy="12" r="2.5"/></svg></span><span><b>Een fase of sprint</b><small>Wat doen we de volgende weken anders?</small></span><span class="r" aria-hidden="true"></span></label>
+      <label class="rs-kz"><input type="radio" name="rs-soort" value="project"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18"/><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></span><span><b>Het hele project</b><small>Wat nemen we mee naar een volgend project?</small></span><span class="r" aria-hidden="true"></span></label>
+    </div><div class="oc-start-btns"><button type="button" class="oc-begin" data-oc-begin=".add-input[aria-label^=&quot;Nieuw kaartje&quot;]">Begin met invullen</button><button type="button" class="oc-vb" id="vb-show">Voorbeeld bekijken</button></div><p class="oc-open-row"><button type="button" class="oc-open-link" data-bestand="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-5M9.5 13.5 12 11l2.5 2.5"/></svg>Open bestand</button></p></div>
+  <nav class="rs" id="rs" aria-label="Stappen van de retro" hidden></nav>
+  <h2 id="rs-kop" hidden></h2>
   <section class="card topbar" id="topbar">
     <div class="name-wrap">
       <p class="retro-titel" id="retro-titel" aria-hidden="true"></p>
@@ -1712,6 +1817,9 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
     <div class="carried-tools"><button class="btn btn-ghost" id="carried-hide">Verberg wat klaar is</button></div>
   </section>
 
+  <section class="card" id="feiten" hidden></section>
+  <div id="hoeken" hidden><div class="hk-rij" id="hk-rij" role="group" aria-label="Waar kijk je naar?"></div><p id="hoek-vraag" aria-live="polite" hidden></p></div>
+
   <div class="board-bar">
     <div class="col-tabs" id="col-tabs" role="tablist"></div>
     <button class="btn btn-ghost sort-btn" id="sort-btn" aria-pressed="false" title="Sorteer kaartjes op aantal stemmen">
@@ -1722,6 +1830,8 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
   <div class="imp-row retro-imp"><button type="button" class="oc-import btn btn-ghost" id="oc-imp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span id="oc-imp-t">Wat liep stroef? Neem over uit andere tools</span></button></div>
   <div class="board" id="board"></div>
 
+  <section class="card" id="top" hidden></section>
+  <section class="card" id="mee" hidden></section>
   <section class="card actions-card" id="actions">
     <div class="actions-head"><h2>Acties</h2><span class="col-count" id="actions-count"></span></div>
     <ul class="action-list" id="action-list"></ul>
@@ -1732,6 +1842,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
     </form>
     <div class="oc-tb" id="oc-tb" style="margin:0.25rem 0.75rem 0.875rem" hidden><a class="oc-tb-btn" href="../kanban/?van=retro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Zet in Takenbord</a><p>Takenbord opent. Vink daar de acties aan die je wil overnemen. Ze komen in Te doen.</p></div>
   </section>
+  <div class="rs-voort" id="rs-voort" hidden><button type="button" class="btn btn-primary" id="rs-volgende"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   <div class="export-row" id="export-row" hidden>
     <button type="button" class="btn btn-soft" data-exp="png" title="Download als afbeelding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Afbeelding</button>
     <button type="button" class="btn btn-soft" data-exp="pdf" title="Download als PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13h6M9 17h4"/></svg>PDF</button>
@@ -1740,16 +1851,18 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
   <details class="explain">
     <summary>Hoe werkt dit?</summary>
     <div class="inner">
-      <p>Met Retro kijk je als groep terug: wat ging goed, wat kan beter, en wat probeer je volgende keer? Gebruik het op het einde van een sprint, een project of een drukke periode.</p>
+      <p>Met Retro kijk je als groep terug op hoe jullie werkten. Het gaat over het werk, niet over wie. Of het doel gehaald is, staat in je dossier.</p>
       <ul>
-        <li><b>Toon het aan de groep.</b> Eén persoon vult in en deelt het scherm of projecteert. Met "Toon op groot scherm" kan iedereen goed meelezen.</li>
-        <li><b>Verzamel kaartjes.</b> Zet de timer op 3, 5 of 10 minuten. Iedereen noemt wat goed ging en wat beter kan. Jij typt het in de juiste kolom.</li>
-        <li><b>Stem op wat telt.</b> Geef met plus en min stemmen aan de kaartjes die het belangrijkst zijn. "Op stemmen" zet ze in volgorde.</li>
-        <li><b>Maak er acties van.</b> Tik bij een kaartje op Actie, of typ een actie onderaan. Vul in wie ze doet en tegen wanneer: een actie zonder eigenaar gebeurt zelden.</li>
-        <li><b>Volg op bij de volgende retro.</b> Kies in de kiezer bovenaan "Nieuwe retro" voor een nieuwe ronde. De open acties van vorige keer gaan mee, zodat je ziet wat er echt gebeurde.</li>
+        <li><b>Kies waarover je terugkijkt.</b> Een fase of sprint: wat doen we de volgende weken anders? Of het hele project: wat nemen we mee naar een volgend project? Je wisselt later in het menu ⋮.</li>
+        <li><b>Kijk terug.</b> Eerst de feiten: de acties van vorige keer, en de mijlpalen en taken van dit project uit Tijdlijn en Takenbord. De tool toont ze, jullie oordelen.</li>
+        <li><b>Verzamel.</b> Zet de timer. Iedereen noemt wat hielp en wat remde, jij typt het in de juiste kolom. Vijf invalshoeken helpen als het stilvalt: mensen, samenwerking, werkwijze, hulpmiddelen en kwaliteit.</li>
+        <li><b>Kies.</b> Stem met plus en min op de kaartjes die het meest tellen.</li>
+        <li><b>Spreek af.</b> Maak van de kaartjes met de meeste stemmen een actie, met wie ze doet en tegen wanneer. Kijk je terug op het hele project, dan kies je wat je meeneemt. Dat gaat naar je <a href="../leerpunten/">Leerpuntenlog</a>.</li>
+        <li><b>Volg op.</b> Kies in de kiezer bovenaan "Nieuwe retro" voor een volgende ronde. De open acties gaan mee, zodat je ziet wat er echt gebeurde.</li>
+        <li><b>Toon het aan de groep.</b> Eén persoon vult in en deelt het scherm. Met "Toon op groot scherm" leest iedereen mee.</li>
         <li><b>Werk samen via een gedeeld bestand.</b> Standaard blijft alles op dit toestel. Wil je dat iedereen op zijn eigen toestel kaartjes toevoegt en stemt? Kies dan in het menu ⋮ "Werk samen via een gedeeld bestand", vink aan welke retro's meegaan en zet het bestand in een gedeelde map die je computer synchroniseert. Dit kan in Chrome of Edge op een computer en in Chrome op Android, niet op een iPhone of iPad. Iedereen met toegang tot het bestand ziet wat erin staat. Stemmen twee mensen tegelijk, dan tellen beide stemmen.</li>
       </ul>
-      <p>Tip: plak een lijst in een invulveld en elke regel wordt een kaartje. Enter bewaart een aangepast kaartje, Escape zet het terug.</p>
+      <p>Tip: plak een lijst in een invulveld en elke regel wordt een kaartje.</p>
       <p>De open acties zet je met "Zet in Takenbord" in het <a href="../kanban/">Takenbord</a>. Vink daar aan welke je overneemt. Wat goed ging en wat beter kan, bewaar je in het <a href="../leerpunten/">Leerpuntenlog</a>.</p>
     </div>
   </details>
@@ -2918,9 +3031,10 @@ function ocWie(w) { return typeof w === 'string' && w.trim() ? w.split(/\s*[,;]\
    De tweede (Wat remde, Beter, Moeite) en de derde (Wat proberen we, Proberen, Wat helpt) zeggen wat volgende keer anders moet.
    Per kaartje een 'leerpunt' { text, note }, de kaartjes met de meeste stemmen eerst. Ze komen na de acties: die gaan altijd mee. */
 const OC_LES = ['Werkte goed', 'Volgende keer anders', 'Volgende keer anders'];
-const ocLeerpunten = r => (r.cards || []).filter(c => c && typeof c.text === 'string' && c.text.trim())
+// v18.13: kijk je terug op het hele project en koos je wat je meeneemt, dan gaan alleen die kaartjes mee, in de woorden die je erbij schreef.
+const ocLeerpunten = r => (r.cards || []).filter(c => c && typeof c.text === 'string' && c.text.trim()).filter((c, i, a) => !(r.soort === 'project' && a.some(x => x.mee)) || c.mee)
   .slice().sort((a, b) => ((+b.votes || 0) - (+a.votes || 0)) || ((a.col || 0) - (b.col || 0)))
-  .map(c => ({ type:'leerpunt', text:c.text, note:OC_LES[c.col] || OC_LES[1] }));
+  .map(c => ({ type:'leerpunt', text:r.soort === 'project' && c.mee && typeof c.les === 'string' && c.les.trim() ? c.les : c.text, note:OC_LES[c.col] || OC_LES[1] }));
 function ocPublish() {
   const echt = state.retros.filter(r => !r.voorbeeld);
   ocShare.publish(OC_ID, OC_TOOL, echt.map((r, i) => {
@@ -3518,7 +3632,7 @@ const defaultName = iso => `${ocProject('Retro').slice(0, 48)} ${fmtDate(iso || 
 // project: het project van de retro als vast veld (niet meer afgeleid uit de naam: een andere naam geven verandert het project niet)
 function newRetro(opts = {}) {
   return { id:uid(), name:opts.name || defaultName(), project:opts.project != null ? opts.project : ocProject(''), date:today(), format:opts.format || 'hrp',
-           cards:[], actions:[], carried:opts.carried || [] };
+           cards:[], actions:[], carried:opts.carried || [], ...(opts.soort === 'project' ? { soort:'project' } : {}) };
 }
 /* Herkomst van meegenomen acties. Een actie die naar een latere retro meeging, krijgt daar 'from' (de id van de
    oorspronkelijke actie) en in de bronretro 'moved' (de id van de latere retro). Zo blijft de link heel als je
@@ -3644,10 +3758,130 @@ function renderTabs() {
   if (window.ocPk) ocPk.teken();
 }
 
+/* ---------- v18.13: de retro in vier stappen ----------
+   Terugkijken (de feiten), Verzamelen (kaartjes, met vijf invalshoeken), Kiezen (stemmen), Afspreken (acties).
+   Kijk je terug op het hele project, dan heet de laatste stap Meenemen: wat neem je mee naar een volgend project?
+   De stap van een retro wordt niet bewaard: je komt terug bij de stap waar je werk staat (rsStap). Zo deelt een gedeeld bestand
+   alleen de inhoud en bladert iedereen op zijn eigen toestel. De tool toont feiten uit Tijdlijn en Takenbord en oordeelt zelf niet. */
+const rsNu = {};
+// In het plan "Start een project" is de retro de laatste stap: dan staat "Het hele project" al aangeduid.
+function rsInProjectplan() { try { const b = window.frameElement && window.parent.document.getElementById('pathbar'); return !!b && !b.hidden && b.dataset.path === 'project'; } catch { return false; } }
+const rsProj = r => !!r && r.soort === 'project';
+const RS_NAAM = r => ['Terugkijken', 'Verzamelen', 'Kiezen', rsProj(r) ? 'Meenemen' : 'Afspreken'];
+const RS_KOP = r => ['Wat gebeurde er?', 'Hoe werkten we?', 'Wat telt het meest?', rsProj(r) ? 'Wat nemen we mee?' : 'Wat doen we anders?'];
+const RS_VOLG = r => ['Verzamel', 'Kies', rsProj(r) ? 'Neem mee' : 'Spreek af'];
+const HOEKEN = [['Mensen', 'Had iedereen wat nodig was om het werk te doen?'], ['Samenwerking', 'Wie wachtte op wie? Waar liep overleg vlot?'],
+  ['Werkwijze', 'Welke afspraak hielp? Welke stap kostte te veel tijd?'], ['Hulpmiddelen', 'Welk hulpmiddel hielp, en welk zat in de weg?'], ['Kwaliteit', 'Wat was meteen goed? Wat moest opnieuw?']];
+let rsHoek = -1;
+// De feiten van hetzelfde project. Zonder project op de retro tonen we niets: de tool raadt niet bij welk project je terugkijkt.
+function rsFeiten(r) {
+  const P = typeof r.project === 'string' ? r.project.trim() : '', uit = { mp:[], open:0, klaar:0, bord:false, eerder:null };
+  if (P && window.ocShare) {
+    try {
+      ocShare.sources(['mijlpaal'], OC_ID).filter(s => s.id === 'tijdlijn' && s.project === P).forEach(s => s.items.forEach(it => uit.mp.push({ t:it.text, when:it.when || '', st:it.note === 'gehaald' || it.note === 'verschoven' ? it.note : 'gepland' })));
+      ocShare.sources(['actie'], OC_ID).filter(s => s.id === 'kanban' && s.project === P).forEach(s => { uit.open += s.items.length; uit.bord = true; });
+      const d = JSON.parse(localStorage.getItem('oc.share.kanban') || 'null');
+      if (d && Array.isArray(d.klaar)) { const k = d.klaar.filter(x => x && x.p === P && x.y === 'actie').length; uit.klaar = k; if (k) uit.bord = true; }
+    } catch {}
+    uit.mp.sort((a, b) => (a.when || '9999').localeCompare(b.when || '9999'));
+  }
+  // Eerdere retro's van hetzelfde project: is een actie ergens afgevinkt (in haar eigen retro of waar ze naartoe meeging), dan is ze gedaan.
+  if (P) {
+    const zelfde = state.retros.filter(x => !x.voorbeeld && typeof x.project === 'string' && x.project.trim() === P), eerder = zelfde.filter(x => x.id !== r.id && (x.actions.length || x.cards.length));
+    if (eerder.length) {
+      const kopie = zelfde.flatMap(x => x.carried || []).filter(a => a && a.from);
+      const gedaan = a => { const gezien = new Set(); let rij = [a]; while (rij.length) { const x = rij.pop(); if (!x || gezien.has(x.id)) continue; gezien.add(x.id); if (x.done) return true; rij = rij.concat(kopie.filter(c => c.from === x.id)); } return false; };
+      const alle = eerder.flatMap(x => x.actions).filter(a => a && a.text && a.text.trim());
+      uit.eerder = { n:eerder.length, acties:alle.length, gedaan:alle.filter(gedaan).length };
+    }
+  }
+  return uit;
+}
+const rsHeeftFeiten = f => f.mp.length > 0 || f.bord || !!(f.eerder && f.eerder.acties);
+function rsStap(r) {
+  if (r.voorbeeld) return 1;
+  if (r.actions.length || (r.cards || []).some(c => c.mee)) return 3;
+  if (r.cards.some(c => c.votes > 0)) return 2;
+  if (r.cards.length) return 1;
+  return (r.carried || []).length || rsHeeftFeiten(rsFeiten(r)) ? 0 : 1;
+}
+function rsGa(n) { const r = cur(); rsNu[r.id] = Math.max(0, Math.min(3, n)); render(); const k = $('rs-kop'); if (k && !k.hidden) { k.setAttribute('tabindex', '-1'); try { k.focus({ preventScroll:true }); } catch {} } window.scrollTo(0, 0); }
+// De vijf kaartjes waar het team het meest op stemde (bij gelijke stand: de volgorde van het bord). Zonder stemmen: de eerste vijf.
+const rsTop = r => r.cards.filter(c => c && c.text && c.text.trim()).map((c, i) => ({ c, i })).sort((a, b) => ((+b.c.votes || 0) - (+a.c.votes || 0)) || (a.i - b.i)).slice(0, 5).map(x => x.c);
+const rsMnd = d => { const m = /^(\d{4})-(\d{2})/.exec(d || ''); return m ? ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'][+m[2] - 1] + ' ' + m[1] : ''; };
+function renderStappen() {
+  const r = cur(), main = document.querySelector('.main'), leeg = !$('empty-board').hidden;
+  const ms = $('menu-soort'); if (ms) ms.querySelector('span').textContent = rsProj(r) ? 'Kijk terug op een fase of sprint' : 'Kijk terug op het hele project';
+  ['rs', 'rs-kop', 'feiten', 'hoeken', 'top', 'mee', 'rs-voort'].forEach(id => { $(id).hidden = true; });
+  if (leeg) { main.dataset.stap = 'start'; const k = document.querySelector(`input[name="rs-soort"][value="${rsProj(r) || rsInProjectplan() ? 'project' : 'fase'}"]`); if (k && main.dataset.gekozen !== r.id) k.checked = true; return; }
+  if (!Number.isInteger(rsNu[r.id])) rsNu[r.id] = rsStap(r);
+  const s = rsNu[r.id], N = RS_NAAM(r);
+  main.dataset.stap = String(s);
+  $('rs').hidden = false;
+  $('rs').innerHTML = N.map((t, i) => `<button type="button" data-rs="${i}" class="${i < s ? 'klaar' : ''}"${i === s ? ' aria-current="step"' : ''}><i aria-hidden="true">${i + 1}</i>${esc(t)}</button>`).join('');
+  $('rs-kop').hidden = false; $('rs-kop').textContent = RS_KOP(r)[s];
+  $('rs-voort').hidden = s === 3; if (s < 3) $('rs-volgende').querySelector('span').textContent = RS_VOLG(r)[s];
+  if (s === 0) {
+    const f = rsFeiten(r), el = $('feiten'); let h = '';
+    const tegel = (n, t) => `<div><b>${n}</b><span>${esc(t)}</span></div>`;
+    const gehaald = f.mp.filter(m => m.st === 'gehaald').length, verschoven = f.mp.filter(m => m.st === 'verschoven').length;
+    if (rsProj(r) && f.mp.length) {
+      const toon = f.mp.slice(0, 12);
+      h += `<h2>Je tijdlijn<small>${gehaald} gehaald, ${verschoven} verschoven</small></h2><ol class="ft-lijn">${toon.map(m => `<li class="${escA(m.st)}">${esc(m.t)}<small>${esc([m.st === 'verschoven' ? 'verschoven' : '', rsMnd(m.when)].filter(Boolean).join(', '))}</small></li>`).join('')}</ol>${f.mp.length > toon.length ? `<p class="ft-leeg">En nog ${f.mp.length - toon.length} in je Tijdlijn.</p>` : ''}`;
+      if (f.bord) h += `<h2>Je takenbord</h2><div class="ft-tegels">${tegel(f.klaar, f.klaar === 1 ? 'taak klaar' : 'taken klaar')}${tegel(f.open, f.open === 1 ? 'taak open' : 'taken open')}</div>`;
+    } else if (f.mp.length || f.bord) {
+      h += `<h2>${f.mp.length && f.bord ? 'Uit je tijdlijn en takenbord' : f.mp.length ? 'Uit je tijdlijn' : 'Uit je takenbord'}</h2><div class="ft-tegels">${f.mp.length ? tegel(gehaald, gehaald === 1 ? 'mijlpaal gehaald' : 'mijlpalen gehaald') + tegel(verschoven, verschoven === 1 ? 'mijlpaal verschoven' : 'mijlpalen verschoven') : ''}${f.bord ? tegel(f.klaar, f.klaar === 1 ? 'taak klaar' : 'taken klaar') + tegel(f.open, f.open === 1 ? 'taak open' : 'taken open') : ''}</div>`;
+    }
+    if (rsProj(r) && f.eerder && f.eerder.acties) { const ligt = f.eerder.acties - f.eerder.gedaan;
+      h += `<h2>${f.eerder.n === 1 ? 'Uit je eerdere retro' : `Uit je ${f.eerder.n} eerdere retro's`}</h2><div class="ft-rij"><i>${f.eerder.gedaan} van ${f.eerder.acties}</i><span>${f.eerder.acties === 1 ? 'actie gedaan' : 'acties gedaan'}</span></div>${ligt ? `<div class="ft-rij"><i>${ligt}</i><span>${ligt === 1 ? 'actie bleef liggen' : 'acties bleven liggen'}</span></div>` : ''}`; }
+    if (!h && !(r.carried || []).length) h = '<p class="ft-leeg">Hier komen je mijlpalen en taken uit Tijdlijn en Takenbord, zodra dit project ze heeft.</p>';
+    el.innerHTML = h; el.hidden = !h;
+  }
+  if (s === 1) {
+    $('hoeken').hidden = false;
+    $('hk-rij').innerHTML = HOEKEN.map((x, i) => `<button type="button" data-hoek="${i}" aria-pressed="${i === rsHoek}">${esc(x[0])}</button>`).join('');
+    const v = $('hoek-vraag'); v.hidden = rsHoek < 0; v.textContent = rsHoek < 0 ? '' : HOEKEN[rsHoek][1];
+  }
+  if (s === 3) {
+    const T = rsTop(r), el = $('top'), stem = n => `${n} ${n === 1 ? 'stem' : 'stemmen'}`;
+    el.hidden = !T.length;
+    el.innerHTML = T.length ? `<h2>${T.some(c => c.votes > 0) ? 'Wat het meest telde' : 'Je kaartjes'}</h2><ul class="top-lijst">${T.map(c => { const actie = r.actions.some(a => a.fromCard === c.id);
+      return `<li data-id="${escA(c.id)}"><span id="tk-${esc(String(c.id))}">${esc(c.text)}</span><span class="st">${c.votes > 0 ? stem(c.votes) : ''}</span><span class="k">${rsProj(r) ? `<button type="button" data-top="mee" class="${c.mee ? '' : 'hoofd'}" aria-pressed="${!!c.mee}" aria-describedby="tk-${esc(String(c.id))}">${c.mee ? 'Gaat mee' : 'Neem mee'}</button>` : ''}<button type="button" data-top="actie" class="${actie ? 'staat' : rsProj(r) ? '' : 'hoofd'}" aria-describedby="tk-${esc(String(c.id))}">${actie ? 'Staat bij de acties' : 'Maak een actie'}</button></span></li>`; }).join('')}</ul>` : '';
+    const M = r.cards.filter(c => c && c.mee), mee = $('mee');
+    mee.hidden = !rsProj(r);
+    if (rsProj(r)) mee.innerHTML = `<h2>Dit nemen we mee<small>${M.length || ''}</small></h2>${M.length ? `<ul class="mee-lijst">${M.map(c => `<li data-id="${escA(c.id)}"><div class="mee-les" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Wat we meenemen">${esc(typeof c.les === 'string' && c.les.trim() ? c.les : c.text)}</div><button class="del" type="button" data-mee-weg aria-label="Neem dit niet mee">${I.del}</button></li>`).join('')}</ul><div class="oc-tb"><a class="oc-tb-btn" href="../leerpunten/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Naar je Leerpuntenlog</a></div>` : '<p class="ft-leeg">Kies bij een kaartje "Neem mee".</p>'}`;
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const st = t.closest && t.closest('#rs [data-rs]'); if (st) { rsGa(+st.dataset.rs); const n = $('rs').querySelector('[aria-current="step"]'); if (n) n.focus(); return; }
+  if (t.closest && t.closest('#rs-volgende')) { rsGa((rsNu[cur().id] || 0) + 1); return; }
+  const hk = t.closest && t.closest('[data-hoek]'); if (hk) { const i = +hk.dataset.hoek; rsHoek = rsHoek === i ? -1 : i; renderStappen(); const b = $('hk-rij').querySelector(`[data-hoek="${i}"]`); if (b) b.focus(); return; }
+  const tb = t.closest && t.closest('#top [data-top]');
+  if (tb) {
+    const r = cur(), id = tb.closest('li').dataset.id, card = r.cards.find(c => String(c.id) === id); if (!card) return;
+    if (tb.dataset.top === 'mee') { card.mee = !card.mee; if (!card.mee) delete card.les; save(); render(); const b = $('top').querySelector(`li[data-id="${CSS.escape(id)}"] [data-top="mee"]`); if (b) b.focus(); return; }
+    if (r.actions.some(a => a.fromCard === card.id)) { toast('Staat al bij de acties'); return; }
+    r.actions.push({ id:uid(), text:card.text, who:'', when:'', done:false, fromCard:card.id }); save(); render(); toast('Toegevoegd aan Acties'); return;
+  }
+  const mw = t.closest && t.closest('#mee [data-mee-weg]');
+  if (mw) { const r = cur(), id = mw.closest('li').dataset.id, card = r.cards.find(c => String(c.id) === id); if (card) { card.mee = false; delete card.les; save(); render(); } }
+});
+document.addEventListener('focusout', e => {
+  const el = e.target.closest && e.target.closest('#mee .mee-les'); if (!el) return;
+  const r = cur(), card = r.cards.find(c => String(c.id) === el.closest('li').dataset.id); if (!card) return;
+  const tekst = el.textContent.replace(/\s+/g, ' ').trim().slice(0, 400);
+  if (!tekst) { el.textContent = card.les || card.text; return; }
+  if (tekst === card.text) delete card.les; else card.les = tekst;
+  save();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#mee .mee-les')) { e.preventDefault(); e.target.blur(); } });
+document.addEventListener('change', e => { if (e.target.name === 'rs-soort') document.querySelector('.main').dataset.gekozen = cur().id; });
+
 function render() {
   const r = cur(), F = FORMATS[r.format] || FORMATS.hrp;
   $('retro-titel').textContent = r.name || 'Naamloos';
-  $('retro-meta').textContent = `${F.name} · ${fmtDate(r.date)}`;
+  $('retro-meta').textContent = `${r.soort === 'project' ? 'Het hele project · ' : ''}${F.name} · ${fmtDate(r.date)}`;
 
   // kolomtabs (gsm)
   state.col = Math.min(state.col || 0, 2);
@@ -3691,6 +3925,7 @@ function render() {
 
   renderTabs();
   toonImport();
+  renderStappen();
 }
 /* Overnemen voor de terugblik: de zwakke punten uit de Project Radar en de risico's uit de Risicomatrix (of andere tools).
    Ze komen in de tweede kolom (Wat remde, Beter, Moeite): daar hoort wat stroef liep. Niets staat vooraf aangevinkt. */
@@ -3903,7 +4138,9 @@ $('sort-btn').addEventListener('click', () => { state.sortVotes = !state.sortVot
 /* ---------- Naam ---------- */
 // "Begin met invullen": de startkaart weg en het bord open (de naam heeft al het project en de datum)
 let begonnen = false;
-document.addEventListener('click', e => { if (e.target.closest('#empty-board .oc-begin')) { begonnen = true; $('empty-board').hidden = true; } }, true);
+document.addEventListener('click', e => { if (e.target.closest('#empty-board .oc-begin')) { const r = cur(), k = document.querySelector('input[name="rs-soort"]:checked');
+  if (k && k.value === 'project') r.soort = 'project'; else delete r.soort;   // v18.13: de keuze "Waarover kijk je terug?"
+  begonnen = true; delete rsNu[r.id]; save(); render(); } }, true);
 
 /* ---------- Nieuwe retro ---------- */
 // Open acties die nog niet naar een latere retro meegingen
@@ -3923,6 +4160,11 @@ function openNewDialog() {
     <h2 id="dlg-t">Nieuwe retro</h2>
     <label class="lbl" for="dlg-name">Naam</label>
     <input class="text-in" id="dlg-name" maxlength="60" value="${esc(defaultName())}">
+    <span class="lbl" id="dlg-soort-l">Waarover kijk je terug?</span>
+    <div class="formats" role="radiogroup" aria-labelledby="dlg-soort-l">
+      <label class="fmt"><input type="radio" name="soort" value="fase" ${rsInProjectplan() ? '' : 'checked'}><div><strong>Een fase of sprint</strong><br><span>Wat doen we de volgende weken anders?</span></div></label>
+      <label class="fmt"><input type="radio" name="soort" value="project" ${rsInProjectplan() ? 'checked' : ''}><div><strong>Het hele project</strong><br><span>Wat nemen we mee naar een volgend project?</span></div></label>
+    </div>
     <span class="lbl">Formaat</span>
     <div class="formats">
       ${Object.entries(FORMATS).map(([k, f]) => `<label class="fmt"><input type="radio" name="fmt" value="${escA(k)}" ${k === (FORMATS[prev.format] ? prev.format : 'hrp') ? 'checked' : ''}><div><strong>${esc(f.name)}</strong><br><span>${esc(f.cols.map(c => c.h).join(' · '))}</span></div></label>`).join('')}
@@ -3937,11 +4179,12 @@ function openNewDialog() {
     const format = back.querySelector('input[name=fmt]:checked').value;
     const doCarry = back.querySelector('#dlg-carry')?.checked;
     const r = newRetro({
-      name:name.value.trim() || undefined, format,
+      name:name.value.trim() || undefined, format, soort:(back.querySelector('input[name=soort]:checked') || {}).value,
       carried: doCarry ? carry.map(a => ({ id:uid(), from:a.id, text:a.text, who:a.who || '', when:a.when || '', done:false, origin:src.name })) : []
     });
     if (doCarry) openA.forEach(a => { a.moved = r.id; });
     state.retros.push(r); state.current = r.id; state.col = 0;
+    begonnen = true;   // v18.13: je koos in dit venster al waarover je terugkijkt, dus geen beginscherm meer
     close(); save(); render();
     if (window.ocPk) ocPk.knop.focus();
     toast(doCarry ? `Nieuwe retro, met ${carry.length} ${carry.length === 1 ? 'actie' : 'acties'} van vorige keer` : 'Nieuwe retro');
@@ -4025,6 +4268,8 @@ function markdown(r) {
     md += `\n## ${c.t}\n\n${cards.length ? cards.map(x => `- ${x.text}${x.votes ? ` (${x.votes} ${x.votes === 1 ? 'stem' : 'stemmen'})` : ''}`).join('\n') : '_niets_'}\n`;
   });
   md += `\n## Acties\n\n${r.actions.length ? r.actions.map(act).join('\n') : '_geen_'}\n`;
+  const mee = r.soort === 'project' ? r.cards.filter(c => c && c.mee) : [];
+  if (mee.length) md += `\n## Dit nemen we mee\n\n${mee.map(c => `- ${typeof c.les === 'string' && c.les.trim() ? c.les : c.text}`).join('\n')}\n`;
   return md;
 }
 async function copy(text) {
@@ -4057,6 +4302,7 @@ $('menu').addEventListener('click', async e => {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast('Gedownload');
   }
+  if (act === 'soort') { const r = cur(); if (r.soort === 'project') delete r.soort; else r.soort = 'project'; save(); render(); toast(r.soort === 'project' ? 'Je kijkt terug op het hele project' : 'Je kijkt terug op een fase of sprint'); return; }
   if (act === 'clear-votes') {
     if (!r.cards.some(c => c.votes)) { toast('Er zijn nog geen stemmen'); return; }
     const restore = snapshot(); r.cards.forEach(c => { c.votes = 0; if (c.st) Object.keys(c.st).forEach(k => { c.st[k] = [0, (+c.st[k][1] || 0) + 1]; }); }); save(); render(); toast('Stemmen op nul', restore);
