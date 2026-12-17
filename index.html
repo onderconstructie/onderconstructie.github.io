@@ -3721,7 +3721,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.14</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.15</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6847,7 +6847,7 @@ function startTileHTML(st, all) {
   if (st.binnenkort) return `<div class="stile stile-binnenkort" aria-disabled="true"><span class="icon">${st.logo}</span><span class="st-body"><b>${esc(st.title)}</b><span>${esc(st.sub)}</span><small class="st-cta st-binnenkort">Binnenkort</small></span></div>`;
   if (st.path) {
     const steps = stepsOf(st.path, all), first = steps[0]; if (!first) return '';
-    const begun = bezigHier(st.path, steps), next = begun && (volgendeStap(st.path, steps) || first);
+    const begun = bezigHier(st.path, steps), next = begun && (plekIn(st.path, steps) || first);
     const go = next || first;
     return `<button type="button" class="stile" data-id="${esc(go.t.id)}"${zoekAttr(go.t)} data-ctx="${st.path}" data-start="${st.path}"><span class="icon">${st.logo ? bare(st.logo) : iconHTML(first.t.icon)}</span><span class="st-body"><b>${esc(st.title)}</b><span>${esc(st.sub)}</span><small class="st-cta${begun ? ' verder' : ''}">${begun ? `<span class="st-woord">Verder</span><span class="st-deel" aria-hidden="true">Verder</span>` : '<span class="st-woord">Begin</span>'}${PIJL_CTA}</small></span></button>`; }
   const g = GROUPS.find(x => x.id === st.group); if (!g) return '';
@@ -6863,7 +6863,7 @@ function faseTekst(trId, steps, i) {
 function drieHTML(all) {
   const rijen = STARTS.filter(st => st.path).map(st => {
     const steps = stepsOf(st.path, all), first = steps[0]; if (!first) return '';
-    const begun = bezigHier(st.path, steps), go = (begun && (volgendeStap(st.path, steps) || first)) || first;
+    const begun = bezigHier(st.path, steps), go = (begun && (plekIn(st.path, steps) || first)) || first;
     return `<button type="button" class="sd-k" data-id="${esc(go.t.id)}"${zoekAttr(go.t)} data-ctx="${st.path}" data-start="${st.path}"><span class="icon">${iconHTML(first.t.icon)}</span>
       <span class="sd-t"><b>${esc(st.kort)}</b><span>${begun ? 'Verder: ' + esc(faseTekst(st.path, steps, steps.indexOf(go))) : esc(st.kortSub)}</span></span>
       <span class="sd-cta${begun ? '' : ' licht'}">${begun ? 'Verder' : 'Begin'}${PIJL_CTA}</span></button>`;
@@ -6876,11 +6876,20 @@ const SH_NET = '<svg class="sh-net" viewBox="0 0 330 120" aria-hidden="true" foc
 // Waar je in een plan was: de stap die je er het laatst opende (de kaart "Laatst gebruikt" wijst ze aan), anders de eerstvolgende open stap.
 // De grote kaart, de route rechts en "Ga verder" gebruiken alle drie deze ene plek.
 function plekIn(pad, steps) {
+  // v18.15: je plek komt eerst uit wat de app bewaart (planPos: de stap die je in dit plan het laatst opende).
+  const k = planPos(pad), eigen = k && steps.find(x => stapSleutel(x) === k); if (eigen) return eigen;
+  // Nog geen bewaarde plek (een plan van voor v17.40, of tools die je los van het plan opende): dan de stap van je laatst gebruikte tool,
+  // zoals de kaart "Laatst gebruikt" ze toont, en anders de eerste lege stap.
   const r = typeof resumePath !== 'undefined' && resumePath === pad && $('resume') ? $('resume').querySelector('.resume[data-id]') : null;
-  // v17.77: staat die tool twee keer in het plan, dan de stap waar je was (je plek), niet de eerste met die tool
-  const k = planPos(pad);
-  return (r && (steps.find(x => x.t.id === r.dataset.id && stapSleutel(x) === k) || steps.find(x => x.t.id === r.dataset.id))) || volgendeStap(pad, steps);
+  return (r && steps.find(x => x.t.id === r.dataset.id)) || volgendeStap(pad, steps);
 }
+// v18.15: één stand van een plan, voor elk scherm dezelfde woorden: "rond", "stap 3 van 7" of "alle stappen begonnen".
+function planStand(pad, steps) {
+  if (!bezigHier(pad, steps)) return { bezig:false, rond:false, i:-1, stap:null, zin:'' };
+  const rond = planRond(pad), stap = plekIn(pad, steps), i = stap ? steps.indexOf(stap) : -1;
+  return { bezig:true, rond, i, stap, zin:rond ? 'rond' : i >= 0 ? `stap ${i + 1} van ${steps.length}` : 'alle stappen begonnen' };
+}
+const Hoofd = t => t.charAt(0).toUpperCase() + t.slice(1);
 function heldVan(all) {
   const bezig = STARTS.filter(st => st.path && bezigHier(st.path, stepsOf(st.path, all)));
   return bezig.find(st => st.path === pathCtx) || bezig[0] || STARTS[0];
@@ -6892,7 +6901,7 @@ function heldHTML(st, all) {
   const wat = 'Je ' + String(st.kort || st.title).replace(/^Een /, '').toLowerCase();
   // v17.81: is het projectplan rond, dan toont de kaart het Projectdossier (waar alles samen staat), net als de melding na Klaar
   const dos = rond && DOSSIER_VAN[st.path] && byId.dossier ? Object.assign({}, byId.dossier, { title:DOSSIER_VAN[st.path], zoek:'?soort=' + st.path }) : null;   // v17.97: elk plan met een dossier
-  const kick = begun ? `<span class="sh-kick"><span>${esc(wat)}<span class="sh-n"> · ${rond ? 'rond' : next ? `stap ${nu + 1} van ${steps.length}` : 'alle stappen begonnen'}</span></span></span>` : '';
+  const kick = begun ? `<span class="sh-kick"><span>${esc(wat)}<span class="sh-n"> · ${esc(planStand(st.path, steps).zin)}</span></span></span>` : '';
   const draad = `<span class="sh-draad" aria-hidden="true">${steps.map((x, i) => `<i class="${x.done ? 'af' : i === nu ? 'nu' : ''}"></i>`).join('<s></s>')}${begun ? '' : `<em>${steps.length} stappen</em>`}</span>`;
   return `<div class="sh-wrap"><button type="button" class="stile sh${begun ? ' bezig' : ''}${rond ? ' rond' : ''}" data-id="${esc(dos ? dos.id : go.t.id)}"${dos ? zoekAttr(dos) : zoekAttr(go.t) + ` data-ctx="${st.path}"`} data-start="${st.path}">${SH_NET}<span class="icon">${st.logo ? bare(st.logo) : iconHTML(first.t.icon)}</span><span class="st-body">${kick}<b>${esc(dos ? dos.title : begun ? go.t.title : st.title)}</b><span class="sh-sub">${esc(dos ? 'Je werk van alle stappen samen' : begun ? (go.t.sub || '') : st.sub)}</span>${draad}<small class="st-cta sh-knop"><span class="st-woord">${dos ? 'Open dossier' : begun ? (next && !rond ? 'Ga verder' : 'Bekijk') : 'Begin'}</span>${PIJL_CTA}</small></span></button>${begun ? '<button type="button" class="sh-alle" id="sh-alle" aria-expanded="false" aria-controls="paths-wrap"><span>' + (ROUTE_KERN[st.path] && !isStaPlan(st.path) ? (routeVan(st.path) === 'kort' ? 'Kort plan' : 'Uitgebreid plan') : 'Alle stappen') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' : ''}</div>`;
 }
@@ -7028,8 +7037,8 @@ function routeKijk(sleutel) {
     const S = stepsOf(st.path), nu = S.indexOf(bezigHier(st.path, S) ? plekIn(st.path, S) : volgendeStap(st.path, S)), bezig = bezigHier(st.path, S), kern = !!ROUTE_KERN[st.path] && routeVan(st.path) === 'kort';
     // "Stap X van Y" op één plek: zegt de kaart "Verder waar je was" het al, dan zwijgt de route erover
     const elders = /[Ss]tap \d+ van \d+/.test($('resume').textContent) && !$('home').classList.contains('sh-dubbel') && !$('mywork').classList.contains('rs-weg');
-    zin = bezig && !elders ? (nu < 0 ? 'Alle stappen zijn gedaan.' : `Je bent aan stap ${nu + 1} van ${S.length}.`) : `${S.length} stappen${kern ? ' in de korte route' : ''}.`;
-    lijst = `<ol class="rk-draad">${S.map((x, i) => `<li class="${x.done ? 'af' : i === (nu < 0 ? -1 : nu) ? 'nu' : ''}"><span class="rk-punt" aria-hidden="true"></span><span class="rk-st"><b>${esc(x.t.title)}</b><small>${esc(x.t.sub || '')}</small></span>${x.done ? '<span class="rk-sr">, gedaan</span>' : ''}</li>`).join('')}</ol>`;
+    zin = bezig && !elders ? (nu < 0 ? 'Alle stappen zijn begonnen.' : `Je bent aan stap ${nu + 1} van ${S.length}.`) : `${S.length} stappen${kern ? ' in de korte route' : ''}.`;
+    lijst = `<ol class="rk-draad">${S.map((x, i) => `<li class="${x.done ? 'af' : i === (nu < 0 ? -1 : nu) ? 'nu' : ''}"><span class="rk-punt" aria-hidden="true"></span><span class="rk-st"><b>${esc(x.t.title)}</b><small>${esc(x.t.sub || '')}</small></span>${x.done ? '<span class="rk-sr">, begonnen</span>' : ''}</li>`).join('')}</ol>`;
     const eerst = S[nu < 0 ? 0 : nu]; knop = bezig ? 'Ga verder' : 'Begin';
     if (bezig && planRond(st.path)) { const dos = DOSSIER_VAN[st.path] && byId.dossier; zin = dos ? `Je bent rond. Je werk staat samen in je ${DOSSIER_VAN[st.path]}.` : 'Je bent rond.'; knop = dos ? 'Open dossier' : 'Bekijk'; }   /* v17.81: rechts zegt hetzelfde als de kaart */
     if (bezig) extra = '<button type="button" class="rk-alle" data-sh-alle aria-expanded="false">' + (ROUTE_KERN[st.path] && !isStaPlan(st.path) ? (routeVan(st.path) === 'kort' ? 'Kort plan' : 'Uitgebreid plan') : 'Je plan') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
@@ -7071,7 +7080,7 @@ function planBinnen(tr, alle, steps, rest, next, kort, over, ookOpen) {
       ${meeHTML(tr.id)}
       <ol class="steps">${steps.map((s, i) => `<li class="step${s.done ? ' done' : ''}${s === next ? ' next' : ''}">
         <button class="step-btn" data-id="${esc(s.t.id)}"${zoekAttr(s.t)} title="${esc(s.t.desc)}">
-          <span class="step-dot">${s.done ? checkIcon : i + 1}</span><span class="icon">${iconHTML(s.t.icon)}</span>
+          <span class="step-dot">${s.done && s.t.extra && s.t.extra.klaarTekst ? checkIcon : i + 1}</span><span class="icon">${iconHTML(s.t.icon)}</span>
           <span><span class="step-name">${esc(s.t.title)}</span><span class="step-q">${esc((s.t.extra ? '' : tr.q[s.t.id]) || s.t.sub)}</span></span>
           <span class="step-st">${s.done ? (s.t.extra && s.t.extra.klaarTekst) || 'begonnen' : s === next ? `<span class="step-woord">volgende</span><span class="step-go" aria-hidden="true">${PIJL_CTA}</span>` : ''}</span>
         </button>${s === next ? `<div class="step-hulp">${klaarAls(tr.id, s) ? `<p>Klaar als ${esc(klaarAls(tr.id, s))}.</p>` : ''}${steps.length > 1 ? `<button type="button" class="step-skip" data-skip="${esc(stapSleutel(s))}">Sla over</button>` : ''}</div>` : ''}${brugStap(tr.id, s) && s.done && !brugVan(tr.id) ? brugHTML(tr.id) : ''}</li>`).join('')}</ol>
@@ -7139,7 +7148,7 @@ function vraagVergadering(nieuw, then) {
 // Verder met de vergadering die openstaat, of een nieuwe beginnen
 function vraagVerder(then) {
   const dlg = $('vg-dlg'), kn = [...dlg.querySelectorAll('[data-vv]')], weg = $('vg-vweg'), back = document.activeElement;
-  const sta = staLoopt(), pl = sta ? 'standup' : 'vergadering', st = stepsOf(pl), i = Math.max(0, st.indexOf(sta ? staPlek(st) : volgendeStap(pl, st))), nu = st[i];
+  const sta = staLoopt(), pl = sta ? 'standup' : 'vergadering', st = stepsOf(pl), i = Math.max(0, st.indexOf(sta ? staPlek(st) : plekIn(pl, st))), nu = st[i];
   $('vg-vs').textContent = nu ? `Stap ${i + 1} van ${st.length}: ${nu.t.title}` : '';
   { const z = $('vg-verder').querySelector('p'); if (z) z.textContent = sta ? 'Je stand-up staat nog open.' : 'Je vorige vergadering staat nog open.'; }
   $('vg-kies').hidden = $('vg-bericht').hidden = true; $('vg-verder').hidden = false; dlg.hidden = false; kn[0].focus();
@@ -7237,8 +7246,8 @@ function renderPaths() {
     const kaart = knop => `<section class="path${isOpen ? ' open' : ''}${startedPaths().includes(tr.id) ? ' kan-stop' : ''}" data-path="${tr.id}">
       <button class="path-head" aria-expanded="${isOpen}">
         <span><span class="path-title" role="heading" aria-level="2">${esc(tr.title)}</span>
-          <span class="path-note">${!next && nDone ? 'Alle stappen begonnen' : bezig ? `Stap ${steps.indexOf(next) + 1} van ${steps.length}` : document.body.classList.contains('returning') && next ? `${esc(tr.note)}. Begin met ${esc(next.t.title)}.` : esc(tr.note)}</span>
-          <span class="path-bar" aria-hidden="true">${(() => { const van = kaartVan(tr.id, bezig ? (next ? steps.indexOf(next) : steps.length) : -1, steps.length); return steps.map((s, k) => `<span class="${(bezig && s === next ? 'here' : (s.done ? 'done' : '') + (bezig && next && k < steps.indexOf(next) ? ' voor' : '')) + (k <= van ? ' stil' : '')}" style="--i:${Math.max(0, k - van - 1)}"></span>`).join(''); })()}</span></span>
+          <span class="path-note">${bezig ? esc(Hoofd(planStand(tr.id, steps).zin)) : document.body.classList.contains('returning') && next ? `${esc(tr.note)}. Begin met ${esc(next.t.title)}.` : esc(tr.note)}</span>
+          <span class="path-bar" aria-hidden="true">${(() => { const hier = bezig ? planStand(tr.id, steps).stap : null, van = kaartVan(tr.id, bezig ? (hier ? steps.indexOf(hier) : steps.length) : -1, steps.length); return steps.map((s, k) => `<span class="${(bezig && s === hier ? 'here' : (s.done ? 'done' : '') + (bezig && hier && k < steps.indexOf(hier) ? ' voor' : '')) + (k <= van ? ' stil' : '')}" style="--i:${Math.max(0, k - van - 1)}"></span>`).join(''); })()}</span></span>
         ${toggleIcon}
       </button>
  ${next && knop ? `<button class="path-next" data-id="${esc(next.t.id)}"${zoekAttr(next.t)} data-ctx="${tr.id}"><span class="icon">${iconHTML(next.t.icon)}</span>
@@ -7315,15 +7324,15 @@ function tabZones() {
   const alle = [...plannen, ...groepen]; if (!alle.length) { el.hidden = true; home.classList.remove('tz-aan'); return; }
   let keus = tzKeus[tab]; if (!alle.some(x => x.k === keus)) keus = tzKeus[tab] = ((plannen.find(p => p.bezig) || alle[0]).k);
   const rij = (x, tel) => `<button type="button" class="tz-r${x.k === keus ? ' aan' : ''}" data-tz="${esc(x.k)}" aria-pressed="${x.k === keus}"><span class="tz-ico" aria-hidden="true">${x.logo}</span><span class="tz-t"><b>${esc(x.tr ? x.tr.title : x.label)}</b><small>${esc(x.tr ? x.tr.note : x.note)}</small></span><span class="tz-c">${tel}</span></button>`;
-  const links = (plannen.length ? `<p class="tz-kop">${BLOK_PLAN}<span>Stap voor stap</span><small>Een plan van begin tot einde</small></p>` + plannen.map(p => rij(p, p.bezig && p.nu >= 0 ? `stap ${p.nu + 1} van ${p.S.length}` : `${p.S.length} stappen`)).join('') : '')
+  const links = (plannen.length ? `<p class="tz-kop">${BLOK_PLAN}<span>Stap voor stap</span><small>Een plan van begin tot einde</small></p>` + plannen.map(p => rij(p, p.bezig ? planStand(p.tr.id, p.S).zin : `${p.S.length} stappen`)).join('') : '')
     + (groepen.length ? `<p class="tz-kop">${BLOK_LOS}<span>Losse tools</span><small>Kies er zelf één, per onderwerp</small></p>` + groepen.map(g => rij(g, `${g.tools.length} tools`)).join('') : '');
   const L = el.querySelector('.tz-links'), P = el.querySelector('.tz-p'), I = el.querySelector('.tz-in');
   if (L.dataset.h !== links) { const f = L.contains(document.activeElement) && document.activeElement.dataset.tz; L.innerHTML = links; L.dataset.h = links; if (f) { const k = L.querySelector(`[data-tz="${f}"]`); if (k) k.focus({ preventScroll:true }); } }
   const x = alle.find(a => a.k === keus); let h;
   if (x.tr) { const eerst = x.S[x.nu < 0 ? 0 : x.nu], kern = !!ROUTE_KERN[x.tr.id] && routeVan(x.tr.id) === 'kort';
-    h = `<span class="tz-kick">${x.bezig ? (x.nu < 0 ? 'Alle stappen gedaan' : `Stap ${x.nu + 1} van ${x.S.length}`) : `${x.S.length} stappen${kern ? ' in de korte route' : ''}`}</span><h3 id="tz-h">${esc(x.tr.title)}</h3><p class="tz-zin">${esc(x.tr.note)}</p>
-      <div class="tz-acties"><button type="button" class="tz-go" data-id="${esc(eerst.t.id)}" data-ctx="${esc(x.tr.id)}">${x.bezig ? 'Ga verder' : 'Begin'}${PIJL_CTA}</button><button type="button" class="tz-plan" data-tz-plan="${esc(x.tr.id)}">Het volledige plan<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-      <ol class="tz-st">${x.S.map((s, i) => `<li class="${s.done ? 'af' : i === x.nu ? 'nu' : ''}"><button type="button" data-id="${esc(s.t.id)}" data-ctx="${esc(x.tr.id)}"><span class="tz-punt" aria-hidden="true">${i + 1}</span><span class="tz-tt"><b>${esc(s.t.title)}</b><small>${esc((s.t.extra ? '' : (x.tr.q || {})[s.t.id]) || s.t.sub || '')}</small></span>${s.done ? '<span class="rk-sr">, gedaan</span>' : ''}</button></li>`).join('')}</ol>`;
+    h = `<span class="tz-kick">${x.bezig ? esc(Hoofd(planStand(x.tr.id, x.S).zin)) : `${x.S.length} stappen${kern ? ' in de korte route' : ''}`}</span><h3 id="tz-h">${esc(x.tr.title)}</h3><p class="tz-zin">${esc(x.tr.note)}</p>
+      <div class="tz-acties"><button type="button" class="tz-go" data-id="${esc(eerst.t.id)}" data-ctx="${esc(x.tr.id)}">${x.bezig ? (planRond(x.tr.id) ? 'Bekijk' : 'Ga verder') : 'Begin'}${PIJL_CTA}</button><button type="button" class="tz-plan" data-tz-plan="${esc(x.tr.id)}">Het volledige plan<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <ol class="tz-st">${x.S.map((s, i) => `<li class="${s.done ? 'af' : i === x.nu ? 'nu' : ''}"><button type="button" data-id="${esc(s.t.id)}" data-ctx="${esc(x.tr.id)}"><span class="tz-punt" aria-hidden="true">${i + 1}</span><span class="tz-tt"><b>${esc(s.t.title)}</b><small>${esc((s.t.extra ? '' : (x.tr.q || {})[s.t.id]) || s.t.sub || '')}</small></span>${s.done ? '<span class="rk-sr">, begonnen</span>' : ''}</button></li>`).join('')}</ol>`;
   } else h = `<span class="tz-kick">${x.tools.length} tools</span><h3 id="tz-h">${esc(x.label)}</h3><p class="tz-zin">${esc(x.note)}</p>
       <ul class="tz-tl">${x.tools.map(t => `<li><button type="button" data-id="${esc(t.id)}"><span class="icon">${iconHTML(t.icon)}</span><span class="tz-tt"><b>${esc(t.title)}</b><small>${esc(t.sub || '')}</small></span></button></li>`).join('')}</ul>`;
   if (I.dataset.h !== h) { I.innerHTML = h; I.dataset.h = h; }
@@ -7602,8 +7611,11 @@ function searchBijna(q) {
 
 /* Zoeken in eigen gegevens: alle tekst die tools op dit toestel bewaren. Niets verlaat het toestel. */
 const SKIP = /^(#[0-9a-f]{3,8}|[a-z0-9]{6,12}|\d{4}-\d{2}-\d{2}.*|https?:\/\/\S+|true|false|null|scan|plan|lijst|profiel|reeks|res|all|fase|edit|draw|auto|none|stap|keuze|start|einde|ja|nee|todo|doing|done|kerncijfer|kerncijfers)$/i;
+// v18.15: een bewaarde tekening of afbeelding (de Ideeënkaart bewaart haar boom ook als tekening) is geen tekst van de gebruiker.
+// Zonder deze regel toonde zoeken stukken code onder "In je gegevens".
+const OPMAAK = /^\s*(<(svg|\?xml|!doctype|html)\b|data:[a-z]+\/)/i;
 function strings(v, out) {
-  if (typeof v === 'string') { const t = v.trim(); if (t.length >= 3 && !SKIP.test(t)) out.push(t); }
+  if (typeof v === 'string') { const t = v.trim(); if (t.length >= 3 && !SKIP.test(t) && !OPMAAK.test(t)) out.push(t); }
   else if (Array.isArray(v)) v.forEach(x => strings(x, out));
   else if (v && typeof v === 'object') Object.values(v).forEach(x => strings(x, out));
   return out;
@@ -7961,7 +7973,7 @@ function openStart(key) {
   const u = store.get('start-used', []); if (!u.includes(key)) store.set('start-used', [...u, key]);
   if (st.path) {
     const steps = stepsOf(st.path); if (!steps.length) return;
-    const go = (startedPaths().includes(st.path) && volgendeStap(st.path, steps)) || steps[0];
+    const go = (startedPaths().includes(st.path) && plekIn(st.path, steps)) || steps[0];
     pathCtx = st.path; store.set('path-ctx', pathCtx); markStarted(st.path);
     renderStart(); openTool(go.t.id);
   } else {
