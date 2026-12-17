@@ -9,7 +9,7 @@
 <meta property="og:site_name" content="Onder Constructie">
 <meta property="og:locale" content="nl_BE">
 <meta property="og:title" content="Check-out · Onder Constructie">
-<meta property="og:description" content="Sluit af in één minuut. Vier korte vragen per deelnemer, op één toestel om door te geven, met een rustig overzicht voor het verslag.">
+<meta property="og:description" content="Sluit af in één minuut. Eén vraag per deelnemer, of vier als je wil, op één toestel om door te geven, met een rustig overzicht voor het verslag.">
 <meta property="og:url" content="https://onderconstructie.app/check-out/">
 <meta property="og:image" content="https://onderconstructie.app/og/check-out.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <!-- /oc-delen -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Check-out – Onder Constructie</title>
-<meta name="description" content="Sluit af in één minuut. Vier korte vragen per deelnemer, op één toestel om door te geven, met een rustig overzicht voor het verslag.">
+<meta name="description" content="Sluit af in één minuut. Eén vraag per deelnemer, of vier als je wil, op één toestel om door te geven, met een rustig overzicht voor het verslag.">
 <meta name="oc:groep" content="projecten">
 <meta name="oc:labels" content="vergaderen">
 <meta name="oc:pdca" content="check">
@@ -134,6 +134,12 @@ header.header h1 + p, header.header h1 + p.subtitle, .oc-head h1 + p, .oc-head h
 .vraag .nr, .ov-h .nr { width:2rem; height:2rem; border-radius:50%; border:1.5px solid var(--mint); background:var(--accent-50); color:var(--accent-dark); font-size:0.875rem; font-weight:700; display:flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums; }
 .vraag label, .vraag .lbl { align-self:center; font-size:1rem; font-weight:600; color:var(--slate-800); line-height:1.35; text-wrap:pretty; }
 .vraag .veld { grid-column:2; }
+/* v18.17 Lichter: standaard één vraag. De andere drie staan achter één tik, en wie ze kiest, houdt ze. */
+.vragen:not(.alle) .vraag:nth-child(n+2), .vragen:not(.alle) .vraag .nr { display:none; }
+.vragen:not(.alle) .vraag { display:block; } .vragen:not(.alle) .vraag label { display:block; margin-bottom:0.5rem; }
+.meer-vragen { display:inline-flex; align-items:center; gap:0.25rem; min-height:44px; margin-top:0.25rem; padding:0 0.25rem; border:0; background:none; color:var(--accent-dark); font:600 0.875rem 'DM Sans', sans-serif; cursor:pointer; border-radius:8px; }
+.meer-vragen svg { width:16px; height:16px; } .meer-vragen[aria-expanded="true"] svg { transform:rotate(180deg); }
+.meer-vragen:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .input { display:block; width:100%; min-height:44px; padding:0.5625rem 0.75rem; border:1.5px solid var(--slate-200); border-radius:10px; background:#fff; font-size:1rem; line-height:1.45; color:var(--slate-800); }
 .input { border-color:#7e8ea4; }   /* veldrand 3:1 */
 .input:hover { border-color:#64748b; }
@@ -1499,7 +1505,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
 
             <div class="paneel" id="p-vul" role="tabpanel" aria-labelledby="tab-vul">
                 <div class="kop-rij">
-                    <p class="uitleg">Beantwoord vier korte vragen. Een minuut is genoeg.</p>
+                    <p class="uitleg" id="uitleg">Eén vraag. Een minuut is genoeg.</p>
                     <div class="minuut" id="minuut">
                         <span class="ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="r-bg" cx="22" cy="22" r="19" fill="none" stroke-width="3"/><circle class="r-fg" id="r-fg" cx="22" cy="22" r="19" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38"/></svg><span class="r-s" id="r-s">60</span></span>
                         <button type="button" class="btn btn-soft" id="minuut-btn"><svg id="minuut-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="minuut-tekst">Start de minuut</span></button>
@@ -1519,6 +1525,7 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
                             <input class="input" id="w3" data-w="2" type="text" maxlength="40" placeholder="woord 3" aria-label="Woord 3" enterkeyhint="next">
                         </div></li>
                     </ol>
+                    <button type="button" class="meer-vragen" id="meer-vragen" aria-expanded="false"><span>Nog drie vragen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
                     <div class="naam-rij">
                         <span class="nr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><label for="q-naam">Je naam <small>(mag leeg)</small></label>
                         <input class="input" id="q-naam" data-k="naam" type="text" maxlength="60" enterkeyhint="done" autocapitalize="words">
@@ -1527,7 +1534,6 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
                         <button type="submit" class="btn btn-primary btn-groot" id="bewaar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Bewaar en volgende</button>
                         <p class="status" id="status" role="status" aria-live="polite"></p>
                         <p class="hint">Met meer mensen? Geef het toestel daarna door.</p>
-                        <p class="hint toetsenbord">Tip: <kbd>Enter</kbd> gaat naar de volgende vraag. In het laatste veld bewaart <kbd>Enter</kbd> je antwoord.</p>
                     </div>
                     <p class="vb-rij" id="vb-rij" hidden><button type="button" class="oc-vb" id="vb-show">Voorbeeld bekijken</button></p>
                 </form>
@@ -1553,9 +1559,9 @@ h1, h2, h3, .title, .oc-u-titel { font-family:'Bricolage Grotesque', 'DM Sans', 
         <details class="explain" id="hoe-werkt-dit">
           <summary>Hoe werkt dit?</summary>
           <div class="inner">
-            <p>Check-out sluit een vergadering, workshop of opleiding kort af. Iedereen beantwoordt vier vragen in ongeveer een minuut. De vragen zijn klaar voor gebruik.</p>
+            <p>Check-out sluit een vergadering, workshop of opleiding kort af. Iedereen beantwoordt één vraag, of vier als je wil, in ongeveer een minuut. De vragen zijn klaar voor gebruik.</p>
             <ul>
-              <li><b>Vul de vier vragen in.</b> Wat onthoud je? Welke vraag heb je nog? Wat was het moeilijkste? En hoe was het, in drie woorden? Een naam is niet verplicht.</li>
+              <li><b>Beantwoord de vraag.</b> Wat onthoud je? Wil je meer weten, dan zijn er nog drie: welke vraag heb je nog, wat was het moeilijkste, en hoe was het in drie woorden? Een naam is niet verplicht.</li>
               <li><b>Neem een minuut.</b> Kies Start de minuut als je dat wil. Er klinkt geen geluid. Is de minuut om, dan werk je rustig af.</li>
               <li><b>Geef het toestel door.</b> Bewaar en volgende bewaart het antwoord en maakt de velden leeg voor de volgende persoon.</li>
               <li><b>Bekijk het overzicht.</b> Kies Overzicht. Woorden die vaak terugkomen, staan groter. Vink de vragen af die je samen besproken hebt.</li>
@@ -2098,7 +2104,7 @@ function load() {
         concept:{ naam:tekst(c.naam, MAX_N), idee:tekst(c.idee, MAX_T), vraag:tekst(c.vraag, MAX_T), moeilijk:tekst(c.moeilijk, MAX_T), woorden:drie(c.woorden) }, ...(s.voorbeeld === true ? { voorbeeld:true } : {}) };
     });
     if (!sessies.length) { ocKapot(KEY); return leeg(); }
-    return { huidig:sessies.some(s => s.id === d.huidig) ? d.huidig : sessies[sessies.length - 1].id, view:d.view === 'ov' ? 'ov' : 'vul', sessies };
+    return { huidig:sessies.some(s => s.id === d.huidig) ? d.huidig : sessies[sessies.length - 1].id, view:d.view === 'ov' ? 'ov' : 'vul', alle:d.alle === true, sessies };
   } catch { ocKapot(KEY); return leeg(); }
 }
 let st = load(), opslagFout = false;
@@ -2139,8 +2145,16 @@ function renderSessies() {
   if (window.ocPk) ocPk.teken();
 }
 /* De velden tonen het concept van de sessie (wat iemand aan het typen is) */
+// v18.17: één vraag of alle vier. Je keuze blijft; wat al ingevuld is bij de andere drie, blijft altijd in beeld.
+function zetVragen() {
+  const c = cur().concept, vol = !!(c.vraag.trim() || c.moeilijk.trim() || c.woorden.some(w => String(w).trim())), alle = st.alle === true || vol;
+  document.querySelector('.vragen').classList.toggle('alle', alle);
+  const k = $('meer-vragen'); k.setAttribute('aria-expanded', alle); k.querySelector('span').textContent = alle ? 'Alleen de eerste vraag' : 'Nog drie vragen'; k.hidden = vol && st.alle !== true;
+  $('uitleg').textContent = alle ? 'Vier korte vragen. Een minuut is genoeg.' : 'Eén vraag. Een minuut is genoeg.';
+}
+$('meer-vragen').addEventListener('click', () => { st.alle = !document.querySelector('.vragen').classList.contains('alle'); save(); zetVragen(); if (st.alle) $('q-vraag').focus(); });
 function vulVelden() {
-  const c = cur().concept, a = document.activeElement;
+  const c = cur().concept, a = document.activeElement; zetVragen();
   VELDEN.forEach(id => {
     const el = $(id); if (el === a) return;
     const v = el.dataset.w != null ? c.woorden[+el.dataset.w] : c[el.dataset.k];
@@ -2165,7 +2179,7 @@ function renderOverzicht() {
   const A = cur().antwoorden, open = document.activeElement && document.activeElement.closest && document.activeElement.closest('#p-ov [data-id]');
   const terug = open ? { id:open.dataset.id, s:open.classList.contains('vinkje') ? '.vinkje' : '.m-weg' } : null;
   $('mensen-set').hidden = $('ov-acties').hidden = !A.length;
-  if (!A.length) { $('ov').innerHTML = '<div class="ov-leeg"><b>Nog geen antwoorden</b>Vul de vier vragen in en kies Bewaar en volgende.</div>'; $('mensen').innerHTML = ''; return; }
+  if (!A.length) { $('ov').innerHTML = '<div class="ov-leeg"><b>Nog geen antwoorden</b>Beantwoord de vraag en kies Bewaar en volgende.</div>'; $('mensen').innerHTML = ''; return; }
   const kop = (i, sub) => `<div class="ov-h"><span class="nr" aria-hidden="true">${i + 1}</span><h2>${esc(VRAGEN[i].t)}<small>${sub}</small></h2></div>`;
   const wie = a => a.naam ? `<span class="ov-wie">${esc(a.naam)}</span>` : '';
   const blok = (i, k) => {
@@ -2204,9 +2218,9 @@ $('form').addEventListener('input', e => {
 /* Enter gaat naar het volgende veld; in het laatste veld bewaart Enter. Shift+Enter maakt een nieuwe regel. */
 $('form').addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
-  const i = VELDEN.indexOf(e.target.id); if (i < 0) return;
+  const Z = VELDEN.filter(id => $(id).getClientRects().length), i = Z.indexOf(e.target.id); if (i < 0) return;   // alleen de velden die je ziet
   e.preventDefault();
-  if (i === VELDEN.length - 1) bewaar(); else $(VELDEN[i + 1]).focus();
+  if (i === Z.length - 1) bewaar(); else $(Z[i + 1]).focus();
 });
 $('form').addEventListener('submit', e => { e.preventDefault(); bewaar(); });
 function status(t, ok) { const p = $('status'); p.className = 'status' + (ok ? ' ok' : ''); p.textContent = ''; setTimeout(() => { p.textContent = t; }, 40); }
