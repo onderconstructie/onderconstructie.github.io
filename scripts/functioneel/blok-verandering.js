@@ -74,17 +74,17 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   ok(await p.locator('#stiles .stile[data-start="reset"]').count() === 0 && (await p.locator('#stiles .stile').count()) === 4, 'Start: vier doelen, Kom even tot rust staat bij het Zakmes');
   await p.evaluate(() => goGroup('zakmes', false, 'pauze')); await p.waitForTimeout(600);
   let st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, at: document.getElementById('at').open, pil: ((document.querySelector('#at .at-pil[aria-pressed="true"]') || {}).dataset || {}).cat, rijen: [...document.querySelectorAll('#at .at-row')].map(r => r.dataset.id).sort().join() }));
-  ok(st.tab === 'start' && st.at && st.pil === 'zakmes' && st.rijen === 'adem,hart,hier,kompas,looplicht,relaxroulette', 'de ingang opent Alle tools met Zakmes gekozen: de rustmomenten, Looplicht en Kompas (v17.70)', st);
+  ok(st.tab === 'start' && st.at && st.pil === 'pauze' && st.rijen === 'adem,hart,hier,kompas,looplicht,relaxroulette', 'de ingang opent Alle tools met Even pauze gekozen: de rustmomenten, Looplicht en Kompas (v18.14, vroeger Zakmes)', st);
   await p.screenshot({ path: SHOTS + '/b4-rust-ingang.png' });
   await p.click('#at .at-row[data-id="adem"]'); await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => current) === 'adem', 'Adem opent vanuit Alle tools, Zakmes', await p.evaluate(() => current));
+  ok(await p.evaluate(() => current) === 'adem', 'Adem opent vanuit Alle tools, Even pauze', await p.evaluate(() => current));
   ok(p.E.length === 0, 'geen fouten', p.E.slice(0, 3)); await p.context().close();
 
   // oude adressen
   for (const [pad, wat] of [['/?start=reset', 'snelkoppeling ?start=reset'], ['/?groep=reset', 'oude pagina ?groep=reset']]) {
     p = await nieuw(390, 844, pad); await p.waitForTimeout(500);
     st = await p.evaluate(() => ({ tab: document.getElementById('home').dataset.tab, at: document.getElementById('at').open, pil: ((document.querySelector('#at .at-pil[aria-pressed="true"]') || {}).dataset || {}).cat, adem: !!document.querySelector('#at .at-row[data-id="adem"]') }));
-    ok(st.at && st.pil === 'zakmes' && st.adem, wat + ' leidt naar Alle tools met Zakmes gekozen, Adem staat erbij (v17.70)', st);
+    ok(st.at && st.pil === 'pauze' && st.adem, wat + ' leidt naar Alle tools met Even pauze gekozen, Adem staat erbij (v18.14)', st);
     ok(p.E.length === 0, 'geen fouten', p.E.slice(0, 3)); await p.context().close();
   }
   p = await nieuw(390, 844, '/?groep=verandering'); await p.waitForTimeout(500);

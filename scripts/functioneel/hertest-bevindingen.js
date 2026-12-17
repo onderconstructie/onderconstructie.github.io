@@ -57,6 +57,6 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     ok(/^\d+ TOOLS · 3 GROEPEN$/i.test(m.tekst) && m.breed / m.tekst.length <= ref + 0.8, 'de kop van Projecten heeft geen extra ruimte rond "tools ·"', { m, ref }); await p.context().close(); }
   // 10 oud adres op de gsm
   for (const pad of ['/app/?groep=zakmes', '/?start=reset']) { const p = await nieuw(390, 844, { isMobile:true, hasTouch:true }); await p.goto(B + pad, { waitUntil:'networkidle' }); await p.waitForTimeout(900);
-    const r = await p.evaluate(() => { const a = document.querySelector('#at-pillen .at-pil[data-cat="zakmes"]'); const q = a && a.getBoundingClientRect(); return a ? { druk:a.getAttribute('aria-pressed'), l:Math.round(q.left), r:Math.round(q.right), w:innerWidth } : null; });
-    ok(r && r.druk === 'true' && r.l >= 0 && r.r <= r.w, 'gsm, ' + pad + ': de gekozen filter Zakmes staat in beeld', r); await p.context().close(); }
+    const r = await p.evaluate(() => { const a = document.querySelector('#at-pillen .at-pil[data-cat="pauze"]'); const q = a && a.getBoundingClientRect(); return a ? { druk:a.getAttribute('aria-pressed'), l:Math.round(q.left), r:Math.round(q.right), w:innerWidth } : null; });
+    ok(r && r.druk === 'true' && r.l >= 0 && r.r <= r.w, 'gsm, ' + pad + ': de gekozen filter Even pauze staat in beeld (v18.14, vroeger Zakmes)', r); await p.context().close(); }
   console.log(`\n${n} controles, fouten: ${fout.length}`); await b.close(); process.exit(fout.length ? 1 : 0); })();
