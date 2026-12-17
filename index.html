@@ -3721,7 +3721,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.15</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.16</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6894,16 +6894,27 @@ function heldVan(all) {
   const bezig = STARTS.filter(st => st.path && bezigHier(st.path, stepsOf(st.path, all)));
   return bezig.find(st => st.path === pathCtx) || bezig[0] || STARTS[0];
 }
+// Is het verslag van je laatste overleg al verstuurd? De Vergadernotities houden dat zelf bij (gedeeld). Bij twijfel: nee.
+function verslagWeg() {
+  try { const d = JSON.parse(localStorage.getItem('notities.v1') || 'null'), I = d && Array.isArray(d.items) ? d.items.filter(m => m && !m.voorbeeld) : [];
+    const m = I.find(x => x.id === d.current) || I[I.length - 1]; return !!(m && m.gedeeld); } catch { return false; }
+}
+/* Waar ga je heen als een plan rond is? Een plan met een dossier: het dossier. Een vergadering: het verslag, want dat moet nog weg. */
+function rondDoel(pad) {
+  if (DOSSIER_VAN[pad] && byId.dossier) return Object.assign({}, byId.dossier, { title:DOSSIER_VAN[pad], zoek:'?soort=' + pad, sub:'Je werk van alle stappen samen', knop:'Open dossier', zin:`Je bent rond. Je werk staat samen in je ${DOSSIER_VAN[pad]}.` });
+  if (pad === 'vergadering' && byId.notities && !verslagWeg()) return Object.assign({}, byId.notities, { title:'Verstuur het verslag', zoek:'?toon=verslag', sub:'Je notities staan klaar als verslag', knop:'Open verslag', ctx:true, zin:'Je bent rond. Verstuur nog het verslag.' });
+  return null;
+}
 function heldHTML(st, all) {
   const steps = stepsOf(st.path, all), first = steps[0]; if (!first) return '';
   // v17.65: de kaart gaat verder waar je in het plan was (zie plekIn); zo staat wat je bezig was op één plek, in de grote kaart
   const begun = bezigHier(st.path, steps), next = begun ? plekIn(st.path, steps) : null, rond = begun && planRond(st.path), go = next || first, nu = next ? steps.indexOf(next) : -1;
   const wat = 'Je ' + String(st.kort || st.title).replace(/^Een /, '').toLowerCase();
   // v17.81: is het projectplan rond, dan toont de kaart het Projectdossier (waar alles samen staat), net als de melding na Klaar
-  const dos = rond && DOSSIER_VAN[st.path] && byId.dossier ? Object.assign({}, byId.dossier, { title:DOSSIER_VAN[st.path], zoek:'?soort=' + st.path }) : null;   // v17.97: elk plan met een dossier
+  const dos = rond ? rondDoel(st.path) : null;   // v17.97: elk plan met een dossier; v18.16: na een vergadering het verslag
   const kick = begun ? `<span class="sh-kick"><span>${esc(wat)}<span class="sh-n"> · ${esc(planStand(st.path, steps).zin)}</span></span></span>` : '';
   const draad = `<span class="sh-draad" aria-hidden="true">${steps.map((x, i) => `<i class="${x.done ? 'af' : i === nu ? 'nu' : ''}"></i>`).join('<s></s>')}${begun ? '' : `<em>${steps.length} stappen</em>`}</span>`;
-  return `<div class="sh-wrap"><button type="button" class="stile sh${begun ? ' bezig' : ''}${rond ? ' rond' : ''}" data-id="${esc(dos ? dos.id : go.t.id)}"${dos ? zoekAttr(dos) : zoekAttr(go.t) + ` data-ctx="${st.path}"`} data-start="${st.path}">${SH_NET}<span class="icon">${st.logo ? bare(st.logo) : iconHTML(first.t.icon)}</span><span class="st-body">${kick}<b>${esc(dos ? dos.title : begun ? go.t.title : st.title)}</b><span class="sh-sub">${esc(dos ? 'Je werk van alle stappen samen' : begun ? (go.t.sub || '') : st.sub)}</span>${draad}<small class="st-cta sh-knop"><span class="st-woord">${dos ? 'Open dossier' : begun ? (next && !rond ? 'Ga verder' : 'Bekijk') : 'Begin'}</span>${PIJL_CTA}</small></span></button>${begun ? '<button type="button" class="sh-alle" id="sh-alle" aria-expanded="false" aria-controls="paths-wrap"><span>' + (ROUTE_KERN[st.path] && !isStaPlan(st.path) ? (routeVan(st.path) === 'kort' ? 'Kort plan' : 'Uitgebreid plan') : 'Alle stappen') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' : ''}</div>`;
+  return `<div class="sh-wrap"><button type="button" class="stile sh${begun ? ' bezig' : ''}${rond ? ' rond' : ''}" data-id="${esc(dos ? dos.id : go.t.id)}"${dos ? zoekAttr(dos) + (dos.ctx ? ` data-ctx="${st.path}"` : '') : zoekAttr(go.t) + ` data-ctx="${st.path}"`} data-start="${st.path}">${SH_NET}<span class="icon">${st.logo ? bare(st.logo) : iconHTML(first.t.icon)}</span><span class="st-body">${kick}<b>${esc(dos ? dos.title : begun ? go.t.title : st.title)}</b><span class="sh-sub">${esc(dos ? dos.sub : begun ? (go.t.sub || '') : st.sub)}</span>${draad}<small class="st-cta sh-knop"><span class="st-woord">${dos ? dos.knop : begun ? (next && !rond ? 'Ga verder' : 'Bekijk') : 'Begin'}</span>${PIJL_CTA}</small></span></button>${begun ? '<button type="button" class="sh-alle" id="sh-alle" aria-expanded="false" aria-controls="paths-wrap"><span>' + (ROUTE_KERN[st.path] && !isStaPlan(st.path) ? (routeVan(st.path) === 'kort' ? 'Kort plan' : 'Uitgebreid plan') : 'Alle stappen') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' : ''}</div>`;
 }
 // Staat dezelfde stap al groot in de kaart, dan hoeft "Verder waar je was" ze op een gsm niet nog eens te tonen.
 /* v17.62 Breed scherm: het vak met de stappen begint op dezelfde hoogte als de grote kaart links, niet ter hoogte van de titel "Wat wil je doen?". */
@@ -7040,7 +7051,7 @@ function routeKijk(sleutel) {
     zin = bezig && !elders ? (nu < 0 ? 'Alle stappen zijn begonnen.' : `Je bent aan stap ${nu + 1} van ${S.length}.`) : `${S.length} stappen${kern ? ' in de korte route' : ''}.`;
     lijst = `<ol class="rk-draad">${S.map((x, i) => `<li class="${x.done ? 'af' : i === (nu < 0 ? -1 : nu) ? 'nu' : ''}"><span class="rk-punt" aria-hidden="true"></span><span class="rk-st"><b>${esc(x.t.title)}</b><small>${esc(x.t.sub || '')}</small></span>${x.done ? '<span class="rk-sr">, begonnen</span>' : ''}</li>`).join('')}</ol>`;
     const eerst = S[nu < 0 ? 0 : nu]; knop = bezig ? 'Ga verder' : 'Begin';
-    if (bezig && planRond(st.path)) { const dos = DOSSIER_VAN[st.path] && byId.dossier; zin = dos ? `Je bent rond. Je werk staat samen in je ${DOSSIER_VAN[st.path]}.` : 'Je bent rond.'; knop = dos ? 'Open dossier' : 'Bekijk'; }   /* v17.81: rechts zegt hetzelfde als de kaart */
+    if (bezig && planRond(st.path)) { const dos = rondDoel(st.path); zin = dos ? dos.zin : 'Je bent rond.'; knop = dos ? dos.knop : 'Bekijk'; }   /* v17.81: rechts zegt hetzelfde als de kaart */
     if (bezig) extra = '<button type="button" class="rk-alle" data-sh-alle aria-expanded="false">' + (ROUTE_KERN[st.path] && !isStaPlan(st.path) ? (routeVan(st.path) === 'kort' ? 'Kort plan' : 'Uitgebreid plan') : 'Je plan') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>';
   } else {
     const g = (TAB_SUB[st.group] || []).find(x => x.id === st.kopje), T = g ? g.tools.map(id => byId[id]).filter(Boolean) : [];
@@ -7149,8 +7160,12 @@ function vraagVergadering(nieuw, then) {
 function vraagVerder(then) {
   const dlg = $('vg-dlg'), kn = [...dlg.querySelectorAll('[data-vv]')], weg = $('vg-vweg'), back = document.activeElement;
   const sta = staLoopt(), pl = sta ? 'standup' : 'vergadering', st = stepsOf(pl), i = Math.max(0, st.indexOf(sta ? staPlek(st) : plekIn(pl, st))), nu = st[i];
-  $('vg-vs').textContent = nu ? `Stap ${i + 1} van ${st.length}: ${nu.t.title}` : '';
-  { const z = $('vg-verder').querySelector('p'); if (z) z.textContent = sta ? 'Je stand-up staat nog open.' : 'Je vorige vergadering staat nog open.'; }
+  // v18.16: is de vergadering rond, dan rest alleen het verslag. Het venster zegt dat, en de eerste keuze opent het verslag.
+  const rond = !sta && planRond('vergadering') && !!rondDoel('vergadering');
+  $('vg-vs').textContent = rond ? 'Je notities staan klaar' : nu ? `Stap ${i + 1} van ${st.length}: ${nu.t.title}` : '';
+  kn[0].querySelector('b').textContent = rond ? 'Verstuur het verslag' : 'Verder waar ik was';
+  $('vg-vt').textContent = rond ? 'Het verslag, of een nieuwe vergadering?' : 'Verder, of een nieuwe vergadering?';
+  { const z = $('vg-verder').querySelector('p'); if (z) z.textContent = sta ? 'Je stand-up staat nog open.' : rond ? 'Je vorige vergadering is rond.' : 'Je vorige vergadering staat nog open.'; }
   $('vg-kies').hidden = $('vg-bericht').hidden = true; $('vg-verder').hidden = false; dlg.hidden = false; kn[0].focus();
   const sluit = keuze => {
     dlg.hidden = true; $('vg-verder').hidden = true; document.removeEventListener('keydown', key, true); kn.forEach(b => b.onclick = null); weg.onclick = dlg.onclick = null;

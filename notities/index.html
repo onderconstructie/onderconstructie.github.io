@@ -5265,6 +5265,12 @@ async function agendaOvernemen(van) {
     else if (m && !m.voorbeeld && !heeftInhoud(m) && !m.agenda.length) { if (titel) m.titel = titel; if (info.datum) m.datum = info.datum; }
     else { m = maakOverleg(null, titel); if (info.datum) { m.datum = info.datum; if (!titel) m.titel = standaardTitel(m.datum); } }
     state.modus = 'notities';
+  } else if (m && !m.voorbeeld) {
+    // Ook via de knop in de notities zelf: een overleg dat nog "Overleg" heet, krijgt de naam van de agenda; is het nog leeg, dan ook haar datum.
+    const info = agLijst(gekozen[0].list) || {}, titel = info.titel && !/^vergadering$/i.test(info.titel) ? info.titel : '';
+    const leeg = !heeftInhoud(m) && !m.agenda.length;
+    if (titel && isStandaard(m.titel)) m.titel = titel;
+    if (leeg && info.datum) { const std = isStandaard(m.titel); m.datum = info.datum; if (std) m.titel = standaardTitel(m.datum); }
   }
   const al = new Set(agAl(m).map(agNorm));
   const nieuw = gekozen.filter(it => !al.has(agNorm(it.text)) && al.add(agNorm(it.text))).slice(0, Math.max(0, 60 - m.agenda.length));
@@ -5305,6 +5311,13 @@ render();
   }
   kijk(); window.addEventListener('storage', e => { if (e.key === K && e.newValue != null) kijk(); });
 })();
+// Geopend vanuit het vergaderplan dat rond is (?toon=verslag): meteen het verslag van je overleg
+try {
+  if (new URLSearchParams(location.search).get('toon') === 'verslag') {
+    try { history.replaceState(history.state, '', location.pathname + location.hash); } catch {}
+    const m = cur(); if (m && !m.voorbeeld && heeftInhoud(m) && state.modus !== 'verslag') { state.modus = 'verslag'; save(); render(); }
+  }
+} catch {}
 // Geopend vanuit de Agenda (?van=agenda): meteen kiezen welke punten de kopjes worden
 try {
   if (new URLSearchParams(location.search).get('van') === 'agenda' && agBronnen().length) {
