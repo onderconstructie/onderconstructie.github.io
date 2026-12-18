@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
   await thuis();
   ok((await stappen()).startsWith('agenda✓,check-in,notities✓'), 'eerste vergadering: Agenda en Notities tellen als gedaan (' + await stappen() + ')');
   // nieuwe vergadering via de tegel op Start
-  await tegel().click(); await p.waitForTimeout(600); await p.locator('#vg-dlg [data-vv]:not([data-vv="verder"])').first().click(); await p.waitForTimeout(600);
+  /* v18.22: de knop Nieuwe vergadering staat op de kaart */ if (await p.locator('#rk:visible').count()) { await tegel().hover(); await p.waitForTimeout(400); } await p.locator('[data-plan-opnieuw]:visible').first().click(); await p.waitForTimeout(600);
   await p.locator('#vg-dlg .vg-keuze[data-vg="gewoon"]').click(); await p.waitForTimeout(2600);
   ok(await p.evaluate(() => current) === 'agenda', 'nieuwe vergadering: je begint in de Agenda');
   await p.evaluate(() => openTool('notities', false, null, '', false)); await p.waitForTimeout(2600);
@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   ok(await stappen() === 'agenda,check-in,notities,check-out', 'alleen openen telt niet: alle stappen staan nog open (' + await stappen() + ')');
   // v17.40: één plek in het plan. In deze nieuwe vergadering opende je laatst de Notities: daar ga je verder (de Check-out van de vorige vergadering telt niet meer).
   ok((await tegel().getAttribute('data-id')) === 'notities' && /Ga verder/.test(await tegel().innerText()), 'de tegel op Start zegt Ga verder en wijst naar waar je in deze vergadering was, de Notities');
-  await tegel().click(); await p.waitForTimeout(600); await p.locator('#vg-dlg [data-vv="verder"]').click(); await p.waitForTimeout(2600);
+  await tegel().click(); await p.waitForTimeout(2600);   // v18.22: geen tussenvenster meer
   ok(await p.evaluate(() => current) === 'notities', '"Verder waar ik was" brengt je naar de Notities, niet naar de Check-out van de vorige vergadering');
   await p.evaluate(() => openTool('agenda', false, null, '', false)); await p.waitForTimeout(1800);
   await typAgenda('Nieuw punt van vandaag'); await thuis();

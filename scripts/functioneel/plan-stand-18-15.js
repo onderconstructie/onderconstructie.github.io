@@ -62,11 +62,10 @@ let fout = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fout++; console.log('
     await q.evaluate(() => showHome()); await q.waitForTimeout(900);
     const vs = await q.evaluate(() => { const S = stepsOf('vergadering'); S.forEach(s => s.done = klaarSinds('vergadering', s, stapKlaar(s, lsKeys()))); return { done: S.filter(s => s.done).map(s => s.t.id).join(), stand: planStand('vergadering', S).zin, volgende: (volgendeStap('vergadering', S) || { t: {} }).t.id }; });
     const kaart = (await zicht(q, '.sh .st-body > b')).join();
-    await q.locator('#stiles .stile.sh').first().click(); await q.waitForTimeout(600);
-    const dlg = (await zicht(q, '#vg-vs')).join();
-    ok(vs.done === 'agenda' && vs.stand === 'stap 1 van 4' && kaart === 'Agenda' && /^Stap 1 van 4: Agenda$/.test(dlg), `${naam}, vergadering: de kaart zegt ${kaart} en het venster zegt "${dlg}" (eerste lege stap: ${vs.volgende})`);
-    await q.locator('#vg-dlg [data-vv="verder"]').click(); await q.waitForTimeout(2000);
-    ok(await q.evaluate(() => current) === 'agenda', `${naam}, vergadering: Verder waar ik was opent die stap`);
+    // v18.22: het tussenvenster is weg; de kaart zegt de stap en de tik opent ze meteen
+    ok(vs.done === 'agenda' && vs.stand === 'stap 1 van 4' && kaart === 'Agenda', `${naam}, vergadering: de kaart zegt ${kaart} (eerste lege stap: ${vs.volgende})`);
+    await q.locator('#stiles .stile.sh').first().click(); await q.waitForTimeout(2000);
+    ok(await q.evaluate(() => current) === 'agenda' && await q.evaluate(() => document.getElementById('vg-dlg').hidden), `${naam}, vergadering: Ga verder opent die stap, zonder venster`);
     await q.context().close();
   }
   // zoeken: geen code uit een bewaarde tekening

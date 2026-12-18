@@ -44,10 +44,9 @@ const frame = (p, id) => p.frames().find(x => x !== p.mainFrame() && new RegExp(
     const start = await p.evaluate(() => { const h = [...document.querySelectorAll('#stiles .stile')].find(x => x.dataset.start === 'vergadering'); return h ? { t:h.innerText.replace(/\s+/g, ' ') + ' ' + ((document.getElementById('rk') || {}).innerText || '').replace(/\s+/g, ' '), sh:h.classList.contains('sh'), id:h.dataset.id, ctx:h.dataset.ctx || '', zoek:h.dataset.zoek || '' } : null; });
     ok(start && start.sh ? /Verstuur het verslag/.test(start.t) && /Open verslag/.test(start.t) && start.id === 'notities' : !!start, w + ': een afgeronde vergadering wijst op Start naar het verslag (' + JSON.stringify(start).slice(0, 160) + ')');
     if (start && start.sh) {
-      await p.locator('#stiles .stile.sh[data-start="vergadering"]').click(); await p.waitForTimeout(500);
-      const dlg = await p.evaluate(() => ({ open:!document.getElementById('vg-dlg').hidden && !document.getElementById('vg-verder').hidden, t:document.getElementById('vg-verder').innerText.replace(/\s+/g, ' ') }));
-      ok(dlg.open && /Verstuur het verslag/.test(dlg.t) && /Nieuwe vergadering/i.test(dlg.t) && !/Stap \d van/.test(dlg.t), w + ': het venster biedt het verslag of een nieuwe vergadering, zonder stapnummer (' + dlg.t.slice(0, 150) + ')');
-      await p.locator('#vg-verder [data-vv="verder"]').click(); await p.waitForTimeout(2500);
+      // v18.22: geen tussenvenster meer: Nieuwe vergadering staat op de kaart, en de kaart opent meteen het verslag
+      ok(await p.locator('[data-plan-opnieuw]:visible').count() >= 1, w + ': naast het verslag staat Nieuwe vergadering op de kaart');
+      await p.locator('#stiles .stile.sh[data-start="vergadering"]').click(); await p.waitForTimeout(2500);
       f = frame(p, 'notities'); const v = f ? await f.evaluate(() => ({ m:state.modus, t:cur().titel, q:location.search })) : null;
       ok(v && v.m === 'verslag' && /Lancering/.test(v.t) && v.q === '', w + ': de keuze opent het verslag van dat overleg (' + JSON.stringify(v) + ')');
       const over = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); ok(!over, w + ': niets steekt uit');

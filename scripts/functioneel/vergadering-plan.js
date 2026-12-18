@@ -26,12 +26,13 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
   ok(!s1.proj, 'een vergadering vraagt geen projectnaam en zet er geen');
   await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
   // de tegel opnieuw aantikken terwijl de vergadering loopt: verder, of een nieuwe?
-  await p.click('.stile[data-start="vergadering"]'); await p.waitForTimeout(300);
-  ok(await p.isVisible('#vg-verder') && /Stap 1 van 4: Agenda/.test(await p.innerText('#vg-vs')), 'tegel opnieuw aangetikt: verder of een nieuwe vergadering (' + await p.innerText('#vg-vs') + ')');
-  await p.click('#vg-verder [data-vv="verder"]'); await p.waitForTimeout(1200);
+  // v18.22: geen tussenvenster meer: de tegel zegt de stap en gaat meteen verder
+  { const kt = (await p.innerText('.stile[data-start="vergadering"]')).replace(/\s+/g, ' ') + ' ' + ((await p.locator('#rk:visible').count()) ? (await p.innerText('#rk')).replace(/\s+/g, ' ') : '');
+    ok(/Agenda/.test(kt) && !(await p.evaluate(() => !!document.getElementById('vg-verder'))), 'tegel bij een lopende vergadering: toont de stap, zonder tussenvenster (' + kt.slice(0, 60) + ')'); }
+  await p.click('.stile[data-start="vergadering"]'); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => current === 'agenda' && $('vg-dlg').hidden), '"Verder waar ik was" opent de stap waar je was');
   await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(400);
-  await p.click('.stile[data-start="vergadering"]'); await p.waitForTimeout(300); await p.click('#vg-verder [data-vv="nieuw"]'); await p.waitForTimeout(300);
+  /* v18.22 */ if (await p.locator('#rk:visible').count()) { await p.hover('.stile[data-start="vergadering"]'); await p.waitForTimeout(400); } await p.locator('[data-plan-opnieuw]:visible').first().click(); await p.waitForTimeout(300);
   ok(await p.isVisible('#vg-kies') && await p.isVisible('#vg-nieuw'), '"Nieuwe vergadering" brengt je naar de eerste vraag'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // vul een agenda, een overleg en een check-out, in de vorm die de tools zelf bewaren
   const vul = async (pad, doe) => { const q = await c.newPage(); await q.goto(B + pad, { waitUntil: 'networkidle' }); await q.waitForTimeout(500); await q.evaluate(doe); await q.waitForTimeout(300); await q.close(); };
@@ -53,7 +54,8 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
   ok(await stappen() === 'agenda,check-in,notities,check-out', 'de vergadering houdt haar vier stappen (' + await stappen() + ')');
   ok(await klaar() === '0000', 'na "Nieuwe vergadering" staan alle stappen weer open (' + await klaar() + ')');
   const sein = await p.evaluate(() => ['agenda', 'notities', 'check-out'].map(k => localStorage.getItem('oc.plan.nieuw.' + k) ? 1 : 0).join(''));
-  ok(sein === '111', 'de drie tools krijgen een seintje voor een leeg blad (' + sein + ')');
+  // v18.22: een nieuwe vergadering opent meteen de Agenda; die heeft haar seintje dus al verbruikt en staat op een leeg blad
+  ok(sein === '011' && await p.evaluate(() => current === 'agenda'), 'de Agenda opent meteen met een leeg blad; Notities en Check-out wachten op hun seintje (' + sein + ')');
   // de tools beginnen met een leeg blad en houden het vorige
   for (const pad of ['/agenda/', '/notities/', '/check-out/']) { const q = await c.newPage(); await q.goto(B + pad, { waitUntil: 'networkidle' }); await q.waitForTimeout(700); await q.close(); }
   const na = await tel(), v = voor.split(',').map(Number), n = na.split(',').map(Number);

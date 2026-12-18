@@ -26,10 +26,10 @@ let fout = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); i
     ok(new RegExp(['nul', 'één', 'twee', 'drie', 'vier'][n] + ' stappen').test(belooft), 'het keuzevenster belooft ' + n + ' stappen voor de stand-up, en zoveel telt ze er');
     await p.evaluate(() => { const s = stepsOf('vergadering')[0]; markStarted('vergadering'); pathCtx = 'vergadering'; ocVolgPlan('vergadering', s.t.id); }); await p.waitForTimeout(1800);
     await p.evaluate(() => { showHome(); }); await p.waitForTimeout(400); await p.evaluate(() => staStart()); await p.waitForTimeout(2000); await p.evaluate(() => showHome()); await p.waitForTimeout(600);
-    await p.locator('#stiles [data-ctx="vergadering"]').first().click(); await p.waitForTimeout(700);
-    const v = await p.evaluate(() => ({ open:!document.getElementById('vg-verder').hidden, t:document.getElementById('vg-verder').textContent.replace(/\s+/g, ' ') }));
-    ok(v.open && /Je stand-up staat nog open/.test(v.t) && /Stap 1 van 2: /.test(v.t), '"Leid een vergadering" noemt de lopende stand-up (' + v.t.slice(0, 90) + ')');
-    await p.locator('#vg-verder [data-vv="verder"]').click(); await p.waitForTimeout(2200);
+    // v18.22: geen tussenvenster meer. De kaart zelf zegt dat de stand-up loopt, en de tik gaat meteen verder.
+    const v = { t:(await p.locator('#stiles [data-ctx="vergadering"]').first().innerText()).replace(/\s+/g, ' ') };
+    ok(/Je stand-up/.test(v.t) && /stap 1 van 2/.test(v.t), '"Leid een vergadering" noemt de lopende stand-up (' + v.t.slice(0, 90) + ')');
+    await p.locator('#stiles [data-ctx="vergadering"]').first().click(); await p.waitForTimeout(2200);
     const s = await balk(p); ok(s.cur === 'rondje' && s.zicht && /stand-up/i.test(s.aria + s.t), '"Verder" opent de stand-up, met haar planbalk (' + s.cur + ')'); await p.context().close(); }
   { const p = await nieuw({ width:390, height:844 });
     await p.evaluate(() => { localStorage.setItem('oc.project', JSON.stringify({ name:'Nieuwe bib', since:1 })); localStorage.setItem('oc.share.opdracht', JSON.stringify({ id:'opdracht', tool:'Projectopdracht', updated:Date.now(), lists:[{ name:'Nieuwe bib', project:'Nieuwe bib', items:[{ type:'betrokkene', text:'Schepen van cultuur', note:'Opdrachtgever' }] }] })); });

@@ -19,7 +19,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     await p.click('.path[data-path="vergadering"] .path-start, .path[data-path="vergadering"] [data-id="agenda"]'); await p.waitForTimeout(2600);
     ok(await p.evaluate(() => current === 'agenda' && pathCtx === 'vergadering'), w + ': terwijl de stand-up loopt, start de andere kaart gewoon de vergadering (wisselen kan)');
     await p.click('#close'); await p.waitForTimeout(500); await p.click('.tab[data-tab="start"]'); await p.waitForTimeout(500);
-    await p.click('.stile[data-start="vergadering"]'); await p.waitForTimeout(600); if (await p.isVisible('#vg-verder')) { await p.locator('#vg-dlg [data-vv]:not([data-vv="verder"])').first().click(); await p.waitForTimeout(500); }
+    /* v18.22: loopt er al een vergadering, dan begin je een nieuwe met de knop op de kaart */ if (await p.evaluate(() => startedPaths().includes('vergadering') || staLoopt())) { if (await p.locator('#rk:visible').count()) { await p.hover('.stile[data-start="vergadering"]'); await p.waitForTimeout(400); } await p.locator('[data-plan-opnieuw]:visible').first().click(); } else await p.click('.stile[data-start="vergadering"]'); await p.waitForTimeout(600);
     ok(await p.isVisible('#vg-kies'), w + ': de tegel op Start vraagt nog welke vergadering'); await p.click('#vg-dlg [data-vg="standup"]'); await p.waitForTimeout(2600);
     ok(await p.evaluate(() => current === 'rondje' && pathCtx === 'standup'), w + ': Stand-up kiezen in dat venster start het stand-upplan');
     ok(!er.length, w + ': geen paginafouten ' + er.join(' | ')); await c.close(); }
