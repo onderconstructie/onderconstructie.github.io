@@ -3726,7 +3726,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.22</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.23</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -5020,6 +5020,8 @@ let onlangsVorig = null;
 document.addEventListener('click', e => {
   if (e.target.closest('#cont-terug-k')) { store.set('onlangs-sinds', onlangsVorig || 0); onlangsVorig = null; renderRecent(); }
 });
+// De tool zoals je werk heet: staat in de Ideeënkaart je productboom open, dan is dat op Start "Productboom, in de Ideeënkaart".
+const alsWerk = t => t && t.id === 'mindmap' && heeftSjabloon('productboom', false, true) ? Object.assign({}, t, { title:'Productboom', sub:'in de Ideeënkaart', desc:'Je productboom, in de Ideeënkaart', icon:SJ_ICON.productboom }) : t;
 function renderRecent() {
   const all = lsKeys(), usage = store.get('usage', {});
   // Erin: tools met jouw gegevens, en tools zonder opslag (timer, ademhaling…) die je de laatste twee weken opende.
@@ -5031,6 +5033,9 @@ function renderRecent() {
   const items = [...ids].map(id => ({ t: byId[id], at: (usage[id] || {}).t || 0, data: hasData(byId[id], all) }))
     .filter(x => busy.has(x.t.id) || x.at > sinds)   // "Maak leeg": wat je daarvoor gebruikte, staat niet meer op Start tot je het weer opent
     .sort((a, b) => busy.has(b.t.id) - busy.has(a.t.id) || b.at - a.at).slice(0, 6);
+  // v18.23: staat in de Ideeënkaart je productboom open, dan heet de tegel zoals de stap van je plan: Productboom, in de Ideeënkaart.
+  // Alleen de naam, de ondertitel en het pictogram veranderen; het blijft dezelfde tool en dezelfde kaart.
+  items.forEach(x => { x.t = alsWerk(x.t); });
   // Bovenaan Start: Reservekopie en Wissen staan er zodra er iets op het toestel staat, altijd op dezelfde plek.
   // "Verder waar je was" (de grote knop en Onlangs) verschijnt eronder zodra er een recente tool is.
   mwItems = items.length; syncMywork();
@@ -7374,7 +7379,7 @@ function snelRij() {
   const rc = !mw.hidden && !mw.classList.contains('onl-weg') && !$('recent-row').hidden ? [...$('cont').querySelectorAll('.rc-ic[data-id]')] : [];
   const tegels = [];
   if (toonR) tegels.push(`<button type="button" class="fav-tile sn-laatst" data-sn-resume title="Laatst gebruikt"><span class="icon">${r.querySelector('.icon').innerHTML}</span><span class="fav-nm">${esc((r.querySelector('b') || {}).textContent || '')}</span><span class="rk-sr">, laatst gebruikt</span></button>`);
-  rc.forEach(k => { if (tegels.length < 5 && !(toonR && k.dataset.id === r.dataset.id)) { const t = byId[k.dataset.id]; if (t) tegels.push(`<button type="button" class="fav-tile" data-id="${esc(t.id)}" title="${esc(t.sub || '')}"><span class="icon">${iconHTML(t.icon)}</span><span class="fav-nm">${naam(t)}</span><span class="live-dot" aria-hidden="true"></span></button>`); } });
+  rc.forEach(k => { if (tegels.length < 5 && !(toonR && k.dataset.id === r.dataset.id)) { const t = alsWerk(byId[k.dataset.id]); if (t) tegels.push(`<button type="button" class="fav-tile" data-id="${esc(t.id)}" title="${esc(t.sub || '')}"><span class="icon">${iconHTML(t.icon)}</span><span class="fav-nm">${naam(t)}</span><span class="live-dot" aria-hidden="true"></span></button>`); } });
   const aan = breed && tegels.length > 0;
   if (home.classList.contains('snel-aan') !== aan) home.classList.toggle('snel-aan', aan);
   if (home.classList.contains('snel-breed') !== breed) home.classList.toggle('snel-breed', breed);
