@@ -32,7 +32,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FOUT ') + m); if (!c) process
   await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   ok(await p.$$eval('#tabs .tab, #tabs .oc-pk-knop', a => a.every(x => x.getBoundingClientRect().height >= 44)), n + ' tabbladen minstens 44 px');
   await p.click('#tabs [data-tab="c"]'); await p.waitForTimeout(250);
-  await p.click('#deel-lijst'); await p.waitForTimeout(400);
+  /* v18.19: de keuzes zitten achter Download of deel */ await p.evaluate(() => document.querySelectorAll('.oc-exp:not([data-oc-open]) .oc-exp-open').forEach(k => k.click())); await p.click('#deel-lijst'); await p.waitForTimeout(400);
   const t = n === 'lap' ? await p.evaluate(() => navigator.clipboard.readText()) : await p.evaluate(() => lijstAlsTekst(cur()));
   ok(t.startsWith('Werk\n☐ Verslag\n☐ Planning (Jan, vr 20 nov)\n☐ Offerte\n\nAl gedaan:\n✓ Mail Jan'), n + ' deel als lijst: ' + JSON.stringify(t));
   await p.click('#tabs [data-tab-nieuw]'); await p.waitForTimeout(300);

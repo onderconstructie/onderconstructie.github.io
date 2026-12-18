@@ -69,7 +69,7 @@ const T = s => String(s || '').replace(/\s+/g, ' ').trim();
   ok(!/groene vlag/i.test(tekst) && /groene pijlvorm/.test(tekst) && /Behavioural Systems Mapping/.test(tekst) && /alles wat één actor doet/.test(tekst), 'teksten: groene pijlvorm, de actor bij gedrag en Behavioural Systems Mapping als bron');
   // 8. Exporten vermelden de actor
   await p.evaluate(() => window.systeem.laadVoorbeeld(false, 'toxisch')); await p.waitForTimeout(300);
-  await p.click('.exp-btn[data-exp="copy"]'); await p.waitForTimeout(300);
+  /* v18.19: de keuzes zitten achter Download of deel */ await p.evaluate(() => document.querySelectorAll('.oc-exp:not([data-oc-open]) .oc-exp-open').forEach(k => k.click())); await p.click('.exp-btn[data-exp="copy"]'); await p.waitForTimeout(300);
   const clip = await p.evaluate(() => window.__clip || '');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.exp-btn[data-exp="csv"]')]); const csv = require('fs').readFileSync(await dl.path(), 'utf8');
   ok(/WIE DOET WAT\n- Leidinggevende: kleineert medewerkers in overleg/.test(clip) && /;Wie \(van\);Wie \(naar\)/.test(csv) && /;Leidinggevende;/.test(csv), 'tekst en CSV vermelden de actor');

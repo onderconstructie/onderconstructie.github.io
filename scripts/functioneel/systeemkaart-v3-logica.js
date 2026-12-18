@@ -68,7 +68,7 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   ok(await p.locator('[data-el="f"] .bron').count() === 1 && await p.locator('[data-el="g"] .bron').count() === 0 && await p.locator('[data-ver="v"] .bron').count() === 1, 'een klein symbool op de kaart waar iets ingevuld is, bij element en pijl');
   const r5 = await p.locator('[data-ver="v"] .raak').first(); await r5.click({ force:true }).catch(() => {}); await p.waitForTimeout(250);
   ok(/Hoe weten we dit\?/.test(await p.textContent('#sk-paneel')) && await p.inputValue('#v-uit').catch(() => '') === 'Gezien in de planning van maart' && !/Waarom\? Bron/.test(await p.textContent('#sk-paneel')), 'bij een pijl heet het veld nu "Hoe weten we dit?", met de oude tekst erin');
-  await p.click('.exp-btn[data-exp="copy"]'); await p.waitForTimeout(300); const clip = await p.evaluate(() => window.__clip || '');
+  /* v18.19: de keuzes zitten achter Download of deel */ await p.evaluate(() => document.querySelectorAll('.oc-exp:not([data-oc-open]) .oc-exp-open').forEach(k => k.click())); await p.click('.exp-btn[data-exp="copy"]'); await p.waitForTimeout(300); const clip = await p.evaluate(() => window.__clip || '');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.exp-btn[data-exp="csv"]')]); const csv = fs.readFileSync(await dl.path(), 'utf8');
   ok(/hoe weten we dit: Uit een gesprek met drie teamleden/.test(clip) && /Hoe weten we dit: Gezien in de planning/.test(clip) && /Hoe weten we dit \(van\)/.test(csv) && /Uit een gesprek met drie teamleden/.test(csv), 'tekst en CSV vermelden hoe we het weten');
 
@@ -85,7 +85,7 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   ok(sleutel.split(',').length === 6 && s6.kringNamen[sleutel] === 'De kern', 'de naam blijft bewaard, met de elementen van de kring als sleutel');
   await p.evaluate(g1 => { const d = JSON.parse(localStorage.getItem('systeemkaart.v1')), l = d.lists.find(x => x.id === d.current); l.els.find(e => e.id === g1).n = 'zet medewerkers voor schut'; localStorage.setItem('systeemkaart.v1', JSON.stringify(d)); }, g1c);
   await p.reload({ waitUntil:'networkidle' }); await p.waitForTimeout(300); s6 = await st();
-  await p.click('.exp-btn[data-exp="copy"]'); await p.waitForTimeout(300); const clip6 = await p.evaluate(() => window.__clip || '');
+  await p.evaluate(() => document.querySelectorAll('.oc-exp:not([data-oc-open]) .oc-exp-open').forEach(k => k.click())); await p.click('.exp-btn[data-exp="copy"]'); await p.waitForTimeout(300); const clip6 = await p.evaluate(() => window.__clip || '');
   ok((s6.kringNamen || {})[sleutel] === 'De kern' && /"De kern", Versterkende kring/.test(clip6), 'een element hernoemen: de kring houdt haar naam (ook in de tekst)');
   await p.evaluate(([g1, u1]) => { const d = JSON.parse(localStorage.getItem('systeemkaart.v1')), l = d.lists.find(x => x.id === d.current), f4 = l.els.find(e => e.n === 'Fouten die pas laat bovenkomen').id; l.ver = l.ver.filter(v => !(v.a === f4 && v.b === u1)); localStorage.setItem('systeemkaart.v1', JSON.stringify(d)); }, [g1c, u1c]);
   await p.reload({ waitUntil:'networkidle' }); await p.waitForTimeout(400); s6 = await st();

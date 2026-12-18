@@ -154,6 +154,14 @@
       'header[data-oc-kop] .oc-kop-acties [data-oc-klad][data-oc-groep] { display:none !important; }' +
       '.oc-exp > [hidden], .oc-exp[data-oc-uit], .oc-exp > [data-oc-uit] { display:none !important; }' +
       'html[data-oc-geen-klad] [data-oc-klad], html[data-oc-geen-klad] [data-oc-proxy] { display:none !important; }' +
+      // v18.19: één knop "Download of deel". De keuzes klappen eronder open; dicht staan er geen vijf knoppen onder je werk.
+      '.oc-exp:not([data-oc-open]) > button, .oc-exp:not([data-oc-open]) > a { display:none !important; }' +
+      '.oc-exp > .oc-exp-kop { text-transform:none; letter-spacing:0; margin:0; }' +
+      '.oc-exp-open { display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; width:100%; min-height:48px; padding:0 1rem; border:1px solid #cbd5e1; border-radius:12px; background:#fff; color:#047857; font:600 1rem/1.2 "DM Sans", system-ui, sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }' +
+      '.oc-exp-open:hover { background:#f8fafc; border-color:#94a3b8; } .oc-exp-open:focus-visible { outline:2px solid #10b981; outline-offset:2px; }' +
+      '.oc-exp-open svg { display:inline-block !important; width:18px !important; height:18px !important; flex:none; }' +
+      '.oc-exp-open .oc-exp-pijl { margin-left:auto; color:#64748b; } .oc-exp[data-oc-open] .oc-exp-open .oc-exp-pijl { transform:rotate(180deg); }' +
+      '@media (min-width:640px) { .oc-exp-open { width:auto; min-width:15rem; } }' +
       '@media print { .oc-exp { display:none !important; } }' +
       // De melding onderaan in elke tool ("Voorbeeld geladen", "Ongedaan"): licht en ruim, zoals de melding van de app (v17.56).
       // Eén plek voor alle tools: de tools zelf hadden elk een donkere, smalle versie.
@@ -184,6 +192,13 @@
     // staat er geen enkele knop meer, dan ook geen kopje
     var kop = p.querySelector(':scope > .oc-exp-kop'); if (kop) zet(kop, !k.some(function (u, i) { return !u && !p.children[i].classList.contains('oc-exp-kop'); }));
   }
+  // v18.19: de knop "Download of deel" klapt de keuzes open en dicht
+  document.addEventListener('click', function (e) {
+    var k = e.target && e.target.closest ? e.target.closest('.oc-exp-open') : null, p = k && k.closest('.oc-exp'); if (!p) return;
+    var open = !p.hasAttribute('data-oc-open'); if (open) p.setAttribute('data-oc-open', ''); else p.removeAttribute('data-oc-open');
+    k.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { try { var r = p.getBoundingClientRect(); if (r.bottom > innerHeight) p.scrollIntoView({ block:'nearest' }); } catch (x) {} }
+  });
   var rijKijker = null, gevolgd = [];
   function volgRij(p) { if (gevolgd.indexOf(p) >= 0 || !rijKijker) return; gevolgd.push(p); try { rijKijker.observe(p, { attributes:true, attributeFilter:['class', 'style', 'hidden'], subtree:true }); } catch (e) {} }
   function werkBij() {
@@ -205,7 +220,7 @@
       toolVerbergt(p); p.classList.add('oc-exp'); volgRij(p);
       // elke knop in de rij, ook wat een ander blok erbij zette (Tekstdocument, Open in Kladblok)
       knoppen.forEach(function (b) { var t = naam(b), r = regel(t); if (!r) return; zetIcoon(b, r[1]); kort(b, r[2] && r[2].test(t) ? r[3] : ''); });
-      if (!p.querySelector(':scope > .oc-exp-kop')) { var k = document.createElement('p'); k.className = 'oc-exp-kop'; k.innerHTML = IC.down + '<span>Download of deel</span>'; p.insertBefore(k, p.firstChild); }
+      if (!p.querySelector(':scope > .oc-exp-kop')) { var k = document.createElement('p'); k.className = 'oc-exp-kop'; k.innerHTML = '<button type="button" class="oc-exp-open" aria-expanded="false">' + IC.down + '<span>Download of deel</span><svg class="oc-exp-pijl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'; p.insertBefore(k, p.firstChild); }
       toolVerbergt(p);
     });
     if (rijKijker) rijKijker.takeRecords();   // onze eigen wijzigingen tellen niet als nieuws
