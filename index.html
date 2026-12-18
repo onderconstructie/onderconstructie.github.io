@@ -3726,7 +3726,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.23</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.24</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6325,9 +6325,9 @@ $('restore-yes').addEventListener('click', async () => {
    Tools zeggen zelf waar ze in een stappenplan staan (oc:traject, bv. "verandering:2").
    De app toont per plan de stappen, welke al gegevens hebben, en wat de volgende stap is. */
 const TRAJECTEN = [
-  { id:'verandering', title:'Begeleid een verandering', note:'Van wie er mee moet tot hoe mensen meegaan',
+  { id:'verandering', title:'Begeleid een verandering', note:'Van waarom het moet tot hoe mensen meegaan',
     foot:'Betrokkenen, sponsor, impact en klimaat voeden samen het Veranderprofiel.', footKort:'Betrokkenen, sponsor en impact voeden samen het Veranderprofiel.',
-    q:{ meetplan:'Blijft het ook zo?', dossier:'Wat leg je voor aan de sponsor?' } },   // de stappen tonen de ondertitel van de tool zelf; alleen Borgen (het Meetplan als slotstap, v17.30) krijgt een eigen vraag
+    q:{ gap:'Welk probleem lost dit op?', meetplan:'Blijft het ook zo?', dossier:'Wat leg je voor aan de sponsor?' } },   // de stappen tonen de ondertitel van de tool zelf; alleen Borgen (het Meetplan als slotstap, v17.30) krijgt een eigen vraag
   { id:'project', title:'Start een project', note:'Van vertrekpunt tot terugblik',
     q:{ opdracht:'Vijf vragen. De rest volgt vanzelf.', gap:'Waar staan we, waar willen we heen?', meetplan:'Hoe weet je dat het lukt?', prioriteit:'Wat eerst?', raci:'Wie doet wat?', 'project-realisme':'Is het haalbaar?', projectbudget:'Wat kost het?',
         sprint:'Wat past er in deze sprint?',
@@ -6412,7 +6412,7 @@ const meeVan = trId => (LOOPT_MEE[trId] || []).map(id => byId[id]).filter(Boolea
    De namen zeggen dat, zodat het geen herhaling lijkt. */
 // v17.97: het dossier is een stap in de drie plannen; de stap opent de soort nota van dat plan (?soort=)
 const DOSSIER_VAN = { project:'Projectdossier', proces:'Procesdossier', verandering:'Veranderdossier' };
-const STAP_NAAM = { project: { opdracht: { title:'Opdracht: de kern' }, dossier: { title:'Projectdossier', zoek:'?soort=project' } }, verandering: { meetplan: { title:'Borgen' }, dossier: { title:'Veranderdossier', zoek:'?soort=verandering' } },
+const STAP_NAAM = { project: { opdracht: { title:'Opdracht: de kern' }, dossier: { title:'Projectdossier', zoek:'?soort=project' } }, verandering: { gap: { title:'Diagnose' }, meetplan: { title:'Borgen' }, dossier: { title:'Veranderdossier', zoek:'?soort=verandering' } },
   proces: { dossier: { title:'Procesdossier', zoek:'?soort=proces' } }, standup: { rondje: { zoek:'?soort=standup' } } };
 function trajectStappen(trId) {
   const mee = LOOPT_MEE[trId] || [];
@@ -6507,13 +6507,13 @@ const VERG_STA = ['rondje', 'kanban', 'notities'];   // het rondje is de tool Ro
 const vergSoort = () => 'gewoon';   // de stand-up is sinds v17.23 een eigen plan (standup), geen soort vergadering meer
 const isStaPlan = trId => trId === 'vergadering' && vergSoort() === 'standup';
 const kernVan = trId => isStaPlan(trId) ? VERG_STA : ROUTE_KERN[trId];
-const ROUTE_KERN = { project:['opdracht', 'mindmap', 'tijdlijn', 'raci', 'kanban', 'retro'], proces:['stroom', 'schildpad', 'visgraat', 'prioriteit', 'kanban', 'retro'], verandering:['stakeholders', 'sponsor', 'impact', 'communicatie', 'weerstand', 'meetplan'],
+const ROUTE_KERN = { project:['opdracht', 'mindmap', 'tijdlijn', 'raci', 'kanban', 'retro'], proces:['stroom', 'schildpad', 'visgraat', 'prioriteit', 'kanban', 'retro'], verandering:['gap', 'stakeholders', 'sponsor', 'impact', 'communicatie', 'weerstand', 'meetplan'],
   vergadering:['agenda', 'check-in', 'notities', 'check-out'] };   // de keuze vooraf vraagt alleen: stand-up of gewone vergadering (de som zit in Vergaderkost, bij Ook handig)
 const KLAAR_ALS = {
   project:{ opdracht:'je opdrachtgever het doel in één zin herkent', projectbudget:'je weet wat het kost, ook de jaren na de start', 'opdracht?toon=alles':'je opdrachtgever heeft afgetekend', mindmap:'je elk onderdeel kunt aanwijzen dat je oplevert', tijdlijn:'elke mijlpaal een datum heeft', raci:'elke taak precies één eigenaar heeft', kanban:'het werk van deze week op het bord staat', retro:'je één ding kiest dat je anders doet. Doe dit ook na elke mijlpaal',
     impact:'je per groep weet wat er verandert', stakeholders:'je weet wie mee moet en wie kan blokkeren', communicatie:'elke groep weet wat, wanneer en van wie', weerstand:'je per groep één eerste stap hebt' },
   proces:{ systeemkaart:'je ziet welke kring het probleem in stand houdt', stroom:'iemand die het proces uitvoert zegt: zo loopt het', schildpad:'je weet wat erin gaat, wat eruit komt en welke regels gelden', visgraat:'je de drie waarschijnlijkste oorzaken hebt aangeduid', prioriteit:'je weet wat je eerst aanpakt', kanban:'elke verbetering een eigenaar en een datum heeft', retro:'je weet of het proces beter loopt' },
-  verandering:{ meetplan:'je weet waaraan je ziet dat het blijft, en wat je doet als het terugzakt', systeemkaart:'je ziet welke kring het gedrag in stand houdt', stakeholders:'je weet wie mee moet en wie kan blokkeren', sponsor:'je sponsor weet wat jij van hem nodig hebt', impact:'je per groep weet wat er verandert', communicatie:'elke groep weet wat, wanneer en van wie', weerstand:'je per groep één eerste stap hebt' },
+  verandering:{ gap:'je het probleem met een cijfer of een voorbeeld kunt tonen', meetplan:'je weet waaraan je ziet dat het blijft, en wat je doet als het terugzakt', systeemkaart:'je ziet welke kring het gedrag in stand houdt', stakeholders:'je weet wie mee moet en wie kan blokkeren', sponsor:'je sponsor weet wat jij van hem nodig hebt', impact:'je per groep weet wat er verandert', communicatie:'elke groep weet wat, wanneer en van wie', weerstand:'je per groep één eerste stap hebt' },
   vergadering:{ rondje:'iedereen zijn drie regels gaf', vergaderkost:'je weet wie er echt bij moet zijn', paradox:'de groep klein genoeg is om te beslissen', agenda:'elk punt een vraag en een tijd heeft', 'check-in':'iedereen één keer aan het woord kwam', notities:'elke actie een naam en een datum heeft', beslissingen:'elk besluit genoteerd staat, met het waarom', 'check-out':'iedereen weet wat hij meeneemt', kanban:'elke kaart van vandaag een naam heeft' }
 };
 const kernAantal = trId => trajectStappen(trId).filter(s => kernVan(trId).includes(s.t.id)).length;
@@ -7993,7 +7993,7 @@ const WZ = { doel:null, naam:'', gevraagd:false, route:'kort' };
 // De fasen van een stappenplan (de eerste stap van elke fase). Alleen voor de wizard: kort en rustig in plaats van 13 stappen.
 const FASEN = {
   project: [{ naam:'Opzetten', van:'opdracht' }, { naam:'Plannen', van:'prioriteit' }, { naam:'Uitvoeren', van:'kanban' }],
-  verandering: [{ naam:'Verkennen', van:'stakeholders' }, { naam:'Plannen', van:'veranderprofiel' }, { naam:'Begeleiden', van:'weerstand' }],
+  verandering: [{ naam:'Verkennen', van:'gap' }, { naam:'Plannen', van:'veranderprofiel' }, { naam:'Begeleiden', van:'weerstand' }],
   proces: [{ naam:'Begrijpen', van:'stroom' }, { naam:'Verbeteren', van:'gap' }, { naam:'Borgen', van:'raci' }],
   verhaal: [{ naam:'Bedenken', van:'verhaal' }, { naam:'Verbeelden', van:'schets' }, { naam:'Brengen', van:'oefen' }],
   vergadering: [{ naam:'Vooraf', van:'agenda' }, { naam:'Tijdens', van:'check-in' }, { naam:'Afsluiten', van:'check-out' }]

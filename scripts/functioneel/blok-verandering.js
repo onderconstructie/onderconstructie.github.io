@@ -91,7 +91,7 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   ok(await p.evaluate(() => document.getElementById('home').dataset.tab) === 'verandering', '?groep=verandering opent het tabblad Verandering');
   await p.context().close();
   p = await nieuw(390, 844, '/?start=verandering'); await p.waitForTimeout(1500);
-  ok(await p.evaluate(() => current === 'stakeholders' && pathCtx === 'verandering' && startedPaths().includes('verandering')), '?start=verandering start nog altijd het stappenplan', await p.evaluate(() => current));
+  ok(await p.evaluate(() => current === 'gap' && pathCtx === 'verandering' && startedPaths().includes('verandering')), '?start=verandering start nog altijd het stappenplan', await p.evaluate(() => current));
   await p.context().close();
 
   // zoeken

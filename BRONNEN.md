@@ -22,6 +22,7 @@ De lijst staat in `app/oc-waarom.js`. Ze kwam uit een panel en een tweede, stren
 | Betrokkenenradar | 2 | Achtergrond: een overzicht van 60 jaar onderzoek naar reacties op verandering (Oreg e.a., 2011). | https://doi.org/10.1177/0021886310396550 |
 | Systeemkaart | 1 | Achtergrond: een essay over plekken om in een systeem in te grijpen (Meadows, 1999). | https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/ |
 | SWOT-analyse | 2 | Achtergrond: een overzicht van onderzoek naar de SWOT-methode (Ghazinoory e.a., 2011). | https://doi.org/10.3846/16111699.2011.555358 |
+| Gap-analyse | 2 | Achtergrond: een overzicht van onderzoek naar geslaagd veranderen (Stouten e.a., 2018). | https://doi.org/10.5465/annals.2016.0095 |
 | Sponsorschap | 2 | Achtergrond: een meta-analyse over steun van de top bij IT-invoeringen (Hwang, 2014). | https://doi.org/10.17705/1CAIS.03502 |
 | Dossier: laat je dossier tegenspreken | 1 | Achtergrond: een meta-analyse van experimenten met een advocaat van de duivel (Schwenk, 1990). | https://doi.org/10.1016/0749-5978(90)90051-A |
 | Veranderklimaat | 2 | Achtergrond: een studie naar slecht begeleide veranderingen (Bordia e.a., 2011). | https://doi.org/10.1177/1059601110392990 |
@@ -56,7 +57,7 @@ De lijst staat in `app/oc-waarom.js`. Ze kwam uit een panel en een tweede, stren
 | Goestingmeter | 2 | Achtergrond: een overzicht van onderzoek naar basisbehoeften op het werk (Van den Broeck e.a., 2016). | https://doi.org/10.1177/0149206316632058 |
 | Energiekaart | 2 | Achtergrond: een meta-analyse van onderzoek naar zelf je werk bijsturen (Rudolph e.a., 2017). | https://doi.org/10.1016/j.jvb.2017.05.008 |
 
-Zonder bron (niveau 1, geen empirische claim): Project Radar, Cockpit, Ideeënkaart, Stroom, Visgraatdiagram, Schildpaddiagram, Projectopdracht, PESTLE-analyse, Impactanalyse, Gap-analyse, Veranderprofiel, Kennisbank, De Sociale Mixer, Oefen je verhaal, Projectdossier, Nomen Fortuna, Vergaderkost, IJsbreker, Strategiekaartjes, Check-in, Vinkje, Vergadernotities, Scancode, Kompas, MemoMiles, Relaxroulette, Schetsboek, Pdf-schaar, Werkdagenteller, Woordwolk, Kladblok, Buzzwordbingo, Pluim, Klankkast.
+Zonder bron (niveau 1, geen empirische claim): Project Radar, Cockpit, Ideeënkaart, Stroom, Visgraatdiagram, Schildpaddiagram, Projectopdracht, PESTLE-analyse, Impactanalyse, Veranderprofiel, Kennisbank, De Sociale Mixer, Oefen je verhaal, Projectdossier, Nomen Fortuna, Vergaderkost, IJsbreker, Strategiekaartjes, Check-in, Vinkje, Vergadernotities, Scancode, Kompas, MemoMiles, Relaxroulette, Schetsboek, Pdf-schaar, Werkdagenteller, Woordwolk, Kladblok, Buzzwordbingo, Pluim, Klankkast.
 
 ## Volledige verwijzingen
 
@@ -90,10 +91,11 @@ Zonder bron (niveau 1, geen empirische claim): Project Radar, Cockpit, Ideeënka
 28. Rowland, C. A. (2014). The effect of testing versus restudy on retention: A meta-analytic review of the testing effect. *Psychological Bulletin*, 140(6), 1432-1463. DOI 10.1037/a0037559. Kaartje: Check-out.
 29. Rudolph, C. W., Katz, I. M., Lavigne, K. N., & Zacher, H. (2017). Job crafting: A meta-analysis of relationships with individual differences, job characteristics, and work outcomes. *Journal of Vocational Behavior*, 102, 112-138. DOI 10.1016/j.jvb.2017.05.008. Kaartje: Energiekaart.
 30. Schumer, M. C., Lindsay, E. K., & Creswell, J. D. (2018). Brief mindfulness training for negative affectivity: A systematic review and meta-analysis. *Journal of Consulting and Clinical Psychology*, 86(7), 569-583. DOI 10.1037/ccp0000324. Kaartje: Hier & Nu.
-31. Tannenbaum, S. I., & Cerasoli, C. P. (2013). Do team and individual debriefs enhance performance? A meta-analysis. *Human Factors*, 55(1), 231-245. DOI 10.1177/0018720812448394. Kaartje: Retro.
-32. Tyrrell, R. A., Wood, J. M., Owens, D. A., Whetsel Borzendowski, S., & Stafford Sewall, A. (2016). The conspicuity of pedestrians at night: A review. *Clinical and Experimental Optometry*, 99(5), 425-434. DOI 10.1111/cxo.12447. Kaartje: Looplicht.
-33. Van den Broeck, A., Ferris, D. L., Chang, C.-H., & Rosen, C. C. (2016). A review of self-determination theory's basic psychological needs at work. *Journal of Management*, 42(5), 1195-1229. DOI 10.1177/0149206316632058. Kaartje: Goestingmeter.
-34. Wiese, J., Buehler, R., & Griffin, D. (2016). Backward planning: Effects of planning direction on predictions of task completion time. *Judgment and Decision Making*, 11(2), 147-167. DOI 10.1017/S1930297500007269. Kaartje: Tijdlijn.
+31. Stouten, J., Rousseau, D. M., & De Cremer, D. (2018). Successful organizational change: Integrating the management practice and scholarly literatures. *Academy of Management Annals*, 12(2), 752-788. DOI 10.5465/annals.2016.0095. Een verhalend overzicht, geen meta-analyse: een diagnose vooraf noemen de auteurs goed onderbouwd, urgentie opwekken niet. Volledig gelezen; titel, auteurs, jaar en tijdschrift nagekeken in Crossref (december 2026), geen correctie geregistreerd. Kaartje: Gap-analyse (de stap Diagnose in Begeleid een verandering).
+32. Tannenbaum, S. I., & Cerasoli, C. P. (2013). Do team and individual debriefs enhance performance? A meta-analysis. *Human Factors*, 55(1), 231-245. DOI 10.1177/0018720812448394. Kaartje: Retro.
+33. Tyrrell, R. A., Wood, J. M., Owens, D. A., Whetsel Borzendowski, S., & Stafford Sewall, A. (2016). The conspicuity of pedestrians at night: A review. *Clinical and Experimental Optometry*, 99(5), 425-434. DOI 10.1111/cxo.12447. Kaartje: Looplicht.
+34. Van den Broeck, A., Ferris, D. L., Chang, C.-H., & Rosen, C. C. (2016). A review of self-determination theory's basic psychological needs at work. *Journal of Management*, 42(5), 1195-1229. DOI 10.1177/0149206316632058. Kaartje: Goestingmeter.
+35. Wiese, J., Buehler, R., & Griffin, D. (2016). Backward planning: Effects of planning direction on predictions of task completion time. *Judgment and Decision Making*, 11(2), 147-167. DOI 10.1017/S1930297500007269. Kaartje: Tijdlijn.
 
 Bevestigd, maar niet (meer) op een kaartje:
 - Gebruikt om na te gaan of een bevinding herhaald werd: Roese en Vohs (2012) bij Fischhoff, Rafferty en Restubog (2017) bij Bordia.
