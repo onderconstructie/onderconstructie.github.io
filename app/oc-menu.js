@@ -293,3 +293,5 @@
     toon(a).then(function (ok) { if (!ok) window.open('/privacy/', '_blank', 'noopener'); });
   }, true);
 })();
+/* v18.29: een tool die los geopend wordt (niet in de app), telt mee in de bezoekcijfers (/app/oc-teller.js). In de app telt de app zelf. */
+(function () { try { if (window.top !== window || window.ocTel) return; var s = document.createElement('script'); s.src = '/app/oc-teller.js'; s.defer = true; (document.head || document.documentElement).appendChild(s); } catch (e) {} })();
