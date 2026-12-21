@@ -2034,7 +2034,7 @@ function valid(s) {
     id: /^[\w-]+$/.test(m.id) ? m.id : uid(), name: String(m.name || 'Ideeënkaart').slice(0, 80), voorbeeld: !!m.voorbeeld,
     ...(m.vorm === 'boom' ? { vorm:'boom' } : {}),   // vorm van de tekening: 'kaart' (standaard, niet bewaard) of 'boom'
     ...(typeof m.sjabloon === 'string' && /^[a-z]{1,30}$/.test(m.sjabloon) ? { sjabloon:m.sjabloon, proj:String(m.proj || '').slice(0, 80) } : {}),   // uit welk sjabloon, voor welk project (oude kaarten: geen)
-    nodes: normalize(m.nodes.filter(n => n && /^[\w-]+$/.test(n.id)).map(n => ({ id:n.id, text:String(n.text || '').slice(0, 300), level: Math.max(0, Math.min(12, parseInt(n.level) || 0)), collapsed: !!n.collapsed, ...(n.hint ? { hint: n.hint === 'plaats' ? 'plaats' : true } : {}), ...(typeof n.van === 'string' && n.van ? { van: n.van.slice(0, 40) } : {}) })))
+    nodes: normalize(m.nodes.filter(n => n && /^[\w-]+$/.test(n.id)).map(n => ({ id:n.id, text:String(n.text || '').slice(0, 300), level: Math.max(0, Math.min(12, parseInt(n.level) || 0)), collapsed: !!n.collapsed, ...(n.hint ? { hint: n.hint === 'plaats' ? 'plaats' : true } : {}), ...(typeof n.van === 'string' && n.van ? { van: n.van.slice(0, 40) } : {}), ...(n.maat ? { maat:true } : {}) })))
   })).filter(m => m.nodes.length);
   return { ...fresh(), ...s, maps:s.maps, fit: typeof s.fit === 'boolean' ? s.fit : null };
 }
@@ -2601,14 +2601,14 @@ document.addEventListener('input', e => {
   const el = e.target, m = cur(); if (!m) return;
   if (el.classList.contains('mm-edit')) {
     const n = m.nodes.find(x => x.id === el.dataset.id); if (!n) return;
-    n.text = el.value; delete n.hint; delete n.van; save(); drawSoon();
+    if (n.hint && MAATVRAAG.test(n.text)) n.maat = true; n.text = el.value; delete n.hint; delete n.van; save(); drawSoon();
     const li = document.querySelector(`.mtxt[data-id="${n.id}"]`); if (li) li.value = el.value;
     if (n.level === 0 && window.ocPk) ocPk.teken();
     return;
   }
   if (!el.classList.contains('mtxt')) return;
   const n = m.nodes.find(x => x.id === el.dataset.id); if (!n) return;
-  n.text = el.value; delete n.hint; delete n.van; save(); drawSoon();
+  if (n.hint && MAATVRAAG.test(n.text)) n.maat = true; n.text = el.value; delete n.hint; delete n.van; save(); drawSoon();
   if (n.level === 0 && window.ocPk) ocPk.teken();
 });
 // Bij elke toets de hele kaart opnieuw schikken kost op een gsm merkbaar tijd: pas tekenen als je even stopt met typen.
@@ -2702,6 +2702,7 @@ function ocBeeld(lijst) {
 }
 /* De naam waaronder andere tools en de Cockpit je kaart zien: met het project erbij ("Productboom · Nieuwe bib"), zodat alles bij het juiste project landt */
 const lijstNaam = m => { const t = title(m), p = String(m.proj || '').trim(); return p && t.trim().toLowerCase() !== p.toLowerCase() ? t + ' · ' + p : t; };
+const MAATVRAAG = /\bwaaraan (zie|merk) je\b/i;
 function publish() {
   const lists = []; let nKaart = 0, nBoom = 0;
   state.maps.filter(m => !m.voorbeeld).forEach(m => {
@@ -2711,12 +2712,15 @@ function publish() {
     // De hoofdtak zegt ook wat het is: onder "Wie" of "Betrokkenen" staan mensen, onder "Risico's" risico's. De rest is werk.
     const kop = [];   // de tak boven elk niveau
     // Een deel waaronder alleen nog vragen uit het sjabloon staan, is zelf het concrete punt: het gaat mee als taak.
-    const eigenKids = i => { for (let j = i + 1; j < m.nodes.length && m.nodes[j].level > m.nodes[i].level; j++) if (m.nodes[j].text.trim() && !m.nodes[j].hint) return true; return false; };
     // v17.41: een deel dat uit de Projectopdracht kwam (van: 'opdracht'), is ook werk voor de volgende stappen (RACI, Takenbord, Tijdlijn);
     // de opdracht zelf herkent haar eigen regels en neemt ze niet terug.
+    // v18.31: het antwoord op "Waaraan zie je dat het af is?" is een maatstaf, geen werk en geen onderdeel. Ze blijft in de kaart.
+    const maat = i => { for (let l = m.nodes[i].level + 1; i > 0; i--) if (m.nodes[i].level < l) { if (m.nodes[i].maat || MAATVRAAG.test(m.nodes[i].text)) return true; l = m.nodes[i].level; } return false; };
+    const eigenKids = i => { for (let j = i + 1; j < m.nodes.length && m.nodes[j].level > m.nodes[i].level; j++) if (m.nodes[j].text.trim() && !m.nodes[j].hint && !maat(j)) return true; return false; };
     const pb = m.sjabloon === 'productboom' || (isBoom(m) && m.name === 'Productboom'), mee = n => !n.van || (pb && n.van === 'opdracht');
-    m.nodes.forEach((n, i) => { kop[n.level] = n.text.trim(); if (n.level === 1) main = n.text.trim(); if (pb && n.level >= 1 && n.text.trim() && !n.hint && !n.van && !eigenKids(i)) items.push({ type:'onderdeel', text:n.text.trim() });   /* v17.43: een deel als kostenpost voor het Projectbudget */
-      if (n.level >= 1 && n.text.trim() && !n.hint && mee(n) && !eigenKids(i)) items.push({ type: n.level > 1 ? soortVan(kop[n.level - 1]) : 'taak', text:n.text.trim(), note: n.level > 1 ? main || undefined : undefined }); });
+    m.nodes.forEach((n, i) => { kop[n.level] = n.text.trim(); if (n.level === 1) main = n.text.trim(); if (pb && n.level >= 1 && n.text.trim() && !n.hint && !n.van && !maat(i) && !eigenKids(i)) items.push({ type:'onderdeel', text:n.text.trim() });   /* v17.43: een deel als kostenpost voor het Projectbudget */
+      if (n.level >= 1 && n.text.trim() && !n.hint && mee(n)) { if (maat(i) || eigenKids(i)) items.push({ type:'taak', text:n.text.trim(), nog:true });   /* bestaat nog, maar ligt niet klaar: wie het vroeger overnam, krijgt niet te horen dat het weg is */
+        else items.push({ type: n.level > 1 ? soortVan(kop[n.level - 1]) : 'taak', text:n.text.trim(), note: n.level > 1 ? main || undefined : undefined }); } });
     // Mijlpalen voor de Tijdlijn (zonder datum): de delen van een productboom ("Product af: …") en wat onder een tak "Mijlpalen" staat.
     // Alleen eigen tekst, geen vragen uit het sjabloon. De taken hierboven blijven zoals ze waren.
     const pboom = m.sjabloon === 'productboom' || (isBoom(m) && m.name === 'Productboom');

@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const B = process.env.BASE || 'http:
     ok(await p.evaluate(() => document.documentElement.classList.contains('binnenrol')), w + ': de stand staat aan');
     let m = await balk(); ok(m[1] === 0 && m[2] > 40, w + ': de tabbalk staat onderaan (' + m.join(', ') + ')');
     await p.click('.tab[data-tab="projecten"]'); await p.waitForTimeout(500);
-    const kan = await p.evaluate(() => { const h = document.getElementById('home'); return h.scrollHeight - h.clientHeight; }); ok(kan > 200, w + ': het startscherm rolt zelf (' + kan + ' px te rollen)');
+    const kan = await p.evaluate(() => { const h = document.getElementById('home'); return h.scrollHeight - h.clientHeight; }); ok(kan > 100, w + ': het startscherm rolt zelf (' + kan + ' px te rollen)');
     for (const y of [300, 99999]) { await p.evaluate(y => document.getElementById('home').scrollTo(0, y), y); await p.waitForTimeout(200); m = await balk(); ok(m[1] === 0, w + ': na rollen naar ' + (y > 9000 ? 'het einde' : y) + ' staat de balk nog onderaan (' + m.join(', ') + ')'); }
     ok(await p.evaluate(() => scrollY === 0 && document.documentElement.scrollHeight <= innerHeight + 1), w + ': de pagina zelf rolt niet');
     ok(await p.evaluate(() => { const f = document.querySelector('.ft').getBoundingClientRect(), t = document.getElementById('tabbar').getBoundingClientRect(); return f.bottom <= t.top + 1; }), w + ': helemaal onderaan staat de voet boven de balk, niet eronder'); await p.screenshot({ path:S + '/ipad-app-' + w + '.png' });

@@ -93,10 +93,13 @@ window.ocShare = (() => {
     // v4: wat in de bron klaar is (afgevinkt, afgesloten, gehaald), staat apart onder 'klaar'. De kiezer, de Cockpit en het Projectdossier
     // zien het niet; de kopieën in andere tools lopen ermee mee (zie volg hieronder).
     const klaar = [];
+    // v18.31: wat in de bron nog bestaat maar niet (meer) klaarligt om over te nemen, bv. een deel dat je opsplitste (item.nog). Alleen volg kijkt ernaar.
+    const nog = [];
     const clean = (lists || []).map(l => {
       const name = String((l && l.name) || '').slice(0, 80), project = projVan(l || {}), alle = ((l && l.items) || []).filter(i => i && i.type && String(i.text || '').trim());
+      alle.filter(i => i.nog && !i.klaar).slice(0, 300).forEach(i => nog.push({ l:name, t:String(i.text).trim().slice(0, 300) }));
       alle.filter(i => i.klaar).slice(0, 300).forEach(i => { const x = item(i); klaar.push({ l:name, p:project, y:x.type, t:x.text, r:x.ref }); });
-      return { name, project, items: alle.filter(i => !i.klaar).slice(0, 300).map(item) };
+      return { name, project, items: alle.filter(i => !i.klaar && !i.nog).slice(0, 300).map(item) };
     }).filter(l => l.items.length);
     if (!clean.length && !klaar.length) { try { localStorage.removeItem(PREFIX + id); } catch {} return; }
     // per lijst: wanneer veranderde ze laatst (zo weet de kiezer aan welke lijst je net werkte). Dezelfde naam in twee projecten is twee lijsten.
@@ -104,6 +107,7 @@ window.ocShare = (() => {
     clean.forEach(l => { const h = hash(JSON.stringify(l.items)), v = vorig.find(x => x && x.name === l.name && (typeof x.project !== 'string' || x.project === l.project)); l.h = h; l.ch = v && v.h === h && v.ch ? v.ch : nu; });
     const d = { id, tool, updated: nu, lists: clean };
     if (klaar.length) d.klaar = klaar.slice(0, 500);
+    if (nog.length) d.nog = nog.slice(0, 500);
     // v4: niets veranderd? Dan niet opnieuw wegschrijven. Zo blijft 'updated' het moment van de laatste wijziging,
     // en krijgen andere tabbladen (de Cockpit) geen nutteloos signaal.
     const zonder = o => JSON.stringify(Object.assign({}, o, { updated:0 }));
@@ -437,6 +441,7 @@ window.ocShare = (() => {
       if (e.r) { const x = L.find(x => x.ref === e.r); if (x) nu = { t:x.text, i:L.indexOf(x), d:x.when }; else { const k = K.find(k => k.r === e.r && k.y === e.y); if (k) nu = { t:k.t, af:true }; } }
       if (!nu) { const j = LN.indexOf(norm(e.t)); if (j >= 0) nu = { t:L[j].text, i:j, d:L[j].when }; }
       if (!nu) { const k = K.find(k => k.l === e.l && k.y === e.y && norm(k.t) === norm(e.t)); if (k) nu = { t:e.t, af:true }; }
+      if (!nu && Array.isArray(d.nog) && d.nog.some(k => k && k.l === e.l && norm(k.t) === norm(e.t))) { delete e.w; return; }   // v18.31: het staat nog in de bron, alleen niet meer om over te nemen. Vóór de gok hieronder: anders heette een opgesplitst deel ineens zoals zijn eerste onderdeel
       if (!nu && !e.r && l) {   // zonder ref: dezelfde plaats, even lange lijst, en de tekst daar is echt nieuw
         const vorig = (R.z[e.v] || {})[e.l + '|' + e.y], x = L[e.i];
         if (x && Array.isArray(vorig) && vorig.length === L.length && !vorig.includes(norm(x.text)) && !R.e.some(y => y !== e && y.v === e.v && norm(y.t) === norm(x.text))) nu = { t:x.text, i:e.i, gok:true };
@@ -598,6 +603,12 @@ window.ocShare = (() => {
   // v4.3: gecentreerd zonder translate (left:50% gaf de melding maar de halve schermbreedte: op een gsm werd de tekst één letter breed);
   // is er te weinig plaats, dan schuiven de knoppen onder de tekst.
   // o.hoog: boven de eigen melding van de tool (die meldt hoeveel er overkwam, met Ongedaan). o.knop + o.doe: een tweede knop.
+  // v18.31: staat er een venster of keuzevak open, dan wacht de melding (ook haar tijd). Zo ligt ze nooit over de knoppen waar je net mee bezig bent.
+  function vensterOpen() {
+    return [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]')].some(v => {
+      if (v.checkVisibility && !v.checkVisibility({ visibilityProperty:true, opacityProperty:true })) return false;
+      const r = v.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; });
+  }
   function melding(tekst, ms, o) {
     const toon = () => {
       style(); let m = document.getElementById('ocs-melding');
@@ -607,8 +618,10 @@ window.ocShare = (() => {
       m.style.bottom = 'calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px))';
       m.innerHTML = `<span style="flex:1 1 12rem;min-width:0;display:flex;align-items:center;gap:.625rem">${o && o.knop ? `<span class="ocs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500 12 14l4.500-4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>` : ''}<span style="flex:1 1 auto;min-width:0;overflow-wrap:break-word">${esc(tekst)}</span></span>${o && o.knop ? `<button type="button" class="ocs-btn ${o.stil ? 'ocs-stil' : 'ocs-ok'}" data-m="knop" style="flex:none">${esc(o.knop)}</button>` : ''}<button type="button" class="ocs-btn ${o && o.knop ? (o.stil ? 'ocs-oke' : 'ocs-stil') : 'ocs-cancel'}" data-m="ok" style="flex:none">Oké</button>`;   // o.stil (v17.86): de tweede knop zet iets uit, dus is Oké de opvallende
       m.querySelector('[data-m="ok"]').onclick = () => m.remove();
-      const k = m.querySelector('[data-m="knop"]'); if (k) k.onclick = () => { k.remove(); o.doe(m); clearTimeout(m._t); m._t = setTimeout(() => m.remove(), 8000); };
-      clearTimeout(m._t); m._t = setTimeout(() => m.remove(), ms || 8000);
+      const k = m.querySelector('[data-m="knop"]'); if (k) k.onclick = () => { k.remove(); o.doe(m); over = 8000; };
+      let over = ms || 8000;
+      const tik = () => { if (!m.isConnected) { clearInterval(m._t); return; } const w = vensterOpen(); m.style.display = w ? 'none' : 'flex'; if (!w && (over -= 200) <= 0) { clearInterval(m._t); m.remove(); } };
+      clearInterval(m._t); m._t = setInterval(tik, 200); tik();
     };
     if (document.body) toon(); else document.addEventListener('DOMContentLoaded', () => setTimeout(toon, 500), { once:true });
   }
