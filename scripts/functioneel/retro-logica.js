@@ -10,12 +10,12 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   const kies = async () => { if (await p.locator('#rs [data-rs="1"]').isVisible()) await p.click('#rs [data-rs="1"]');   // v18.13: overnemen staat op het beginscherm en in de stap Verzamelen
     await p.click('#oc-imp'); await p.waitForTimeout(250); return p.evaluate(() => [...document.querySelectorAll('.ocs-item')].map(x => ({ t:x.querySelector('span').childNodes[0].textContent, uit:x.querySelector('input').disabled }))); };
   let k = await kies(); ok(k.length === 2 && k.every(x => !x.uit), 'eerste keer: niets uitgegrijsd');
-  await p.click('.ocs-item:has-text("Leverancier failliet") input'); await p.click('.ocs-ok'); await p.waitForTimeout(250);
+  await p.click('.ocs-item:has-text("Leverancier failliet") input'); await p.click('.ocs-back .ocs-ok'); await p.waitForTimeout(250);
   ok(await p.evaluate(() => cur().cards.some(c => c.text === 'Risico: Leverancier failliet')), 'het kaartje heet "Risico: Leverancier failliet"');
   k = await kies();
   ok(k.find(x => x.t === 'Leverancier failliet').uit, 'tweede keer: het overgenomen risico staat uitgegrijsd (' + JSON.stringify(k) + ')');
   ok(!k.find(x => x.t === 'Server valt uit').uit, 'een ander risico blijft te kiezen');
-  await p.click('.ocs-cancel'); await p.waitForTimeout(200);
+  await p.click('.ocs-back .ocs-cancel'); await p.waitForTimeout(200);
   // ---- 2. De export volgt de volgorde van het scherm ----
   await p.evaluate(() => { addCards(0, 'Goede sfeer'); addCards(0, 'Snelle feedback'); });
   await p.click('#rs [data-rs="2"]');   // v18.13: stemmen doe je in de stap Kiezen

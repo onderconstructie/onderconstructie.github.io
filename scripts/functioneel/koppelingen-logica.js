@@ -36,7 +36,7 @@ const RE = { retros:[{ id:'rt1', name:'Retro Nieuwe bib sprint 1', date:'2026-11
   const waar = (k, t) => { const s = k.find(x => x.items.some(i => i.t === t)); return s ? (s.ander ? 'ander' : 'eigen') : 'weg'; };
   const aan = k => k.flatMap(s => s.items.filter(i => i.aan).map(i => i.t));
   const klik = async (p, sel) => { const l = p.locator(sel).filter({ visible:true }).first(); if (await l.count()) await l.click({ timeout:5000 }); else await p.locator(sel).first().click({ timeout:5000 }); };
-  const kies = async (p, teksten) => { await p.evaluate(T => { document.querySelectorAll('.ocs-ander').forEach(d => { d.open = true; }); document.querySelectorAll('.ocs-item').forEach(l => { const i = l.querySelector('input'); if (!i.disabled && T.includes(l.querySelector('span').childNodes[0].textContent.trim())) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles:true })); } }); }, teksten); await p.click('.ocs-ok'); await p.waitForTimeout(700); };
+  const kies = async (p, teksten) => { await p.evaluate(T => { document.querySelectorAll('.ocs-ander').forEach(d => { d.open = true; }); document.querySelectorAll('.ocs-item').forEach(l => { const i = l.querySelector('input'); if (!i.disabled && T.includes(l.querySelector('span').childNodes[0].textContent.trim())) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles:true })); } }); }, teksten); await p.click('.ocs-back .ocs-ok'); await p.waitForTimeout(700); };
   // alle bronnen klaarleggen: elke tool legt klaar bij het openen
   const bronnen = async (p, tools) => { for (const t of tools) await open(p, '/' + t + '/'); };
   const basis = { 'oc.project':project(NB), 'oc-app.projects':[NB, ZW], 'stakeholders.v1':SH, 'weerstand.v1':WS, 'gedrag.v1':GD, 'prioriteit.v1':PR, 'retro.v1':RE };
@@ -53,7 +53,7 @@ const RE = { retros:[{ id:'rt1', name:'Retro Nieuwe bib sprint 1', date:'2026-11
   ok(!aan(k).includes('Redders'), 'Gedrag vanuit Weerstand: Redders (Zwembad) staat niet vooraf aangevinkt (aangevinkt: ' + aan(k).join(', ') + ')');
   ok(waar(k, 'Redders') === 'ander' && waar(k, 'Zwemclub') === 'ander', 'Gedrag: doelgroepen van Zwembad staan onder Andere projecten');
   ok(await p.evaluate(() => { const d = document.querySelector('.ocs-ander'); return !!d && !d.open; }), 'Andere projecten staan ingeklapt');
-  await p.click('.ocs-cancel'); await p.waitForTimeout(200);
+  await p.click('.ocs-back .ocs-cancel'); await p.waitForTimeout(200);
 
   // 2. Eigen werk van Gedrag, Retro en Weerstand staat in de kiezer van het Takenbord en de Systeemkaart bij het eigen project
   await open(p, '/kanban/'); await klik(p, 'button[data-act="importTasks"]'); k = await kiezer(p);
@@ -61,13 +61,13 @@ const RE = { retros:[{ id:'rt1', name:'Retro Nieuwe bib sprint 1', date:'2026-11
   ok(eigenTaken.every(t => waar(k, t) === 'eigen'), 'Takenbord: Gedrag, Retro, Weerstand en Prioriteren van Nieuwe bib staan bij het eigen project (' + eigenTaken.map(t => t.slice(0, 18) + ':' + waar(k, t)).join(', ') + ')');
   ok(waar(k, 'Rooster samen opmaken met de redders') === 'ander' && waar(k, 'Nieuwe kluisjes bestellen') === 'ander', 'Takenbord: acties van Zwembad staan onder Andere projecten');
   ok(!aan(k).length, 'Takenbord zonder ?van: niets vooraf aangevinkt (' + aan(k).join(', ') + ')');
-  await p.click('.ocs-cancel'); await p.waitForTimeout(200);
+  await p.click('.ocs-back .ocs-cancel'); await p.waitForTimeout(200);
   await zet(p, { 'systeemkaart.v1':{ lists:[{ id:'s1', name:NB, over:'Uitlenen duurt te lang', els:[{ id:'e1', t:'gedrag', n:'gebruiken de zelfscan bij elke uitlening', x:0, y:0, wie:'Bibliotheekteam', doel:'meer' }], ver:[] }], current:'s1' } });
   await open(p, '/systeemkaart/');
   try { await p.click('#b-toe'); await p.waitForTimeout(300); await p.click('[data-p="imp-acties"]'); k = await kiezer(p);
     ok(['Zelfscan naast de balie zetten', 'Contactpersoon aanvragen bij de leverancier', 'Infosessie over de nieuwe uitleenbalie'].every(t => waar(k, t) === 'eigen') && waar(k, 'Rooster samen opmaken met de redders') === 'ander',
       'Systeemkaart: eigen acties bij Nieuwe bib, Zwembad onder Andere projecten (' + k.map(s => (s.ander ? '(ander) ' : '') + s.kop).join(' | ') + ')');
-    await p.click('.ocs-cancel'); } catch (e) { ok(false, 'Systeemkaart: kiezer met acties ' + String(e).slice(0, 100)); }
+    await p.click('.ocs-back .ocs-cancel'); } catch (e) { ok(false, 'Systeemkaart: kiezer met acties ' + String(e).slice(0, 100)); }
 
   // 3. Betrokkenenradar -> RACI: hernoemen in de bron werkt de rol bij, wissen geeft een zacht signaal (niets dubbel, niets gewist)
   await open(p, '/raci/'); await klik(p, 'button[data-oc-types^="betrokkene"]'); k = await kiezer(p);
@@ -82,7 +82,7 @@ const RE = { retros:[{ id:'rt1', name:'Retro Nieuwe bib sprint 1', date:'2026-11
   await klik(p, 'button[data-oc-types^="betrokkene"]'); k = await kiezer(p);
   const tb = k.flatMap(s => s.items).find(i => i.t === 'Team bibliotheek');
   ok(!tb || tb.al, 'RACI: na hernoemen in de bron biedt de kiezer Team bibliotheek niet meer als nieuw aan (meegelopen)');
-  await p.click('.ocs-cancel'); await p.waitForTimeout(200);
+  await p.click('.ocs-back .ocs-cancel'); await p.waitForTimeout(200);
   const na = await rollen();
   ok(na.join() === 'Schepen van cultuur,Team bibliotheek,Vrijwilligers,Scholen', 'RACI: de hernoemde rol liep mee, geen dubbele rol; Scholen blijft staan (' + na.join(', ') + ')');
   await c.close();

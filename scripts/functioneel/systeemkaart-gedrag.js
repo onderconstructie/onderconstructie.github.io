@@ -36,7 +36,7 @@ const fout = []; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FOUT ') 
   ok(await p.isVisible('[data-p="imp-acties"]'), 'Toevoegen toont "Acties overnemen als ingreep"');
   await p.click('[data-p="imp-acties"]'); await p.waitForTimeout(400);
   const item = p.locator('.ocs-item').first(); if (await item.count()) { await item.click().catch(() => {}); }
-  const okb = p.locator('.ocs-ok'); if (await okb.isDisabled().catch(() => true)) { const cb = p.locator('.ocs-item input').first(); if (await cb.count()) await cb.check().catch(() => {}); }
+  const okb = p.locator('.ocs-back .ocs-ok'); if (await okb.isDisabled().catch(() => true)) { const cb = p.locator('.ocs-item input').first(); if (await cb.count()) await cb.check().catch(() => {}); }
   await okb.click(); await p.waitForTimeout(400);
   const s3 = await p.evaluate(() => window.systeem.staat());
   const ing = s3.els.find(e => e.t === 'ingreep' && e.n === 'Werkdruk elke vrijdag samen herverdelen');

@@ -19,7 +19,7 @@ const NB = 'Nieuwe bib';
   const melding = p => p.evaluate(() => { const m = document.getElementById('ocs-melding'); return m ? m.textContent.replace(/\s+/g, ' ').trim() : ''; });
   const kies = async (p, teksten) => { await p.waitForSelector('.ocs-back', { timeout:6000 }); await p.waitForTimeout(200);
     await p.evaluate(T => { document.querySelectorAll('.ocs-ander').forEach(d => { d.open = true; }); document.querySelectorAll('.ocs-src .ocs-item').forEach(l => { const i = l.querySelector('input'); const t = l.querySelector('span').childNodes[0].textContent.trim(); if (!i.disabled) i.checked = T.includes(t); }); document.querySelector('.ocs-back').dispatchEvent(new Event('change')); }, teksten);
-    await p.click('.ocs-ok'); await p.waitForTimeout(600); };
+    await p.click('.ocs-back .ocs-ok'); await p.waitForTimeout(600); };
   const basis = { 'oc.project':{ name:NB, since:1 }, 'oc-app.projects':[NB] };
   const notities = t => ({ 'oc.share.notities':{ id:'notities', tool:'Vergadernotities', updated:Date.now(), lists:[{ name:NB, project:NB, items:[{ type:'besluit', text:t, note:'Bestuur', ref:'b1' }] }] } });
 

@@ -15,7 +15,7 @@ const NB = 'Digitaal onthaal', PE = [];
   // het Takenbord neemt de delen over vóór ze opgesplitst zijn
   await open('/mindmap/?sjabloon=productboom', 1500); ok((await taken()).join() === 'Een aanmeldzuil,Een afsprakenmodule', 'voor het opsplitsen: de twee delen zijn taken');
   await open('/kanban/', 1500); await p.locator('small:visible', { hasText:'taken uit' }).first().click(); await p.waitForSelector('.ocs-back');
-  await p.locator('.ocs-back').getByText('alles', { exact:true }).first().click(); await p.click('.ocs-ok'); await p.waitForTimeout(600);
+  await p.locator('.ocs-back').getByText('alles', { exact:true }).first().click(); await p.click('.ocs-back .ocs-ok'); await p.waitForTimeout(600);
   // alleen een maatstaf invullen, dan ook een deel
   await open('/mindmap/?sjabloon=productboom', 1000); await p.getByText('Lijst', { exact:true }).click(); await p.waitForTimeout(300);
   const L = p.locator('[aria-label="Idee op niveau 2"]');

@@ -64,10 +64,10 @@ const NB = 'Nieuwe bib', ZW = 'Zwembad';
   ok(await p.evaluate(() => { const i = document.getElementById('ocs-vz'); return !!i && !i.checked; }), 'Kiezer: de schakelaar "Neem vanzelf over" staat er, uit');
   await p.click('#ocs-vz'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => localStorage.getItem('oc.vanzelf.tijdlijn') === null), 'Kiezer: aanvinken zet vanzelf overnemen weer aan');
-  ok(await p.evaluate(() => document.querySelector('.ocs-ok').disabled), 'Kiezer: de schakelaar telt niet als een keuze (Neem over blijft grijs)');
+  ok(await p.evaluate(() => document.querySelector('.ocs-back .ocs-ok').disabled), 'Kiezer: de schakelaar telt niet als een keuze (Neem over blijft grijs)');
   await p.click('[data-vz="overal-uit"]'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => localStorage.getItem('oc.vanzelf') === '0'), 'Kiezer: "In alle tools uitzetten" zet het overal uit');
-  await p.click('.ocs-cancel'); await c.close();
+  await p.click('.ocs-back .ocs-cancel'); await c.close();
 
   // 3. Een eerste keer met eigen werk: wat er nu klaarligt, blijft je keuze; alleen wat later bijkomt, gaat vanzelf mee
   c = await nieuw(); p = await pagina(c); await open(p, '/privacy/');

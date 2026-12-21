@@ -145,7 +145,7 @@ const ok = (c, wat, extra) => { n++; if (!c) { fouten++; console.log('  FOUT: ' 
   const kies = await p.evaluate(() => { const d = document.querySelector('.ocs-back'); return d ? d.innerText.replace(/\s+/g, ' ') : ''; });
   ok(/Loketbedienden/.test(kies) && /Dossierbeheerders/.test(kies) && !/Handleiding schrijven/.test(kies), 'de kiezer toont de betrokkenen, geen taken', kies.slice(0, 200));
   await p.evaluate(() => document.querySelectorAll('.ocs-back input[type=checkbox]').forEach(c => { if (!c.checked) c.click(); })); await p.waitForTimeout(150);
-  await p.click('.ocs-ok'); await p.waitForTimeout(500);
+  await p.click('.ocs-back .ocs-ok'); await p.waitForTimeout(500);
   const namen = await p.evaluate(() => [...document.querySelectorAll('#groepen .kp-naam')].map(x => x.value));
   ok(namen.join() === 'Loketbedienden,Dossierbeheerders', 'de namen staan in de lege groepen, niets erbij verzonnen', namen);
   ok(/2 groepen overgenomen\. Vul het aantal mensen in\./.test(await p.textContent('#toast-text')) && (await uit(p)).startsWith('Vul minstens'), 'de tool vraagt nu het aantal mensen', await p.textContent('#toast-text'));

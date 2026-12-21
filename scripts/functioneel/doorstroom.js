@@ -50,7 +50,7 @@ const NB = 'Nieuwe bib';
   ok(/^Uit Productboom kun je 2 taken overnemen\./.test(m), 'RACI: daarna het aanbod van de taken (' + m.slice(0, 60) + ')');
   await p.click('#ocs-melding [data-m="knop"]'); await p.waitForSelector('.ocs-back', { timeout:5000 });
   ok(await p.locator('.ocs-item:has-text("Een nieuw onthaal")').count() > 0, 'RACI: Bekijk opent de kiezer met die taken');
-  await p.click('.ocs-cancel'); await open(p, '/raci/', 14500);
+  await p.click('.ocs-back .ocs-cancel'); await open(p, '/raci/', 14500);
   ok(!/kun je/.test(await melding(p)), 'RACI: hetzelfde aanbod komt geen tweede keer');
   await c.close();
 
@@ -108,7 +108,7 @@ const NB = 'Nieuwe bib';
   ok(!(await tekst(p, 'projectbudget.v1')).includes('Een nieuw onthaal') && await p.locator('#oc-imp-start').isVisible(), 'Projectbudget: niets vanzelf, wel de knop Overnemen in het lege begin');
   await p.click('#oc-imp-start'); await p.waitForSelector('.ocs-back', { timeout:5000 });
   await p.evaluate(() => { document.querySelectorAll('.ocs-src .ocs-item input').forEach(i => { if (!i.disabled) i.checked = true; }); document.querySelector('.ocs-back').dispatchEvent(new Event('change')); });
-  await p.click('.ocs-ok'); await p.waitForTimeout(700);
+  await p.click('.ocs-back .ocs-ok'); await p.waitForTimeout(700);
   const pb = JSON.parse(await tekst(p, 'projectbudget.v1') || '{}'), posten = ((pb.lists || [])[0] || { items:[] }).items;
   ok(posten.length === 2 && posten.every(i => i.bedrag === 0) && posten[0].name === 'Een nieuw onthaal', 'Projectbudget: twee kostenposten zonder bedrag (' + posten.map(i => i.name + ' ' + i.bedrag).join(', ') + ')');
   ok(await p.evaluate(() => /Een nieuw onthaal/.test(document.querySelector('main').innerText) && /Een digitaal formulier/.test(document.querySelector('main').innerText)), 'Projectbudget: de posten staan op het scherm');
