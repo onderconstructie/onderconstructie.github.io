@@ -3722,7 +3722,7 @@ window.ocProjectkiezer = function (plek, o) {
         <a class="ft-link" href="https://www.linkedin.com/in/bartel-volckaert-8a96842/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Bedenker</a>
         <a class="ft-link" id="priv-open" href="/privacy/" target="_blank" rel="noopener" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span class="ft-kort">Disclaimer</span><span class="ft-lang">Disclaimer en privacy</span></a>
       </nav>
-      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.32</button></p>
+      <p class="ft-meta"><span class="status" id="status"><span class="dot"></span><span id="status-text">Alleen online</span></span><span class="ft-dot" aria-hidden="true"></span><button type="button" class="app-version" id="ver-open" aria-haspopup="dialog" title="Lees wat er nieuw is in deze versie">v18.33</button></p>
     </div>
   </footer>
   <!-- v17.61 Waarom deze app? Een kort scherm met het logo en het netwerk. Geen verkooppraat: voor wie het is en wat de app wel en niet doet. -->
@@ -6458,8 +6458,21 @@ function projNamen() {
   let oud = []; try { const o = (getProject() || {}).oud, m = naamKaart(); oud = [].concat(Array.isArray(o) ? o : [], m && Array.isArray(m[p]) ? m[p] : []); } catch {}
   return [p, ...oud.filter(x => typeof x === 'string' && x.trim())];
 }
+/* v18.33: overgenomen regels alleen zijn nog geen ingevulde stap. Het Projectbudget telt pas met een bedrag, de RACI-matrix pas met een letter.
+   Kijkt naar de lijst van het project dat open staat; is die er niet, dan naar alle lijsten. */
+const NOG_LEEG = {
+  projectbudget: ['projectbudget.v1', 'lists', l => (l.items || []).some(i => +(i && i.bedrag) > 0)],
+  raci: ['raci.v1', 'mats', m => (m.tasks || []).some(t => Object.values((t && t.cells) || {}).some(c => String(c || '').trim()))]
+};
+function nogLeeg(id) {
+  const R = NOG_LEEG[id]; if (!R) return false;
+  try { const L = (JSON.parse(localStorage.getItem(R[0]) || 'null') || {})[R[1]]; if (!Array.isArray(L) || !L.length) return false;
+    const N = projNamen().map(x => x.toLowerCase()), eigen = L.filter(l => l && N.includes(String(l.name || '').trim().toLowerCase()));
+    return !(eigen.length ? eigen : L).some(l => l && R[2](l)); } catch { return false; }
+}
 function hasDataP(t, all) {
   const g = hasData(t, all); if (!g) return g;
+  if (nogLeeg(t.id)) return false;
   const N = projNamen().map(x => x.toLowerCase()); if (!N.length) return g;
   const w = store.get('werk-pp', null) || {}, L = w[t.id];
   if (Array.isArray(L)) return L.some(x => x === '*' || N.includes(String(x).toLowerCase()));   // '*': gedaan zonder project, telt overal

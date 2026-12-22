@@ -2171,12 +2171,18 @@ function ocPublish() {
   const L = state.lists.filter(l => l && !l.voorbeeld && l.items.length);
   if (!L.length) { try { if (localStorage.getItem('oc.share.' + OC_ID) != null) ocShare.clear(OC_ID); } catch {} return; }
   ocShare.publish(OC_ID, 'Projectbudget', L.map(l => ({ name:l.name, project:String(l.name || '').trim(),
-    items:[{ type:'totaal', text:'Totaal over ' + jarenTekst(l.jaren), note:euro(som(l).totaal) }]
-      .concat(l.items.slice().sort((a, b) => waardeVan(b, l) - waardeVan(a, l)).map(i => ({ type:'kost', text:i.name, note:euro(waardeVan(i, l)) }))) })));
+    // v18.33: zonder één bedrag is er geen raming. Niets ingevuld is iets anders dan nul euro.
+    items:(l.items.some(i => waardeVan(i, l) > 0) ? [{ type:'totaal', text:'Totaal over ' + jarenTekst(l.jaren), note:euro(som(l).totaal) }] : [])
+      .concat(l.items.slice().sort((a, b) => waardeVan(b, l) - waardeVan(a, l)).map(i => ({ type:'kost', text:i.name, note:waardeVan(i, l) > 0 ? euro(waardeVan(i, l)) : 'nog zonder bedrag' }))) })));
 }
 /* v17.43: wat je oplevert (Projectopdracht, Productboom) kun je overnemen als kostenposten, zonder bedrag: dat vul je zelf in.
    Nooit vanzelf: niet elk deel kost geld. De knop staat er alleen als er iets klaarstaat. */
-const ocAlPosten = () => { try { return cur().items.map(i => i.name); } catch { return []; } };
+// v18.33: staan de delen van een resultaat al in de lijst (de Productboom noemt bij elk deel zijn resultaat), dan staat dat resultaat er ook al: anders tel je dubbel.
+function ocOuders(namen) {
+  try { const d = JSON.parse(localStorage.getItem('oc.share.mindmap') || 'null'), n = x => String(x || '').trim().toLowerCase(), al = new Set(namen.map(n)), pr = n(cur().name);
+    return d.lists.filter(l => n(l.project) === pr).flatMap(l => l.items).filter(i => i.type === 'taak' && i.note && al.has(n(i.text))).map(i => String(i.note)); } catch { return []; }
+}
+const ocAlPosten = () => { try { const N = cur().items.map(i => i.name); return N.concat(ocOuders(N)); } catch { return []; } };
 window.ocHave = types => types.includes('onderdeel') ? ocAlPosten() : [];
 function refreshImports() { try { document.querySelectorAll('[data-oc-types]').forEach(b => { b.hidden = !!cur().voorbeeld || !ocShare.count(b.dataset.ocTypes.split(','), 'projectbudget'); }); } catch {} }
 ['focus', 'storage'].forEach(ev => window.addEventListener(ev, () => setTimeout(refreshImports, 50)));

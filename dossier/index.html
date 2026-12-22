@@ -2404,9 +2404,15 @@ function budgetRaming(naam) {
     const d = rauw('oc.share.projectbudget', !!(M && M.vb)); if (!obj(d)) return '';
     const l = arr(d.lists).find(x => obj(x) && pk(x.name) === pk(naam)); if (!l) return '';
     const t = arr(l.items).find(x => obj(x) && x.type === 'totaal'); if (!t || !String(t.note || '').trim()) return '';
-    return 'Raming in het Projectbudget: ' + str(t.note, 40).trim() + ' (' + lc(str(t.text, 60).trim()) + ')';
+    // v18.33: geen enkel bedrag ingevuld, dan geen raming; ontbreken er enkele, dan zegt de nota dat erbij
+    if (/^€\s*0$/.test(str(t.note, 40).trim())) return '';
+    const leeg = arr(l.items).filter(x => obj(x) && x.type === 'kost' && /^(€\s*0|nog zonder bedrag)$/.test(String(x.note || '').trim())).length;
+    return 'Raming in het Projectbudget: ' + str(t.note, 40).trim() + ' (' + lc(str(t.text, 60).trim()) + (leeg ? ', ' + (leeg === 1 ? '1 kost' : leeg + ' kosten') + ' nog zonder bedrag' : '') + ')';
   } catch { return ''; }
 }
+// Wat we opleveren: elk resultaat staat in de opdracht op een eigen regel, dus ook hier (v18.33: ze liepen in elkaar over)
+const leverRegels = o => o.opleveren.split(/\n+/).map(r => r.replace(/^[\s•*·-]+/, '').trim()).filter(Boolean);
+const leverHTML = o => { const r = leverRegels(o); return r.length > 1 ? lijstHTML(r.map(esc), '•') : `<p class="p">${esc(o.opleveren.trim())}</p>`; };
 const opKader = o => [o.budget.trim() && 'Budget: ' + kort(o.budget, 60), budgetRaming(o.name), OP_KNELT_ZIN[o.knelt] && 'Als het knelt: ' + OP_KNELT_ZIN[o.knelt]].filter(Boolean);
 const opVelden = o => opGewijzigd(o).flatMap(id => OP_SEC[id].filter((k, ix) => JSON.stringify(arr(o.teken.kopie[id])[ix]) !== JSON.stringify(opWaarde(o, k))));
 function opWijzigingen(o) {
@@ -3272,7 +3278,7 @@ const INHOUD = {
       ? `<div class="sub-t" style="margin-top:0.5rem">Wat veranderde sinds het akkoord</div>${lijstHTML(wijz.slice(0, 6).map(esc), '•')}${wijz.length > 6 ? `<p class="meer-tekst">En nog ${wijz.length - 6} wijzigingen in de Projectopdracht.</p>` : ''}` : ''}</div>`;
     // Staan de doelen al met hun stand bovenaan (uit het Meetplan), dan niet nog eens.
     const doelen = isAan(M.d, 'oog') && M.data('meetplan') ? [] : vol(o.doelen);
-    if (o.opleveren.trim() || doelen.length) h += `<div class="${o.opleveren.trim() && doelen.length ? 'twee' : ''}" data-oc-keep style="margin-top:0.875rem">${o.opleveren.trim() ? `<div><div class="sub-t">Wat we opleveren</div><p class="p">${esc(o.opleveren.trim())}</p></div>` : ''}${doelen.length ? `<div><div class="sub-t">Wat er beter wordt</div>${lijstHTML(doelen.map(esc), '✓', 'groen')}</div>` : ''}</div>`;
+    if (o.opleveren.trim() || doelen.length) h += `<div class="${o.opleveren.trim() && doelen.length ? 'twee' : ''}" data-oc-keep style="margin-top:0.875rem">${o.opleveren.trim() ? `<div><div class="sub-t">Wat we opleveren</div>${leverHTML(o)}</div>` : ''}${doelen.length ? `<div><div class="sub-t">Wat er beter wordt</div>${lijstHTML(doelen.map(esc), '✓', 'groen')}</div>` : ''}</div>`;
     const bi = vol(o.binnen), bu = vol(o.buiten);
     if (bi.length || bu.length) h += `<div class="twee" data-oc-keep style="margin-top:0.75rem">${bi.length ? `<div><div class="sub-t">Valt erbinnen</div>${lijstHTML(bi.map(esc), '✓', 'groen')}</div>` : ''}${bu.length ? `<div><div class="sub-t">Valt erbuiten</div>${lijstHTML(bu.map(esc), '×')}</div>` : ''}</div>`;
     const ms = tlAan() ? [] : o.mijlpalen.filter(m => m.text.trim()).slice().sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : 1);
@@ -3968,7 +3974,7 @@ function alsTekst() {
     const doelen = isAan(d, 'oog') && M.data('meetplan') ? [] : vol(o.doelen);
     blok('Opdracht', [opGetekend(o) ? `${gew.length ? 'Gewijzigd na akkoord. ' : ''}Afgetekend op ${fmtLang(o.teken.datum)} door ${o.teken.naam.trim()}.` : opGepland(o) ? `Aftekenen gepland op ${fmtLang(o.teken.datum)} door ${o.teken.naam.trim()}.` : 'Nog niet afgetekend.',
       ...(gew.length ? opWijzigingen(o).map(x => '- ' + x) : []), '\n',
-      o.opleveren.trim() && 'Wat we opleveren: ' + o.opleveren.trim(), doelen.length && 'Wat er beter wordt:', ...doelen.map(x => '- ' + x),
+      ...(leverRegels(o).length > 1 ? ['Wat we opleveren:', ...leverRegels(o).map(x => '- ' + x)] : [o.opleveren.trim() && 'Wat we opleveren: ' + o.opleveren.trim()]), doelen.length && 'Wat er beter wordt:', ...doelen.map(x => '- ' + x),
       vol(o.binnen).length && 'Valt erbinnen: ' + vol(o.binnen).join('; '), vol(o.buiten).length && 'Valt erbuiten: ' + vol(o.buiten).join('; '),
       o.einddatum && 'Klaar tegen ' + fmtLang(o.einddatum), ...opKader(o), ...ms.map(m => `- ${m.date ? fmtDate(m.date) : 'zonder datum'}: ${m.text.trim()} (${lc(mijlpaalStand(m).t)})`)]);
   }

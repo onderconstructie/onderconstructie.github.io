@@ -137,6 +137,9 @@ window.ocShare = (() => {
   function clear(id) { try { localStorage.removeItem(PREFIX + id); } catch {} }
 
   // Elke bron apart: één kapotte sleutel mag de andere niet verbergen.
+  /* v18.33: een mijlpaal of het hele project (de einddatum uit de Project Realisme Monitor) is geen stuk werk dat in een sprint past: de Sprintplanning biedt ze niet aan.
+     Op het Takenbord en in de RACI-matrix kan je ze wel zetten, maar daar staan ze onder je echte taken. */
+  const geenWerk = (bron, it) => isTaak(it.type) && (bron === 'project-realisme' || /^mijlpaal\s*:/i.test(it.text.trim()));
   function sources(types, self, voorkeur) {
     const out = [];
     let keys = [];
@@ -148,7 +151,7 @@ window.ocShare = (() => {
         if (!d || !Array.isArray(d.lists)) return;
         d.lists.forEach(l => {
           if (!l || !Array.isArray(l.items)) return;
-          const items = l.items.filter(it => it && types.includes(it.type) && typeof it.text === 'string' && it.text.trim())
+          const items = l.items.filter(it => it && types.includes(it.type) && typeof it.text === 'string' && it.text.trim() && !(self === 'sprint' && geenWerk(d.id, it)))
             .map(it => ({ ...it, who: typeof it.who === 'string' ? it.who : undefined, when: typeof it.when === 'string' ? it.when : undefined }));
           // project: undefined bij oude gegevens (dan kijkt de kiezer naar de lijstnaam)
           if (items.length) out.push({ tool: String(d.tool || d.id || k.slice(PREFIX.length)), id: d.id, updated: +d.updated || 0, ch: +l.ch || 0, list: String(l.name || ''),
@@ -276,7 +279,8 @@ window.ocShare = (() => {
       // Eerst je eigen project (v3: het veld project; oude gegevens zonder project: de lijstnaam, ook onder een vorige naam)
       const A = actief(), P = [A.naam].concat(A.oud).filter(Boolean);
       const eigen = s => !!P.length && (s.project != null ? P.some(p => norm(p) === norm(s.project)) : P.some(p => past(s.list, p)));
-      const src0 = sources(types, self, van), src = src0.filter(eigen).concat(src0.filter(s => !eigen(s))), terug = document.activeElement;
+      const src0 = sources(types, self, van), achteraan = s => s.items.every(it => geenWerk(s.id, it)), werkEerst = L => L.filter(s => !achteraan(s)).concat(L.filter(achteraan)),
+        src = werkEerst(src0.filter(eigen)).concat(werkEerst(src0.filter(s => !eigen(s)))), terug = document.activeElement;
       const staatEr = alIn(have, self);
       const vanNaam = van && !src.some(s => s.id === van) ? van : '';
       const vol = s => s.items.every(staatEr), alles = src.length > 0 && src.every(vol);
@@ -596,7 +600,10 @@ window.ocShare = (() => {
   }
   function meldVanzelf(tool, items) {
     const bron = [...new Set(items.map(i => i.source || bronNaam(i.bronId)))].join(', ').replace(/, ([^,]*)$/, ' en $1');
-    melding(`Vanzelf overgenomen uit ${bron}.`, 9000, { hoog:true, stil:true, knop:'Niet meer vanzelf', doe:m => { zetVanzelf(tool, false);
+    // v18.33: één melding per overname. De tool meldt zelf al hoeveel er overkwam, met Ongedaan: die knop komt in deze melding en de andere gaat weg.
+    const ty = [...new Set(items.map(i => i.type))], n = items.length, wat = n + ' ' + (ty.length === 1 ? (n === 1 ? ty[0] : MEER[ty[0]] || LABEL[ty[0]] || 'items') : 'items');
+    const eigen = eigenMelding();
+    melding(`Vanzelf overgenomen uit ${bron}${eigen ? ': ' + wat : ''}.`, 9000, { hoog:!eigen, eigen, stil:true, knop:'Niet meer vanzelf', doe:m => { zetVanzelf(tool, false);
       m.querySelector('span').textContent = 'Deze tool neemt niet meer vanzelf over. Weer aanzetten kan onder ‘Overnemen uit andere tools’.'; } });
   }
   // Eén rustige melding onderaan, in de stijl van de tools. Ze neemt de focus niet over.
@@ -609,6 +616,15 @@ window.ocShare = (() => {
       if (v.checkVisibility && !v.checkVisibility({ visibilityProperty:true, opacityProperty:true })) return false;
       const r = v.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; });
   }
+  // De melding van de tool zelf die nu in beeld is, met haar knop Ongedaan (null als er geen is)
+  function eigenMelding() {
+    for (const b of document.querySelectorAll('button')) {
+      if (b.hidden || b.textContent.trim() !== 'Ongedaan' || !b.getClientRects().length || b.closest('#ocs-melding, dialog, [role="dialog"]')) continue;
+      let v = b.parentElement; while (v && v !== document.body && getComputedStyle(v).position !== 'fixed') v = v.parentElement;
+      if (v && v !== document.body) return { v, b, t:v.textContent };
+    }
+    return null;
+  }
   function melding(tekst, ms, o) {
     const toon = () => {
       style(); let m = document.getElementById('ocs-melding');
@@ -617,10 +633,19 @@ window.ocShare = (() => {
         document.body.appendChild(m); }
       m.style.bottom = 'calc(' + (o && o.hoog ? '6.5rem' : '1rem') + ' + env(safe-area-inset-bottom,0px))';
       m.innerHTML = `<span style="flex:1 1 12rem;min-width:0;display:flex;align-items:center;gap:.625rem">${o && o.knop ? `<span class="ocs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500 12 14l4.500-4.500"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>` : ''}<span style="flex:1 1 auto;min-width:0;overflow-wrap:break-word">${esc(tekst)}</span></span>${o && o.knop ? `<button type="button" class="ocs-btn ${o.stil ? 'ocs-stil' : 'ocs-ok'}" data-m="knop" style="flex:none">${esc(o.knop)}</button>` : ''}<button type="button" class="ocs-btn ${o && o.knop ? (o.stil ? 'ocs-oke' : 'ocs-stil') : 'ocs-cancel'}" data-m="ok" style="flex:none">Oké</button>`;   // o.stil (v17.86): de tweede knop zet iets uit, dus is Oké de opvallende
-      m.querySelector('[data-m="ok"]').onclick = () => m.remove();
+      const E = o && o.eigen, toonEigen = () => { if (E) E.v.style.removeProperty('visibility'); };
+      if (E) {   // de knop Ongedaan van de tool, in deze ene melding; meldt de tool intussen iets anders, dan krijgt zij haar plaats terug
+        E.v.style.setProperty('visibility', 'hidden', 'important');
+        const u = document.createElement('button'); u.type = 'button'; u.className = 'ocs-btn ocs-stil'; u.dataset.m = 'ongedaan'; u.style.flex = 'none'; u.textContent = 'Ongedaan';
+        u.onclick = () => { m.remove(); if (E.v.textContent === E.t) E.b.click(); setTimeout(toonEigen, 400); };
+        m.insertBefore(u, m.querySelector('[data-m="ok"]'));
+        m.firstElementChild.style.flexBasis = '100%';   // de tekst op één regel boven, de drie knoppen samen eronder, ook op 320 px
+        m.style.columnGap = '.125rem'; m.querySelectorAll('button').forEach(x => { x.style.paddingLeft = x.style.paddingRight = 'clamp(.375rem, 8vw - 1.25rem, .875rem)'; });
+      }
+      m.querySelector('[data-m="ok"]').onclick = () => { m.remove(); if (E) setTimeout(toonEigen, 10500); };
       const k = m.querySelector('[data-m="knop"]'); if (k) k.onclick = () => { k.remove(); o.doe(m); over = 8000; };
       let over = ms || 8000;
-      const tik = () => { if (!m.isConnected) { clearInterval(m._t); return; } const w = vensterOpen(); m.style.display = w ? 'none' : 'flex'; if (!w && (over -= 200) <= 0) { clearInterval(m._t); m.remove(); } };
+      const tik = () => { if (E && E.v.textContent !== E.t) { toonEigen(); clearInterval(m._t); m.remove(); return; } if (!m.isConnected) { clearInterval(m._t); return; } const w = vensterOpen(); m.style.display = w ? 'none' : 'flex'; if (!w && (over -= 200) <= 0) { clearInterval(m._t); m.remove(); } };
       clearInterval(m._t); m._t = setInterval(tik, 200); tik();
     };
     if (document.body) toon(); else document.addEventListener('DOMContentLoaded', () => setTimeout(toon, 500), { once:true });

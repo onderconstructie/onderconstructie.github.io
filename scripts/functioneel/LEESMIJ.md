@@ -101,6 +101,7 @@ Ze draaien met Node en Playwright tegen een lokale kopie van de hele site (app e
 | `teller-18-29.js` | De bezoekcijfers (v18.29, `/app/oc-teller.js` en `/app/teller.html`): alleen het pad van de tool en de website van herkomst gaan naar buiten, nooit inhoud uit het adres; vooraf geladen tools tellen niet; niet geteld bij Do Not Track, Global Privacy Control, tests en /budget; de privacytekst klopt ermee. Heeft geen server nodig. |
 | `maatstaf-en-melding-18-31.js` | Een maatstaf uit de Productboom is geen taak, een opgesplitst deel is niet weg uit de bron, en een melding wacht zolang een venster of keuzevak open staat. |
 | `te-laat-en-retro-18-32.js` | Start en Projecten tonen hoeveel mijlpalen en taken van dit project te laat zijn, en een tik opent de tool. Het Takenbord wijst pas naar de Retro als alle taken klaar zijn of de einddatum voorbij is. |
+| `uitgebreide-route-18-33.js` | Wat de uitgebreide projectroute beter doet: kosten zonder bedrag zijn geen raming van nul euro en tellen niet als ingevuld, de Sprintplanning biedt geen mijlpalen of het hele project aan (elders staan die onder de echte taken), één melding per overname met Ongedaan, resultaten onder elkaar in het dossier, RACI telt pas met een letter, geen dubbele kosten |
 
 Elk script eindigt met een telling. `proces.js`, `projectkeuze.js`, `ideeenkaart.js`, `brug-en-loopt-mee.js`, `blok-verandering.js`, `kantelpunt.js` en `kantelpunt-model.js` moeten op `fouten: 0` uitkomen.
 Ze draaien nog niet mee in de automatische test: daarvoor moeten alle tools onder één lokaal adres staan.
